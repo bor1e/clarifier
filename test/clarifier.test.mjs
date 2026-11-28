@@ -477,7 +477,7 @@ describe('merge-answers.mjs', () => {
         badErr = String(err.stderr);
       }
       assert.equal(badExit, 1);
-      assert.ok(badErr.includes('Invalid or truncated PKL1'));
+      assert.ok(badErr.includes('Invalid or truncated CLR1/PKL1'));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -551,8 +551,8 @@ describe('merge-answers.mjs', () => {
     listeners['role:change'].forEach((fn) => fn({ target: els.role }));
     assert.ok(els.main.innerHTML.includes('class="q moot" data-q="SC-2"'));
 
-    // 3. Copied PKL1:...:PKL resolves SC-1 and mutes SC-2 in merge-answers.mjs
-    assert.ok(copied.startsWith('PKL1:') && copied.endsWith(':PKL'));
+    // 3. Copied CLR1:...:CLR resolves SC-1 and mutes SC-2 in merge-answers.mjs
+    assert.ok(copied.startsWith('CLR1:') && copied.endsWith(':CLR'));
 
     const merged = JSON.parse(execFileSync('node', [
       path.join(ROOT, 'scripts', 'merge-answers.mjs'),
@@ -826,7 +826,7 @@ describe('merge-answers.mjs', () => {
       }
       return h.toString(16).padStart(8, '0');
     };
-    const key = `punktlandung:${specData.spec.id}:${specData.spec.spec.version}:draft`;
+    const key = `clarifier:${specData.spec.id}:${specData.spec.spec.version}:draft`;
     const storage = new Map();
     const oq1Hash = fnv1a(JSON.stringify(specData.spec.questions[0].options));
     storage.set(key, JSON.stringify({
@@ -877,7 +877,7 @@ describe('merge-answers.mjs', () => {
     vm.runInNewContext(appScript, context);
     assert.ok(els.main.innerHTML.includes('1 draft answer(s) were cleared'));
     listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
-    const decoded = JSON.parse(Buffer.from(copied.replace(/^PKL1:|:PKL$/g, ''), 'base64url').toString('utf8'));
+    const decoded = JSON.parse(Buffer.from(copied.replace(/^(?:CLR1|PKL1):|:(?:CLR|PKL)$/g, ''), 'base64url').toString('utf8'));
     assert.ok(decoded.a['OQ-1'], 'valid hashed answer survives');
     assert.equal(decoded.a['OQ-2'], undefined, 'stale option answer is discarded');
 
@@ -1099,7 +1099,7 @@ describe('merge-answers.mjs', () => {
     listeners['main:click'].forEach((fn) => fn({ target: recBtn }));
 
     listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
-    const decoded = JSON.parse(Buffer.from(copied.replace(/^PKL1:|:PKL$/g, ''), 'base64url').toString('utf8'));
+    const decoded = JSON.parse(Buffer.from(copied.replace(/^(?:CLR1|PKL1):|:(?:CLR|PKL)$/g, ''), 'base64url').toString('utf8'));
     assert.deepEqual(decoded.a['OQ-2'], { o: 'r', ra: 'ARCH', rk: 'A', n: '', oh: decoded.a['OQ-2'].oh });
 
     // Reassignment requests stay open in merge-answers.mjs (never resolve or mute) + emit warnings
@@ -1275,9 +1275,9 @@ describe('merge-answers.mjs', () => {
       }]
     };
     const resolved = [{ id: 'OQ-1', by: 'Bea Business', answer: 'A: Sync export' }];
-    assert.equal(formatDecisionLine('2.10.0', resolved[0]), 'punktlandung v2.10.0: decided by Bea Business that: OQ-1 -> A: Sync export');
+    assert.equal(formatDecisionLine('3.0.0', resolved[0]), 'clarifier v3.0.0: decided by Bea Business that: OQ-1 -> A: Sync export');
 
-    const plan = buildPublishPlan(spec, resolved, '2.10.0');
+    const plan = buildPublishPlan(spec, resolved, '3.0.0');
     assert.equal(plan.length, 2);
 
     const calls = [];
@@ -1294,9 +1294,9 @@ describe('merge-answers.mjs', () => {
     assert.equal(res.posted.length, 2);
     assert.equal(calls[0].url, 'https://acme.atlassian.net/wiki/api/v2/footer-comments');
     assert.equal(calls[0].init.body.pageId, '123456');
-    assert.ok(calls[0].init.body.body.value.includes('punktlandung v2.10.0: decided by Bea Business that: OQ-1 -&gt; A: Sync export'));
+    assert.ok(calls[0].init.body.body.value.includes('clarifier v3.0.0: decided by Bea Business that: OQ-1 -&gt; A: Sync export'));
     assert.equal(calls[1].url, 'https://acme.atlassian.net/rest/api/3/issue/PAY-42/comment');
-    assert.equal(calls[1].init.body.body.content[0].content[0].text, 'punktlandung v2.10.0: decided by Bea Business that: OQ-1 -> A: Sync export');
+    assert.equal(calls[1].init.body.body.content[0].content[0].text, 'clarifier v3.0.0: decided by Bea Business that: OQ-1 -> A: Sync export');
     assert.ok(calls[1].init.headers.Authorization.startsWith('Basic '));
 
     // CLI checks: init-case --atlassian + merge-answers --publish-atlassian --dry-run
@@ -1353,13 +1353,13 @@ describe('Spec Kit extension manifest', () => {
     const version = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
     const yml = fs.readFileSync(path.join(ROOT, 'extension.yml'), 'utf8');
     assert.match(yml, /^schema_version:\s*["']?1\.0["']?\s*$/m);
-    assert.match(yml, /^\s*id:\s*["']?punktlandung["']?\s*$/m);
+    assert.match(yml, /^\s*id:\s*["']?clarifier["']?\s*$/m);
     assert.match(yml, new RegExp(`^\\s*version:\\s*["']?${version.replace(/\./g, '\\.')}["']?\\s*$`, 'm'));
-    assert.match(yml, /after_clarify:[\s\S]*?command:\s*["']?speckit\.punktlandung\.clarify["']?/m);
+    assert.match(yml, /after_clarify:[\s\S]*?command:\s*["']?speckit\.clarifier\.page["']?/m);
     for (const rel of [
       'config-template.yml',
-      'commands/speckit.punktlandung.clarify.md',
-      'commands/speckit.punktlandung.merge.md'
+      'commands/speckit.clarifier.page.md',
+      'commands/speckit.clarifier.merge.md'
     ]) {
       const content = fs.readFileSync(path.join(ROOT, rel), 'utf8').trim();
       assert.ok(content.length > 20, `${rel} must be non-empty`);

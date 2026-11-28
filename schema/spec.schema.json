@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/bor1e/punktlandung/schema/spec.schema.json",
-  "title": "Punktlandung Feature Spec",
+  "$id": "https://github.com/bor1e/clarifier/schema/spec.schema.json",
+  "title": "Clarifier Feature Spec",
   "description": "Open points, options, reasoned proposals, RACI assignments, and optional use-case scenarios extracted from a plan.md or feature specification.",
   "type": "object",
   "required": ["id", "title", "spec", "groups", "questions"],

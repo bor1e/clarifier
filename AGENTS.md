@@ -1,6 +1,6 @@
-# Agent Instructions — Punktlandung
+# Agent Instructions — Clarifier
 
-**Multiplayer `/clarify` for non-Git stakeholders.** Use this repository to turn open points in any `plan.md`, GitHub Spec Kit `spec.md`, or OpenSpec `proposal.md` into one offline HTML page where each party selects answers and sends them back (via saved `.html` or `PKL1:` paste-back code).
+**Multiplayer `/clarify` for non-Git stakeholders.** Use this repository to turn open points in any `plan.md`, GitHub Spec Kit `spec.md`, or OpenSpec `proposal.md` into one offline HTML page where each party selects answers and sends them back (via saved `.html` or `CLR1:` / legacy `PKL1:` paste-back code).
 
 ## Two-Layer Model
 1. **Team Context (`context.json`, defined once per team):** Roles, colors, `isPlatform` guards, language (`de`/`en`), and environment constraints (`schema/context.schema.json`). Reuse an existing `context.json` across specs.
@@ -8,11 +8,11 @@
 
 ## Commands
 - Scaffold starter JSON from Markdown:
-  `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>]`
+  `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--atlassian]`
 - Compile & validate offline HTML:
   `node scripts/build.mjs <context.json> <spec.json> -o <open-points.html> [--draft]`
-- Merge returned `.html` files and/or `PKL1:` codes into an AI-ready patch:
-  `node scripts/merge-answers.mjs [--json|--copilot-prompt] <file-or-reply.html|.txt> [--code "PKL1:..."]`
+- Merge returned `.html` files and/or `CLR1:` codes into an AI-ready patch:
+  `node scripts/merge-answers.mjs [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <file-or-reply.html|.txt> [--code "CLR1:..."]`
 - Validate & run tests:
   `node scripts/validate.mjs && node --test`
 

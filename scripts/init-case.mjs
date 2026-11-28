@@ -51,7 +51,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const titleMatch = md.match(/^#\s+(.+)$/m);
 const title = titleMatch ? titleMatch[1].replace(/^(Feature Plan|Specification|Proposal|Change):\s*/i, '').trim() : path.basename(inPath, path.extname(inPath));
 const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'open-points';
-const logo = slug.split('-').slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'PL';
+const logo = slug.split('-').slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'CL';
 const verMatch = md.match(/\*\*Version:\*\*\s*([^\s,|]+)/i);
 const specVersion = verMatch ? verMatch[1] : '0.1.0';
 const relInput = path.relative(root, inPath) || path.basename(inPath);

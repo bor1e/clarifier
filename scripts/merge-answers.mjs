@@ -42,7 +42,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--code') {
     const val = args[++i];
     if (!val) {
-      console.error('ERROR: --code requires a PKL1:... token');
+      console.error('ERROR: --code requires a CLR1:... (or legacy PKL1:...) token');
       process.exit(1);
     }
     directCodes.push(val.trim());
@@ -50,14 +50,14 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (files.length === 0) {
-  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <open-points.html> [more.html|reply.txt ...] [--code "PKL1:..."]');
+  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <open-points.html> [more.html|reply.txt ...] [--code "CLR1:..."]');
   process.exit(1);
 }
 
 function tryParseCode(token) {
   const b64url = token
-    .replace(/^PKL1:/, '')
-    .replace(/:PKL$/, '')
+    .replace(/^(?:CLR1|PKL1):/, '')
+    .replace(/:(?:CLR|PKL)$/, '')
     .replace(/[\s>]+/g, '');
   if (!b64url || !/^[A-Za-z0-9_-]+$/.test(b64url)) {
     throw new Error('malformed base64url payload');
@@ -83,20 +83,20 @@ function decodeAnswerCode(token, sourceLabel) {
       state: { role: obj.role || '', name: obj.name || '', a: obj.a || {} }
     };
   } catch (err) {
-    console.error(`ERROR: Invalid or truncated PKL1 answer code in ${sourceLabel}: ${err.message}`);
+    console.error(`ERROR: Invalid or truncated CLR1/PKL1 answer code in ${sourceLabel}: ${err.message}`);
     process.exit(1);
   }
 }
 
 function extractCodesFromText(raw, sourceFile) {
-  const delimited = [...raw.matchAll(/PKL1:([A-Za-z0-9_\-\s>]+?):PKL/g)];
+  const delimited = [...raw.matchAll(/(?:CLR1|PKL1):([A-Za-z0-9_\-\s>]+?):(?:CLR|PKL)/g)];
   if (delimited.length > 0) {
     return delimited.map((m, idx) => decodeAnswerCode(m[0], `${sourceFile}#${idx + 1}`));
   }
 
-  const legacy = [...raw.matchAll(/PKL1:([^\s]+(?:[ \t]*\r?\n[ \t>]*[A-Za-z0-9_-]+)*)/g)];
+  const legacy = [...raw.matchAll(/(?:CLR1|PKL1):([^\s]+(?:[ \t]*\r?\n[ \t>]*[A-Za-z0-9_-]+)*)/g)];
   if (legacy.length === 0) {
-    console.error(`ERROR: ${sourceFile} contains no PKL1: answer code`);
+    console.error(`ERROR: ${sourceFile} contains no CLR1:/PKL1: answer code`);
     process.exit(1);
   }
   return legacy.map((m, idx) => {

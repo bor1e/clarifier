@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/bor1e/punktlandung/schema/context.schema.json",
-  "title": "Punktlandung Team Context",
+  "$id": "https://github.com/bor1e/clarifier/schema/context.schema.json",
+  "title": "Clarifier Team Context",
   "description": "Reusable team/organization context (roles, colors, platform guards, constraints) shared across multiple plan.md or feature-set specifications.",
   "type": "object",
   "required": ["lang", "parties"],

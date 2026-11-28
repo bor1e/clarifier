@@ -55,7 +55,7 @@ export function parseAtlassianTarget(rawUrl) {
 }
 
 /**
- * Collects unique Atlassian Cloud targets with their owning scope from a Punktlandung spec.
+ * Collects unique Atlassian Cloud targets with their owning scope from a Clarifier spec.
  * @param {object} spec
  */
 export function collectAtlassianTargets(spec) {
@@ -93,7 +93,7 @@ export function collectAtlassianTargets(spec) {
  */
 export function formatDecisionLine(version, item) {
   const ver = version || readPackageVersion();
-  return `punktlandung v${ver}: decided by ${item.by} that: ${item.id} -> ${item.answer}`;
+  return `clarifier v${ver}: decided by ${item.by} that: ${item.id} -> ${item.answer}`;
 }
 
 /**

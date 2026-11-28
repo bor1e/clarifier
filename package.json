@@ -1,6 +1,6 @@
 {
-  "name": "punktlandung",
-  "version": "2.10.1",
+  "name": "clarifier",
+  "version": "3.0.0",
   "description": "Multiplayer /clarify for non-Git stakeholders: turn open points in any plan.md, Spec Kit, or OpenSpec into one offline self-saving HTML page.",
   "type": "module",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "bin": {
-    "punktlandung": "./scripts/cli.mjs"
+    "clarifier": "./scripts/cli.mjs"
   },
   "scripts": {
     "validate": "node scripts/validate.mjs",
@@ -28,9 +28,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/bor1e/punktlandung.git"
+    "url": "https://github.com/bor1e/clarifier.git"
   },
-  "homepage": "https://bor1e.github.io/punktlandung/",
+  "homepage": "https://bor1e.github.io/clarifier/",
   "keywords": [
     "spec-driven-development",
     "requirements",

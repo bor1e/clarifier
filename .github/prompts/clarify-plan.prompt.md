@@ -1,6 +1,6 @@
 ---
 mode: agent
-description: Extract open points from a plan.md, Spec Kit spec.md, or OpenSpec proposal.md into a Punktlandung offline HTML overview.
+description: Extract open points from a plan.md, Spec Kit spec.md, or OpenSpec proposal.md into a Clarifier offline HTML overview.
 ---
 
 Follow `AGENTS.md` and `skills/open-points-overview/SKILL.md` to turn the open points in the target specification into a validated single-file HTML overview:
@@ -16,4 +16,4 @@ Follow `AGENTS.md` and `skills/open-points-overview/SKILL.md` to turn the open p
 3. Compile and validate:
    `node scripts/build.mjs <context.json> <spec.json> -o <output.html>`
    `node scripts/validate.mjs <output.html>`
-4. Summarize the generated file and remind the user how to merge returned `.html` copies or `PKL1:` codes with `node scripts/merge-answers.mjs --copilot-prompt`.
+4. Summarize the generated file and remind the user how to merge returned `.html` copies or `CLR1:` codes with `node scripts/merge-answers.mjs --copilot-prompt`.

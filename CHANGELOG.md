@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 3.0.0 (2026-11-28)
+
+Renamed from **Punktlandung** to **Clarifier** (`bor1e/clarifier`):
+
+- **Package, CLI & GitHub repo rename:** Renamed package and CLI `bin` from `punktlandung` to `clarifier` (`package.json`, `scripts/cli.mjs`), updated JSON Schema `$id`s and Atlassian decision comment prefixes (`clarifier v<ver>: ...`), and updated docs and live demos (`bor1e/clarifier`, `bor1e.github.io/clarifier/`).
+- **Spec Kit extension commands (`extension.yml`):** Updated extension ID to `clarifier`, config to `clarifier-config.yml`, and commands to `/speckit.clarifier.page` + `/speckit.clarifier.merge` (eliminating `/speckit.punktlandung.clarify`).
+- **Backwards-compatible codes & drafts (`template/overview.html`, `scripts/merge-answers.mjs`):** Emits `CLR1:...:CLR` answer codes and uses `clarifier:` `localStorage` keys while still accepting legacy `PKL1:...:PKL` codes and reading existing `punktlandung:` browser drafts.
+
 ## 2.10.1 (2026-11-28)
 
 Keep README quickstart & Spec Kit install commands pointed at the latest version:

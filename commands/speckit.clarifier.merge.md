@@ -1,14 +1,14 @@
 ---
-description: "Merge returned stakeholder HTML files or PKL1: answer codes back into spec.md before /speckit.plan"
+description: "Merge returned stakeholder HTML files or CLR1:/PKL1: answer codes back into spec.md before /speckit.plan"
 ---
 
-# Punktlandung: Merge Stakeholder Decisions into `spec.md`
+# Clarifier: Merge Stakeholder Decisions into `spec.md`
 
-Invoked as `/speckit.punktlandung.merge` after stakeholders return saved `.html` copies or `PKL1:...:PKL` reply codes.
+Invoked as `/speckit.clarifier.merge` after stakeholders return saved `.html` copies or `CLR1:...:CLR` (or legacy `PKL1:...:PKL`) reply codes.
 
 ## User Input
 
-`$ARGUMENTS` (paths to returned `.html` files, `.txt` email replies, and/or `--code "PKL1:..."` tokens).
+`$ARGUMENTS` (paths to returned `.html` files, `.txt` email replies, and/or `--code "CLR1:..."` tokens).
 
 ## Steps
 
@@ -17,10 +17,10 @@ Invoked as `/speckit.punktlandung.merge` after stakeholders return saved `.html`
 Run `merge-answers.mjs --copilot-prompt` against the original `open-points.html` and all returned replies:
 
 ```bash
-node scripts/merge-answers.mjs --copilot-prompt <feature-dir>/clarifications/open-points.html <returned-1.html|reply.txt ...> [--code "PKL1:..."]
+node scripts/merge-answers.mjs --copilot-prompt <feature-dir>/clarifications/open-points.html <returned-1.html|reply.txt ...> [--code "CLR1:..."]
 ```
 
-- If it exits `1` (`Spec mismatch` or invalid `PKL1:` code), stop and show the exact error.
+- If it exits `1` (`Spec mismatch` or invalid `CLR1:/PKL1:` code), stop and show the exact error.
 - If it exits `2` (`Conflicts` or stale-option mismatch), do **not** apply conflicting/stale items; ask the human facilitator to resolve them first.
 
 ### 2. Apply Only `A`-Decider Decisions to `spec.md`

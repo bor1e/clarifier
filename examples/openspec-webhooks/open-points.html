@@ -338,7 +338,7 @@ var SPEC_DATE=(SPEC.spec&&SPEC.spec.date)||'';
 var SPEC_OPEN=(SPEC.spec&&typeof SPEC.spec.openCount==='number')?SPEC.spec.openCount:ALLTP.length;
 var SPEC_NN=(SPEC.spec&&typeof SPEC.spec.unprovableCount==='number')?SPEC.spec.unprovableCount:0;
 
-document.getElementById('logo').textContent=SPEC.logo||'PL';
+document.getElementById('logo').textContent=SPEC.logo||'CL';
 document.getElementById('brandName').textContent=SPEC.brand||SPEC.title||'Overview';
 document.getElementById('brandSub').textContent=SPEC.subtitle||CTX.org||'';
 document.getElementById('roleLabel').textContent=T.roleLabel;
@@ -350,10 +350,10 @@ function fnv1a(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCo
 function optHash(q){return fnv1a(JSON.stringify(q.o||[]))}
 var SPEC_HASH=fnv1a(JSON.stringify(Q.map(function(q){return [q.id,q.o]})));
 var EMB={};try{EMB=JSON.parse(document.getElementById('saved').textContent||'{}')}catch(e){}
-var FILE_ID=EMB.id||'draft', KEY='punktlandung:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID;
+var FILE_ID=EMB.id||'draft', KEY='clarifier:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID, LEGACY_KEY='punktlandung:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID;
 var S=EMB.S||{role:'',name:'',a:{}};
 var loadedSpecHash=EMB.specHash||'';
-try{var loc=JSON.parse(localStorage.getItem(KEY)||'null');if(loc&&loc.a){S=loc;loadedSpecHash=loc.specHash||''}}catch(e){}
+try{var rawLoc=localStorage.getItem(KEY);if(rawLoc===null){rawLoc=localStorage.getItem(LEGACY_KEY)}var loc=JSON.parse(rawLoc||'null');if(loc&&loc.a){S=loc;loadedSpecHash=loc.specHash||''}}catch(e){}
 if(S.role&&!P[S.role]){S.role=''}
 var droppedStale=0;
 if(S.a&&typeof S.a==='object'){
@@ -686,7 +686,7 @@ function summaryText(){
 function answerCode(){
  var payload={v:1,id:SPEC.id||'spec',ver:SPEC_VER,role:S.role||'',name:S.name||'',at:new Date().toISOString(),a:stampedAnswers()};
  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- return 'PKL1:'+b64+':PKL';
+ return 'CLR1:'+b64+':CLR';
 }
 function summaryJson(){
  return JSON.stringify({

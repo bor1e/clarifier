@@ -1,4 +1,4 @@
-# Copilot Instructions — Punktlandung
+# Copilot Instructions — Clarifier
 
 Use this repository to turn open points in any `plan.md`, GitHub Spec Kit `spec.md`, or OpenSpec `proposal.md` into one self-contained HTML overview (`open-points.html`) and merge returned answers back into the source Markdown.
 

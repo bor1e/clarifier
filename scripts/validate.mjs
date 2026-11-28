@@ -409,8 +409,8 @@ function runCli() {
       'package.json',
       'extension.yml',
       'config-template.yml',
-      'commands/speckit.punktlandung.clarify.md',
-      'commands/speckit.punktlandung.merge.md',
+      'commands/speckit.clarifier.page.md',
+      'commands/speckit.clarifier.merge.md',
       'template/overview.html'
     ];
     const schemaFiles = ['schema/context.schema.json', 'schema/spec.schema.json'];
@@ -466,8 +466,8 @@ function runCli() {
       if (!/^schema_version:\s*["']?1\.0["']?\s*$/m.test(extYml)) {
         errors.push('extension.yml must declare schema_version: "1.0"');
       }
-      if (!/^\s*id:\s*["']?punktlandung["']?\s*$/m.test(extYml)) {
-        errors.push('extension.yml must declare extension.id: "punktlandung"');
+      if (!/^\s*id:\s*["']?clarifier["']?\s*$/m.test(extYml)) {
+        errors.push('extension.yml must declare extension.id: "clarifier"');
       }
       const extVerMatch = extYml.match(/^\s*version:\s*["']?(\d+\.\d+\.\d+)["']?\s*$/m);
       if (!extVerMatch) {
@@ -475,8 +475,8 @@ function runCli() {
       } else if (version && extVerMatch[1] !== version) {
         errors.push(`Version mismatch: VERSION is "${version}" but extension.yml has "${extVerMatch[1]}"`);
       }
-      if (!/after_clarify:[\s\S]*?command:\s*["']?speckit\.punktlandung\.clarify["']?/m.test(extYml)) {
-        errors.push('extension.yml must define hooks.after_clarify -> speckit.punktlandung.clarify');
+      if (!/after_clarify:[\s\S]*?command:\s*["']?speckit\.clarifier\.page["']?/m.test(extYml)) {
+        errors.push('extension.yml must define hooks.after_clarify -> speckit.clarifier.page');
       }
       for (const m of extYml.matchAll(/^\s*(?:file|template):\s*["']?([^\s"']+)["']?\s*$/gm)) {
         if (!fs.existsSync(path.join(root, m[1]))) {

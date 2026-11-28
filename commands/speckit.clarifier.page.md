@@ -2,9 +2,9 @@
 description: "Turn remaining [NEEDS CLARIFICATION] markers and open points in spec.md into one offline RACI HTML page for non-Git stakeholders"
 ---
 
-# Punktlandung: Generate Stakeholder Open-Points Page
+# Clarifier: Generate Stakeholder Open-Points Page
 
-Triggered automatically after `/speckit.clarify` (via `hooks.after_clarify`) or invoked directly as `/speckit.punktlandung.clarify`.
+Triggered automatically after `/speckit.clarify` (via `hooks.after_clarify`) or invoked directly as `/speckit.clarifier.page`.
 
 ## User Input
 
@@ -21,15 +21,15 @@ Inspect the target `spec.md` for:
 
 If **zero** open points remain, tell the user `spec.md` has no remaining open points and is ready for `/speckit.plan`. Stop here.
 
-### 2. Locate Punktlandung Scripts & Config
+### 2. Locate Clarifier Scripts & Config
 
-Check if `.specify/extensions/punktlandung/punktlandung-config.yml` exists (`context_path`, `lang`, `output_dir`, `output_filename`). Defaults:
-- `context_path`: `.specify/extensions/punktlandung/context.json` (or an existing `context.json` in the repo)
+Check if `.specify/extensions/clarifier/clarifier-config.yml` exists (`context_path`, `lang`, `output_dir`, `output_filename`). Defaults:
+- `context_path`: `.specify/extensions/clarifier/context.json` (or an existing `context.json` in the repo)
 - `lang`: `en`
 - `output_dir`: `<feature-dir>/clarifications`
 - `output_filename`: `open-points.html`
 
-Use the installed extension scripts if present under `.specify/extensions/punktlandung/scripts/` (or `./scripts/` inside this repo); otherwise run via `npx github:bor1e/punktlandung#v2.4.0`.
+Use the installed extension scripts if present under `.specify/extensions/clarifier/scripts/` (or `./scripts/` inside this repo); otherwise run via `npx github:bor1e/clarifier`.
 
 ### 3. Scaffold Starter JSON
 
@@ -59,5 +59,5 @@ node scripts/validate.mjs <feature-dir>/clarifications/open-points.html
 
 Report the generated `open-points.html` path and remind the user:
 - Host on SharePoint / Teams Files / Intranet (test in your tenant first) or share directly; send a clean copy to each respondent.
-- Stakeholders can either **Save with answers** (`.html`) or click **Copy answer code** (`PKL1:...:PKL`) if `.html` attachments are blocked.
-- Once replies return, run `/speckit.punktlandung.merge <replies...>` before `/speckit.plan`.
+- Stakeholders can either **Save with answers** (`.html`) or click **Copy answer code** (`CLR1:...:CLR`) if `.html` attachments are blocked.
+- Once replies return, run `/speckit.clarifier.merge <replies...>` before `/speckit.plan`.

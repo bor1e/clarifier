@@ -1,9 +1,9 @@
-# Optional configuration for the Punktlandung Spec Kit extension.
-# Copy to .specify/extensions/punktlandung/punktlandung-config.yml to customize.
+# Optional configuration for the Clarifier Spec Kit extension.
+# Copy to .specify/extensions/clarifier/clarifier-config.yml to customize.
 
 settings:
   # Reusable team context (roles, colors, isPlatform guards, constraints)
-  context_path: ".specify/extensions/punktlandung/context.json"
+  context_path: ".specify/extensions/clarifier/context.json"
   # Output UI language: "en" or "de"
   lang: "en"
   # Subdirectory inside the active feature folder for generated clarification artifacts

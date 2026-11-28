@@ -1,16 +1,16 @@
 schema_version: "1.0"
 
 extension:
-  id: "punktlandung"
-  name: "Punktlandung — Multiplayer /clarify"
-  version: "2.10.1"
+  id: "clarifier"
+  name: "Clarifier — Multiplayer /clarify"
+  version: "3.0.0"
   description: "Turn open points from spec.md into one offline HTML page with RACI ownership for non-Git stakeholders, and merge replies back."
   category: "process"
   effect: "read-write"
   author: "Elyahu Borodin"
-  repository: "https://github.com/bor1e/punktlandung"
+  repository: "https://github.com/bor1e/clarifier"
   license: "MIT"
-  homepage: "https://bor1e.github.io/punktlandung/"
+  homepage: "https://bor1e.github.io/clarifier/"
 
 requires:
   speckit_version: ">=0.1.0"
@@ -21,23 +21,23 @@ requires:
 
 provides:
   commands:
-    - name: "speckit.punktlandung.clarify"
-      file: "commands/speckit.punktlandung.clarify.md"
+    - name: "speckit.clarifier.page"
+      file: "commands/speckit.clarifier.page.md"
       description: "Generate an offline RACI open-points HTML page from spec.md for non-Git stakeholders"
-    - name: "speckit.punktlandung.merge"
-      file: "commands/speckit.punktlandung.merge.md"
-      description: "Merge returned stakeholder HTML files or PKL1: codes back into spec.md"
+    - name: "speckit.clarifier.merge"
+      file: "commands/speckit.clarifier.merge.md"
+      description: "Merge returned stakeholder HTML files or CLR1:/PKL1: codes back into spec.md"
   config:
-    - name: "punktlandung-config.yml"
+    - name: "clarifier-config.yml"
       template: "config-template.yml"
-      description: "Team context path, language, and output directory for Punktlandung"
+      description: "Team context path, language, and output directory for Clarifier"
       required: false
 
 hooks:
   after_clarify:
-    command: "speckit.punktlandung.clarify"
+    command: "speckit.clarifier.page"
     optional: true
-    prompt: "Generate an offline Punktlandung HTML page for non-Git stakeholders to decide remaining open points?"
+    prompt: "Generate an offline Clarifier HTML page for non-Git stakeholders to decide remaining open points?"
     description: "Turns remaining [NEEDS CLARIFICATION] markers and open points in spec.md into one offline RACI HTML page"
     condition: null
 
@@ -49,6 +49,6 @@ tags:
   - "offline-html"
 
 defaults:
-  context_path: ".specify/extensions/punktlandung/context.json"
+  context_path: ".specify/extensions/clarifier/context.json"
   lang: "en"
   output_filename: "open-points.html"
