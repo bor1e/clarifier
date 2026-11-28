@@ -23,7 +23,7 @@ done <<< "$STAGED"
 
 if [ "$VERSION_STAGED" = false ] && [ "$CONTENT_STAGED" = true ]; then
   ./scripts/bump-version.sh patch >/dev/null
-  git add VERSION skills/open-points-overview/SKILL.md package.json extension.yml
+  git add VERSION skills/open-points-overview/SKILL.md package.json extension.yml README.md
 fi
 
 node scripts/validate.mjs

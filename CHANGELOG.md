@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 2.10.1 (2026-11-28)
+
+Keep README quickstart & Spec Kit install commands pointed at the latest version:
+
+- **Default to latest in `README.md`:** Updated `npx github:bor1e/punktlandung` and Spec Kit `--from .../refs/heads/main.zip` install examples to fetch the latest version by default (replacing hardcoded `v2.4.0`), with the pinned tag example updated to `v2.10.1`.
+- **Auto-sync pinned tag examples (`scripts/bump-version.sh`, `.githooks/pre-commit`):** Automatically updates pinned `#vX.Y.Z` / `refs/tags/vX.Y.Z.zip` examples in `README.md` during future version bumps.
+
 ## 2.10.0 (2026-11-28)
 
 Interviewer mode with per-answer attribution, `A`/`R` reassignment, and opt-in Atlassian Cloud Jira/Confluence publishing:

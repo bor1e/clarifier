@@ -113,12 +113,22 @@ if (fs.existsSync("extension.yml")) {
   const updatedExt = ext.replace(/^(\s*version:\s*)["\x27]?\d+\.\d+\.\d+["\x27]?\s*$/m, "$1\"" + next + "\"");
   fs.writeFileSync("extension.yml", updatedExt, "utf8");
 }
+
+if (fs.existsSync("README.md")) {
+  const readme = fs.readFileSync("README.md", "utf8");
+  const updatedReadme = readme
+    .replace(/#v\d+\.\d+\.\d+/g, "#v" + next)
+    .replace(/refs\/tags\/v\d+\.\d+\.\d+\.zip/g, "refs/tags/v" + next + ".zip");
+  if (updatedReadme !== readme) {
+    fs.writeFileSync("README.md", updatedReadme, "utf8");
+  }
+}
 ' "$NEXT"
 
 node scripts/validate.mjs >/dev/null
 
 if [ "$DO_COMMIT" = true ]; then
-  git add VERSION skills/open-points-overview/SKILL.md package.json extension.yml
+  git add VERSION skills/open-points-overview/SKILL.md package.json extension.yml README.md
   git commit -m "chore(release): bump version to v${NEXT} [skip ci]"
 fi
 

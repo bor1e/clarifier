@@ -63,17 +63,17 @@ Requires **Node.js 20+**:
 
 ```bash
 # 1. Scaffold spec.json (+ default context.json) from any plan.md / Spec Kit spec.md / OpenSpec proposal.md
-npx github:bor1e/punktlandung#v2.4.0 init path/to/plan.md --out-dir my-case
+npx github:bor1e/punktlandung init path/to/plan.md --out-dir my-case
 
 # 2. Refine options, proposals, and RACI (yourself or with your AI agent via AGENTS.md / SKILL.md),
 #    then compile one offline HTML file:
-npx github:bor1e/punktlandung#v2.4.0 build my-case/context.json my-case/spec.json -o my-case/open-points.html
+npx github:bor1e/punktlandung build my-case/context.json my-case/spec.json -o my-case/open-points.html
 
 # 3. Merge returned .html copies or pasted PKL1: reply codes into an AI-ready patch:
-npx github:bor1e/punktlandung#v2.4.0 merge --copilot-prompt my-case/open-points.html returned-biz.html replies.txt
+npx github:bor1e/punktlandung merge --copilot-prompt my-case/open-points.html returned-biz.html replies.txt
 ```
 
-*(Pin a release tag like `#v2.4.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
+*(Always pulls the latest version; pin a release tag like `#v2.10.1` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
 
 ---
 
@@ -82,9 +82,9 @@ npx github:bor1e/punktlandung#v2.4.0 merge --copilot-prompt my-case/open-points.
 If you already use **[GitHub Spec Kit](https://github.com/github/spec-kit)**, install Punktlandung as an extension so every `/speckit.clarify` run prompts to generate a stakeholder HTML page when non-Git decisions remain:
 
 ```bash
-# Install directly from the v2.4.0 release tag
+# Install latest version from main (or pin a release tag: .../refs/tags/v2.10.1.zip)
 specify extension add punktlandung \
-  --from https://github.com/bor1e/punktlandung/archive/refs/tags/v2.4.0.zip
+  --from https://github.com/bor1e/punktlandung/archive/refs/heads/main.zip
 
 # Or during local development
 specify extension add --dev ./punktlandung
