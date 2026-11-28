@@ -16,6 +16,9 @@ a{color:#1c4fa0;text-decoration:none}a:hover{text-decoration:underline}
 .brand b{display:block;font-size:15px}.brand span{font-size:12px;color:var(--fg-3)}
 .role{display:block;margin:0 8px 6px;font-size:12px;color:var(--fg-3)}
 .role select{display:block;width:100%;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--fg)}
+.mode{display:flex;align-items:center;gap:6px;margin:2px 8px 6px;font-size:12px;color:var(--fg-2);cursor:pointer}
+.interview-box{margin:0 8px 8px;padding:8px;background:var(--screen);border:1px solid var(--line);border-radius:8px}
+.interview-box .side-name{width:100%;min-width:0;padding:5px 8px;font-size:12.5px;margin-bottom:4px}
 .side .group{margin:16px 8px 6px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-3)}
 .side nav a{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;color:var(--fg);font-size:14px;line-height:1.35}
 .side nav a:hover{background:var(--soft);text-decoration:none}.side nav a.active{background:var(--pri-10);font-weight:600}
@@ -93,6 +96,7 @@ tr.grp td{background:var(--soft);font-weight:600;font-size:12.5px;color:var(--fg
 .why{margin:10px 0 0;font-size:13.5px;color:var(--fg-2)}
 .qfoot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--fg-3)}
 .qfoot .link{margin-left:auto}
+.bytag{color:var(--fg-2);font-weight:500}
 .extlinks{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .extlink{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:2px 10px;font-size:12px;color:#1c4fa0;text-decoration:none}
 .extlink:hover{border-color:var(--pri-20);background:var(--pri-10);text-decoration:none}
@@ -124,6 +128,11 @@ ul.plain,ol.plain{margin:6px 0;padding-left:20px}ul.plain li,ol.plain li{margin:
 <aside class="side">
 <div class="brand"><div class="logo" id="logo"></div><div><b id="brandName"></b><span id="brandSub"></span></div></div>
 <label class="role"><span id="roleLabel"></span><select id="role"></select></label>
+<label class="mode"><input type="checkbox" id="interviewMode"> <span id="interviewLabel"></span></label>
+<div class="interview-box" id="interviewBox" hidden>
+<input class="name side-name" type="text" id="sideName" placeholder="">
+<div class="small" id="interviewHint"></div>
+</div>
 <nav id="nav"></nav>
 <div class="savebox">
 <button class="btn full" id="btnSave" type="button"></button>
@@ -145,6 +154,8 @@ var LANG=CTX.lang==='de'?'de':'en';
 var T={
  de:{
   roleLabel:'Ansicht', allRoles:'Gesamt (alle Rollen)', allRolesLower:'alle Rollen',
+  interviewLabel:'Interview-Modus (für andere ausfüllen)', interviewRoleLabel:'Im Gespräch mit',
+  interviewNamePh:'Name der befragten Person', interviewHint:'Antworten werden pro Frage mit Rolle & Name gespeichert.',
   saveBtn:'Mit Antworten speichern', copyCodeBtn:'Antwort-Code kopieren', emailBtn:'Per E-Mail senden',
   codeHint:'Antwort-Code kopiert: einfach in E-Mail, Teams oder Slack einfügen (kein Anhang nötig).',
   roleHint:'Hinweis: Bitte links Ihre Rolle wählen, damit Ihre Entscheidungen eindeutig zugeordnet werden.',
@@ -178,7 +189,7 @@ var T={
   ucOpenFor:function(r){return 'Fragen an: '+r}, ucOpenAll:'Offene Punkte zu diesem Use Case',
   ucEmpty:'Zu diesem Use Case gibt es keine Frage für diese Rolle.', ucOthers:'Klären andere',
   qTitle:'Offene Fragen', qLead:'Jede Frage hat feste Antworten und „Sonstiges“. Der farbige Rand zeigt die Rolle, die entscheidet.',
-  filterAll:'Alle', filterOpen:'Nur offene', filterNorec:'Nur ohne Vorschlag',
+  filterAll:'Alle', filterOpen:'Nur offene', filterNorec:'Nur ohne Vorschlag', filterIncC:'+ Konsultiert (C)',
   acceptRecs:'Vorschläge für die gezeigten offenen Fragen übernehmen',
   pickRoleFirst:'Bitte wählen Sie zuerst links oder oben eine Rolle, damit Sie nur Vorschläge übernehmen, die diese Rolle entscheidet.',
   noRecAlert:'Für die gezeigten offenen Fragen gibt es keinen Vorschlag.',
@@ -189,6 +200,9 @@ var T={
   other:'Sonstiges:', otherPh:'eigene Antwort', notePh:'Anmerkung (freiwillig)',
   reassign:'Nicht meine Entscheidung →', reassignUnsure:'Unklar / siehe Anmerkung',
   reassignTxt:function(who){return 'Nicht meine Entscheidung → Vorschlag: '+(who||'Unklar')},
+  reassignR:'Kann Antwort nicht liefern →',
+  reassignRTxt:function(who){return 'Kann Antwort nicht liefern → Vorschlag: '+(who||'Unklar')},
+  recordedFor:'Erfasst für',
   refLabel:'Betrifft', depLabel:'Hängt ab von', clearAns:'Antwort löschen',
   tpState:function(d,t){return d+' von '+t+' Teilfragen erledigt'},
   raciTitle:'Zuständigkeiten', raciLead:'Wer entscheidet welche Frage, und wer liefert die Antwort dazu?',
@@ -213,6 +227,8 @@ var T={
  },
  en:{
   roleLabel:'View', allRoles:'All (all roles)', allRolesLower:'all roles',
+  interviewLabel:'Interviewer mode (record for others)', interviewRoleLabel:'Interviewing',
+  interviewNamePh:'Interviewee name', interviewHint:'Answers are stamped per question with role & name.',
   saveBtn:'Save with answers', copyCodeBtn:'Copy answer code', emailBtn:'Send via email',
   codeHint:'Answer code copied: paste it into an email, Teams, or Slack reply (no file attachment needed).',
   roleHint:'Tip: Select your role on the left so your decisions are attributed accurately.',
@@ -246,7 +262,7 @@ var T={
   ucOpenFor:function(r){return 'Questions for: '+r}, ucOpenAll:'Open points for this use case',
   ucEmpty:'No questions for this role in this use case.', ucOthers:'Handled by others',
   qTitle:'Open Questions', qLead:'Each question offers closed options plus "Other". The left border color shows who decides.',
-  filterAll:'All', filterOpen:'Open only', filterNorec:'No proposal only',
+  filterAll:'All', filterOpen:'Open only', filterNorec:'No proposal only', filterIncC:'+ Consulted (C)',
   acceptRecs:'Accept proposals for shown open questions',
   pickRoleFirst:'Please select your role first so you only accept proposals that your role decides.',
   noRecAlert:'No proposals available for the currently shown open questions.',
@@ -257,6 +273,9 @@ var T={
   other:'Other:', otherPh:'your answer', notePh:'Note (optional)',
   reassign:'Not my decision →', reassignUnsure:'Unsure / see note',
   reassignTxt:function(who){return 'Not my decision → suggest: '+(who||'Unsure')},
+  reassignR:'Cannot supply answer →',
+  reassignRTxt:function(who){return 'Cannot supply answer → suggest: '+(who||'Unsure')},
+  recordedFor:'Recorded for',
   refLabel:'Affects', depLabel:'Depends on', clearAns:'Clear answer',
   tpState:function(d,t){return d+' of '+t+' sub-questions resolved'},
   raciTitle:'Responsibilities (RACI)', raciLead:'Who decides each question, and who supplies the answer?',
@@ -344,8 +363,8 @@ if(S.a&&typeof S.a==='object'){
   if(!ok){delete S.a[id];droppedStale++}
  });
 }else{S.a={}}
-if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',a:S.a,specHash:SPEC_HASH}))}catch(e){}}
-var F={p:S.role,open:false,norec:false};
+if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',iv:!!S.iv,a:S.a,specHash:SPEC_HASH}))}catch(e){}}
+var F={p:S.role,open:false,norec:false,incC:false};
 var main=document.getElementById('main'),nav=document.getElementById('nav'),roleSel=document.getElementById('role');
 var dirty=false, fileHandle=null;
 
@@ -357,7 +376,7 @@ function markDirty(v){dirty=!!v;syncDirtyButtons()}
 window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
 
 function persist(){
- var payload={role:S.role||'',name:S.name||'',a:S.a||{},specHash:SPEC_HASH};
+ var payload={role:S.role||'',name:S.name||'',iv:!!S.iv,a:S.a||{},specHash:SPEC_HASH};
  var ok=true;try{localStorage.setItem(KEY,JSON.stringify(payload))}catch(e){ok=false}
  var t=new Date(),hh=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
  var msg=ok?T.savedDraft(hh):T.noStorage;
@@ -365,7 +384,7 @@ function persist(){
  document.getElementById('saveState').textContent=msg;
 }
 function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:''}}
+function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:'',rk:'',role:'',by:''}}
 function isReassign(q){return ans(q.id).o==='r'}
 function isDone(q){var a=ans(q.id);return a.o!==''&&a.o!=='r'&&(a.o!=='x'||a.t.trim()!=='')}
 function hasActivity(q){return isDone(q)||isReassign(q)}
@@ -384,10 +403,10 @@ function mootRuleOf(q){
 function isMoot(q){return Boolean(mootRuleOf(q))}
 function isOpen(q){return !isMoot(q)&&!isDone(q)}
 function has(q,p,letters){var v=q.r[p]||'';for(var i=0;i<letters.length;i++){if(v.indexOf(letters[i])>=0){return true}}return false}
-function mine(q,p){return p===''||has(q,p,'AR')}
+function mine(q,p){return p===''||has(q,p,F.incC?'ARC':'AR')}
 function decider(q){for(var i=0;i<ORDER.length;i++){if(has(q,ORDER[i],'A')){return ORDER[i]}}return ORDER[0]}
 function names(q,l){var n=ORDER.filter(function(p){return has(q,p,l)});if(!n.length&&l==='R'){n=[decider(q)]}return n.map(function(p){return P[p].k}).join(', ')}
-function answerText(q){var a=ans(q.id);if(a.o===''){return ''}if(a.o==='r'){var tgt=a.ra&&P[a.ra]?P[a.ra].k:a.ra;return T.reassignTxt(tgt)}if(a.o==='x'){return T.otherTxt+a.t}return 'ABCDE'.charAt(+a.o)+': '+q.o[+a.o]}
+function answerText(q){var a=ans(q.id);if(a.o===''){return ''}if(a.o==='r'){var tgt=a.ra&&P[a.ra]?P[a.ra].k:a.ra;return a.rk==='R'?T.reassignRTxt(tgt):T.reassignTxt(tgt)}if(a.o==='x'){return T.otherTxt+a.t}return 'ABCDE'.charAt(+a.o)+': '+q.o[+a.o]}
 function count(fn){return Q.filter(fn).length}
 function roleName(){return S.role?P[S.role].k:T.allRolesLower}
 
@@ -442,15 +461,21 @@ function qCard(q){
  });
  var ox=a.o==='x';
  s+='<label class="opt'+(ox?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="x"'+(ox?' checked':'')+'><span>'+T.other+'</span><input type="text" data-f="t" value="'+h(a.t)+'" placeholder="'+h(T.otherPh)+'"></label>';
- var or=a.o==='r',curDec=decider(q);
+ var or=a.o==='r',curDec=decider(q),activeRole=S.role||F.p||'';
+ var isROnly=Boolean(activeRole&&has(q,activeRole,'R')&&!has(q,activeRole,'A'));
+ var excludeRole=isROnly?activeRole:curDec;
  var rOpts='<option value="">'+h(T.reassignUnsure)+'</option>';
- ORDER.forEach(function(p){if(!P[p].isPlatform&&p!==curDec){rOpts+='<option value="'+h(p)+'"'+(a.ra===p?' selected':'')+'>'+h(P[p].k)+'</option>'}});
- s+='<label class="opt reassign'+(or?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="r"'+(or?' checked':'')+'><span>'+h(T.reassign)+'</span><select data-f="ra">'+rOpts+'</select></label>';
+ ORDER.forEach(function(p){if(!P[p].isPlatform&&p!==excludeRole){rOpts+='<option value="'+h(p)+'"'+(a.ra===p?' selected':'')+'>'+h(P[p].k)+'</option>'}});
+ s+='<label class="opt reassign'+(or?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="r"'+(or?' checked':'')+'><span>'+h(isROnly?T.reassignR:T.reassign)+'</span><select data-f="ra" data-rk="'+(isROnly?'R':'A')+'">'+rOpts+'</select></label>';
  s+='</div>';
  s+='<input class="note" type="text" data-f="n" value="'+h(a.n)+'" placeholder="'+h(T.notePh)+'">';
  if(q.why){s+='<p class="why">'+(q.rec!=null?'<b>'+T.proposalPrefix+k.charAt(q.rec)+':</b> ':'')+h(q.why)+'</p>'}
  s+='<div class="qfoot">'+(q.fs?'<span>'+T.refLabel+': '+h(q.fs)+'</span>':'');
  if(q.dep){s+='<span>'+T.depLabel+': '+q.dep.map(function(d){return '<a href="#fragen:'+h(d)+'">'+h(d)+'</a>'}).join(', ')+'</span>'}
+ if(hasActivity(q)&&(a.role||a.by)&&(S.iv||(a.role&&a.role!==S.role))){
+  var byLbl=(a.role&&P[a.role]?P[a.role].k:a.role)+(a.by?' ('+a.by+')':'');
+  s+='<span class="bytag">'+h(T.recordedFor)+': '+h(byLbl)+'</span>';
+ }
  var ql=linksHtml(q.links);if(ql){s+='<span class="extlinks">'+ql+'</span>'}
  s+='<button class="link" type="button" data-clear>'+T.clearAns+'</button></div></article>';
  return s;
@@ -578,7 +603,7 @@ V.fragen=function(){
  if(droppedStale>0){s+='<div class="banner">⚠ <span>'+h(T.staleCleared(droppedStale))+'</span></div>'}
  s+='<div class="tools"><button class="chip'+(F.p===''?' on':'')+'" data-p="">'+T.filterAll+' ('+Q.length+')</button>';
  ORDER.forEach(function(p){var n=count(function(q){return mine(q,p)});if(n){s+='<button class="chip'+(F.p===p?' on':'')+'" data-p="'+h(p)+'"><i style="background:'+h(P[p].c)+'"></i>'+h(P[p].k)+' ('+n+')</button>'}});
- s+='</div><div class="tools"><button class="chip'+(F.open?' on':'')+'" data-open>'+T.filterOpen+'</button><button class="chip'+(F.norec?' on':'')+'" data-norec>'+T.filterNorec+' ('+count(function(q){return q.rec==null})+')</button><button class="btn sec2" type="button" data-recs>'+T.acceptRecs+'</button></div>';
+ s+='</div><div class="tools"><button class="chip'+(F.open?' on':'')+'" data-open>'+T.filterOpen+'</button><button class="chip'+(F.norec?' on':'')+'" data-norec>'+T.filterNorec+' ('+count(function(q){return q.rec==null})+')</button><button class="chip'+(F.incC?' on':'')+'" data-incc>'+h(T.filterIncC)+'</button><button class="btn sec2" type="button" data-recs>'+T.acceptRecs+'</button></div>';
  var list=Q.filter(function(q){return mine(q,F.p)&&(!F.open||isOpen(q))&&(!F.norec||q.rec==null)});
  if(!list.length){s+='<p class="small">'+T.noMatch+'</p>'}
  GROUPS.forEach(function(g){
@@ -631,10 +656,20 @@ function stampedAnswers(){
  Object.keys(S.a||{}).forEach(function(id){
   var a=S.a[id],q=QI[id];
   if(!a||a.o===''||!q){return}
-  if(a.o==='r'){out[id]={o:'r',ra:a.ra||'',n:a.n||'',oh:a.oh||optHash(q)};return}
-  out[id]={o:a.o,t:a.t||'',n:a.n||'',oh:a.oh||optHash(q)};
+  var rec;
+  if(a.o==='r'){rec={o:'r',ra:a.ra||'',rk:a.rk||'A',n:a.n||'',oh:a.oh||optHash(q)}}
+  else{rec={o:a.o,t:a.t||'',n:a.n||'',oh:a.oh||optHash(q)}}
+  if(a.role&&(S.iv||a.role!==(S.role||''))){rec.role=a.role}
+  if(a.by&&(S.iv||a.by!==(S.name||''))){rec.by=a.by}
+  out[id]=rec;
  });
  return out;
+}
+function ansMetaTag(a){
+ var parts=[];
+ if(a.role&&(S.iv||a.role!==(S.role||''))){parts.push(P[a.role]?P[a.role].s:a.role)}
+ if(a.by&&(S.iv||a.by!==(S.name||''))){parts.push(a.by)}
+ return parts.length?' ['+parts.join(' · ')+']':'';
 }
 function summaryText(){
  var d=new Date(),ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
@@ -642,7 +677,7 @@ function summaryText(){
  GROUPS.forEach(function(g){
   var qs=Q.filter(function(q){return q.uc===g.id&&hasActivity(q)});if(!qs.length){return}
   t+='\n'+(g.badge?(g.badge+' · '+g.title):g.title)+'\n';
-  qs.forEach(function(q){var a=ans(q.id);t+='- '+q.id+' '+(q.tp?tpTitle(q.tp)+': ':'')+q.t+'\n  '+T.sumAnswer+': '+answerText(q)+(isMoot(q)?' ('+T.mootTag+')':'')+'\n'+(a.n?'  '+T.sumNote+': '+a.n+'\n':'')});
+  qs.forEach(function(q){var a=ans(q.id);t+='- '+q.id+' '+(q.tp?tpTitle(q.tp)+': ':'')+q.t+'\n  '+T.sumAnswer+': '+answerText(q)+(isMoot(q)?' ('+T.mootTag+')':'')+ansMetaTag(a)+'\n'+(a.n?'  '+T.sumNote+': '+a.n+'\n':'')});
  });
  var open=Q.filter(isOpen);t+='\n'+T.sumStillOpen+' ('+open.length+'): '+open.map(function(q){return q.id}).join(', ')+'\n';
  if(count(hasActivity)>0){t+='\n'+T.codeLabel+':\n'+answerCode()+'\n'}
@@ -656,7 +691,7 @@ function answerCode(){
 function summaryJson(){
  return JSON.stringify({
   spec:SPEC_FILE,version:SPEC_VER,respondent:S.name||'',role:S.role||'',answeredAt:new Date().toISOString(),
-  answers:Q.filter(hasActivity).map(function(q){var a=ans(q.id);var rec={id:q.id,topic:q.tp||q.id,ref:q.fs,decider:decider(q),optionIndex:a.o,answer:answerText(q),note:a.n||'',moot:isMoot(q)};if(a.o==='r'){rec.reassignTo=a.ra||''}return rec}),
+  answers:Q.filter(hasActivity).map(function(q){var a=ans(q.id);var rec={id:q.id,topic:q.tp||q.id,ref:q.fs,decider:decider(q),optionIndex:a.o,answer:answerText(q),note:a.n||'',moot:isMoot(q),byRole:a.role||S.role||'',by:a.by||S.name||''};if(a.o==='r'){rec.reassignTo=a.ra||'';rec.reassignKind=a.rk||'A'}return rec}),
   openIds:Q.filter(isOpen).map(function(q){return q.id})
  },null,2);
 }
@@ -668,7 +703,7 @@ V.antworten=function(){
  if(!done.length){s+='<p class="small">'+T.noAnswers+'</p>'}
  else{
   s+='<div class="panel wide"><table><tr><th style="width:118px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colAnswer+'</th><th>'+T.colNote+'</th></tr>';
-  done.forEach(function(q){s+='<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q),false,P[decider(q)].s)+'</td><td>'+h(answerText(q))+(isMoot(q)?' <span class="p ne">'+T.mootTag+'</span>':'')+'</td><td>'+h(ans(q.id).n)+'</td></tr>'});
+  done.forEach(function(q){var a=ans(q.id);s+='<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q),false,P[decider(q)].s)+'</td><td>'+h(answerText(q))+(isMoot(q)?' <span class="p ne">'+T.mootTag+'</span>':'')+(ansMetaTag(a)?' <span class="small">'+h(ansMetaTag(a))+'</span>':'')+'</td><td>'+h(a.n)+'</td></tr>'});
   s+='</table></div>';
  }
  s+='<h2>'+T.asText+'</h2><textarea id="sum" readonly>'+h(summaryText())+'</textarea>';
@@ -721,7 +756,13 @@ function refreshCard(card,q){
  card.querySelectorAll('.opt').forEach(function(l){var r=l.querySelector('input[type=radio]');l.classList.toggle('sel',r.checked)});
  var tp=card.closest('.tp');if(tp){tp.querySelector('[data-tpst]').textContent=tpState(tp.getAttribute('data-tp'))}
 }
-function setAns(id,patch){var a=ans(id);for(var k in patch){a[k]=patch[k]}if(QI[id]){a.oh=optHash(QI[id])}S.a[id]=a;markDirty(true);persist()}
+function setAns(id,patch){
+ var a=ans(id);
+ for(var k in patch){a[k]=patch[k]}
+ if(QI[id]){a.oh=optHash(QI[id])}
+ if(patch.o!==undefined||patch.t!==undefined||patch.ra!==undefined){a.role=S.role||'';a.by=(S.name||'').trim()}
+ S.a[id]=a;markDirty(true);persist();
+}
 function keepScroll(){var y=window.scrollY;render();window.scrollTo(0,y)}
 function copyStr(str,btn){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(str).then(function(){btn.textContent=T.copied},function(){fallbackCopy(str,btn)});return}
@@ -738,24 +779,26 @@ main.addEventListener('change',function(ev){
  var id=card.getAttribute('data-q');
  if(ev.target.tagName==='SELECT'&&ev.target.getAttribute('data-f')==='ra'){
   var rdo=card.querySelector('input[value="r"]');if(rdo){rdo.checked=true}
-  setAns(id,{o:'r',ra:ev.target.value});
+  var rk=ev.target.getAttribute('data-rk')||'A';
+  setAns(id,{o:'r',ra:ev.target.value,rk:rk});
   if(BRANCH_IDS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
   return;
  }
  if(ev.target.type!=='radio'){return}
  if(ev.target.value==='r'){
   var sel=card.querySelector('select[data-f="ra"]');
-  setAns(id,{o:'r',ra:sel?sel.value:''});
+  var srk=(sel&&sel.getAttribute('data-rk'))||'A';
+  setAns(id,{o:'r',ra:sel?sel.value:'',rk:srk});
  }else{
-  setAns(id,{o:ev.target.value,ra:''});
+  setAns(id,{o:ev.target.value,ra:'',rk:''});
  }
  if(BRANCH_IDS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
 });
 main.addEventListener('input',function(ev){
- if(ev.target.id==='name'){S.name=ev.target.value;markDirty(true);persist();return}
+ if(ev.target.id==='name'){S.name=ev.target.value;var sn=document.getElementById('sideName');if(sn){sn.value=S.name}markDirty(true);persist();return}
  var card=ev.target.closest('.q'),f=ev.target.getAttribute('data-f');if(!card||!f||f==='ra'){return}
  var id=card.getAttribute('data-q'),patch={};patch[f]=ev.target.value;
- if(f==='t'&&ev.target.value!==''){patch.o='x';patch.ra='';card.querySelector('input[value="x"]').checked=true}
+ if(f==='t'&&ev.target.value!==''){patch.o='x';patch.ra='';patch.rk='';card.querySelector('input[value="x"]').checked=true}
  setAns(id,patch);refreshCard(card,QI[id]);renderNav();
 });
 main.addEventListener('click',function(ev){
@@ -764,6 +807,7 @@ main.addEventListener('click',function(ev){
  if(t.hasAttribute('data-p')){F.p=t.getAttribute('data-p');render();return}
  if(t.hasAttribute('data-open')){F.open=!F.open;render();return}
  if(t.hasAttribute('data-norec')){F.norec=!F.norec;render();return}
+ if(t.hasAttribute('data-incc')){F.incC=!F.incC;render();return}
  if(t.hasAttribute('data-recs')){
   if(!F.p){alert(T.pickRoleFirst);return}
   var list=Q.filter(function(q){return has(q,F.p,'A')&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&(!F.norec)});
@@ -791,7 +835,7 @@ async function saveHtml(){
  var clone=document.documentElement.cloneNode(true);
  ['#main','#nav','#role','#saveState'].forEach(function(sel){clone.querySelector(sel).innerHTML=''});
  clone.querySelectorAll('.dirty').forEach(function(el){el.classList.remove('dirty')});
- clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',a:stampedAnswers()}}).replace(/</g,'\\u003c');
+ clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',iv:!!S.iv,a:stampedAnswers()}}).replace(/</g,'\\u003c');
  var htmlOut='<!doctype html>\n'+clone.outerHTML;
  var who=(S.name||(S.role?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
  var prefix=(SPEC.id||'open-points').toLowerCase().replace(/[^a-z0-9-]+/g,'-');
@@ -820,17 +864,47 @@ async function saveHtml(){
 document.getElementById('btnSave').addEventListener('click',saveHtml);
 document.getElementById('btnCopyCode').addEventListener('click',function(){copyStr(answerCode(),this);document.getElementById('saveState').textContent=T.codeHint});
 roleSel.innerHTML='<option value="">'+h(T.allRoles)+'</option>'+ORDER.map(function(p){return '<option value="'+h(p)+'"'+(S.role===p?' selected':'')+'>'+h(P[p].k)+'</option>'}).join('');
-roleSel.addEventListener('change',function(){S.role=roleSel.value;F.p=S.role;persist();render()});
+var ivChk=document.getElementById('interviewMode'),ivBox=document.getElementById('interviewBox'),sideNameEl=document.getElementById('sideName'),ivHintEl=document.getElementById('interviewHint'),ivLblEl=document.getElementById('interviewLabel');
+if(ivLblEl){ivLblEl.textContent=T.interviewLabel}
+if(sideNameEl){sideNameEl.placeholder=T.interviewNamePh}
+if(ivHintEl){ivHintEl.textContent=T.interviewHint}
+function syncInterviewUi(){
+ var lbl=document.getElementById('roleLabel');if(lbl){lbl.textContent=S.iv?T.interviewRoleLabel:T.roleLabel}
+ if(ivChk){ivChk.checked=!!S.iv}
+ if(ivBox){ivBox.hidden=!S.iv}
+ if(sideNameEl){sideNameEl.value=S.name||''}
+}
+if(ivChk){
+ ivChk.addEventListener('change',function(){
+  S.iv=!!ivChk.checked;
+  if(S.iv){F.incC=true}
+  syncInterviewUi();persist();render();
+ });
+}
+if(sideNameEl){
+ sideNameEl.addEventListener('input',function(){
+  S.name=sideNameEl.value;
+  var mainName=document.getElementById('name');if(mainName){mainName.value=S.name}
+  markDirty(true);persist();
+ });
+}
+roleSel.addEventListener('change',function(){
+ var prev=S.role;
+ S.role=roleSel.value;F.p=S.role;
+ if(S.iv&&prev!==S.role){S.name='';if(sideNameEl){sideNameEl.value=''}}
+ persist();render();
+});
 document.addEventListener('click',function(ev){
  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;if(!a){return}
  ev.preventDefault();var target=a.getAttribute('href').slice(1);
- if(a.hasAttribute('data-p')){var p=a.getAttribute('data-p');S.role=p;roleSel.value=p;F.p=p;F.open=false;F.norec=false;persist()}
+ if(a.hasAttribute('data-p')){var p=a.getAttribute('data-p');var prev=S.role;S.role=p;roleSel.value=p;F.p=p;F.open=false;F.norec=false;if(S.iv&&prev!==p){S.name='';if(sideNameEl){sideNameEl.value=''}}persist()}
  if(a.hasAttribute('data-norec')){F.p='';F.open=false;F.norec=true}
  try{history.pushState(null,'','#'+target)}catch(e){}
  route(target);
 });
 window.addEventListener('popstate',function(){route()});
 if(EMB.at){document.getElementById('saveState').textContent=T.loadedSaved(S.name)}
+syncInterviewUi();
 route();
 })();
 </script>

@@ -8,12 +8,14 @@ let ctxArg = '';
 let outDirArg = '';
 let lang = 'en';
 let force = false;
+let checkAtlassian = false;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--context' || args[i] === '-c') ctxArg = args[++i] || '';
   else if (args[i] === '--out-dir' || args[i] === '-d') outDirArg = args[++i] || '';
   else if (args[i] === '--lang' || args[i] === '-l') lang = args[++i] === 'de' ? 'de' : 'en';
   else if (args[i] === '--force' || args[i] === '-f') force = true;
+  else if (args[i] === '--atlassian') checkAtlassian = true;
   else if (!inputArg) inputArg = args[i];
   else {
     console.error(`Unexpected argument: ${args[i]}`);
@@ -22,8 +24,22 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!inputArg) {
-  console.error('Usage: node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--lang en|de] [--force]');
+  console.error('Usage: node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--lang en|de] [--force] [--atlassian]');
   process.exit(1);
+}
+
+if (checkAtlassian) {
+  const email = (process.env.ATLASSIAN_EMAIL || '').trim();
+  const token = (process.env.ATLASSIAN_API_TOKEN || '').trim();
+  if (!email || !token) {
+    console.error([
+      'ERROR: --atlassian requires ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN to be set in your environment.',
+      'Set them in your shell or a gitignored .env (never store credentials in context.json, spec.json, or HTML):',
+      '  export ATLASSIAN_EMAIL="you@company.com"',
+      '  export ATLASSIAN_API_TOKEN="your-atlassian-api-token"'
+    ].join('\n'));
+    process.exit(1);
+  }
 }
 
 const root = process.cwd();
@@ -236,5 +252,9 @@ if (!ctxArg) {
 
 const specRelForCmd = path.relative(root, specOut);
 const htmlRelForCmd = path.relative(root, path.join(outDir, 'open-points.html'));
+const hasAtlassianLinks = [...topLinks, ...extracted.flatMap((e) => e.links || [])].some((l) => /\.atlassian\.net/i.test(l.url || ''));
 console.log(`Scaffolded ${specRelForCmd} (${extracted.length} starter questions).`);
-console.log(`Next:\n  1. Refine options, proposals, and RACI in ${specRelForCmd} (see skills/open-points-overview/SKILL.md)\n  2. node scripts/build.mjs ${ctxRelForCmd} ${specRelForCmd} -o ${htmlRelForCmd}`);
+if (checkAtlassian) {
+  console.log('Atlassian Cloud credentials detected in environment (not written to spec.json/context.json).');
+}
+console.log(`Next:\n  1. Refine options, proposals, and RACI in ${specRelForCmd} (see skills/open-points-overview/SKILL.md)\n  2. node scripts/build.mjs ${ctxRelForCmd} ${specRelForCmd} -o ${htmlRelForCmd}${checkAtlassian || hasAtlassianLinks ? `\n  3. After stakeholder replies, post short summaries via: node scripts/merge-answers.mjs ${htmlRelForCmd} replies.txt --publish-atlassian --dry-run` : ''}`);

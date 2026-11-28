@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import readline from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
 import { extractJsonIsland } from './validate.mjs';
+import { buildPublishPlan, publishToAtlassian } from './atlassian.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const pkgVersionPath = path.resolve(__dirname, '..', 'VERSION');
+const pkgVersion = fs.existsSync(pkgVersionPath) ? fs.readFileSync(pkgVersionPath, 'utf8').trim() : '2.10.0';
 
 function fnv1a(str) {
   let h = 0x811c9dc5;
@@ -19,6 +26,9 @@ function optHash(options) {
 const args = process.argv.slice(2);
 let asJson = false;
 let asCopilot = false;
+let publishAtlassian = false;
+let dryRun = false;
+let autoYes = false;
 const files = [];
 const directCodes = [];
 
@@ -26,6 +36,9 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--json') asJson = true;
   else if (a === '--copilot-prompt') asCopilot = true;
+  else if (a === '--publish-atlassian') publishAtlassian = true;
+  else if (a === '--dry-run') dryRun = true;
+  else if (a === '--yes' || a === '-y') autoYes = true;
   else if (a === '--code') {
     const val = args[++i];
     if (!val) {
@@ -37,7 +50,7 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (files.length === 0) {
-  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] <open-points.html> [more.html|reply.txt ...] [--code "PKL1:..."]');
+  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <open-points.html> [more.html|reply.txt ...] [--code "PKL1:..."]');
   process.exit(1);
 }
 
@@ -235,14 +248,20 @@ function evaluateQuestion(q) {
 
   for (const item of loaded) {
     const ans = item.state.a?.[q.id];
+    if (!ans) continue;
+    const effRole = ans.role || item.state.role || '';
+    const effRespondent = (ans.by || item.state.name || '').trim() || '(anonymous)';
     if (isReassign(ans)) {
+      const rVal = q.raci?.[effRole] || '';
+      const rk = ans.rk || (effRole && rVal.includes('R') && !rVal.includes('A') ? 'R' : 'A');
       rawEntries.push({
         file: item.file,
-        respondent: item.state.name || '(anonymous)',
-        role: item.state.role || '',
+        respondent: effRespondent,
+        role: effRole,
         at: item.at || '',
-        isDecider: item.state.role === decider,
+        isDecider: effRole === decider,
         isReassign: true,
+        reassignmentKind: rk,
         suggestedRole: ans.ra || '',
         optionIndex: 'r',
         answer: '',
@@ -256,11 +275,12 @@ function evaluateQuestion(q) {
     const text = stale ? `[STALE option #${ans.o}]` : formatOption(q, ans);
     rawEntries.push({
       file: item.file,
-      respondent: item.state.name || '(anonymous)',
-      role: item.state.role || '',
+      respondent: effRespondent,
+      role: effRole,
       at: item.at || '',
-      isDecider: item.state.role === decider,
+      isDecider: effRole === decider,
       isReassign: false,
+      reassignmentKind: '',
       suggestedRole: '',
       optionIndex: ans.o,
       answer: text,
@@ -276,9 +296,10 @@ function evaluateQuestion(q) {
   for (const r of reassignments) {
     const curName = partiesById.get(decider)?.name || decider;
     const targetName = r.suggestedRole ? (partiesById.get(r.suggestedRole)?.name || r.suggestedRole) : 'unspecified role';
-    warnings.push(
-      `Reassignment requested for ${q.id} (current A=${curName}): ${r.respondent} [${r.role || 'no role'}] flagged "Not my decision" -> suggest ${targetName}${r.note ? ` (Note: ${r.note})` : ''}.`
-    );
+    const warnText = r.reassignmentKind === 'R'
+      ? `Supplier (R) reassignment requested for ${q.id}: ${r.respondent} [${r.role || 'no role'}] flagged "Cannot supply answer" -> suggest ${targetName}${r.note ? ` (Note: ${r.note})` : ''}.`
+      : `Reassignment requested for ${q.id} (current A=${curName}): ${r.respondent} [${r.role || 'no role'}] flagged "Not my decision" -> suggest ${targetName}${r.note ? ` (Note: ${r.note})` : ''}.`;
+    warnings.push(warnText);
   }
 
   if (entries.length === 0) return { status: 'open', decider, entries, reassignments };
@@ -375,6 +396,7 @@ for (const q of questions) {
       requests: res.reassignments.map((r) => ({
         by: r.respondent,
         role: r.role,
+        kind: r.reassignmentKind || 'A',
         suggestedRole: r.suggestedRole,
         note: r.note,
         file: r.file
@@ -441,8 +463,72 @@ const output = {
   open: stillOpen
 };
 
+async function maybePublishAtlassian() {
+  const atlassianPlan = buildPublishPlan(spec, resolved, pkgVersion);
+  const interactiveOffer =
+    !asJson &&
+    !asCopilot &&
+    process.stdin.isTTY &&
+    process.stdout.isTTY &&
+    atlassianPlan.length > 0 &&
+    Boolean((process.env.ATLASSIAN_EMAIL || '').trim() && (process.env.ATLASSIAN_API_TOKEN || '').trim());
+
+  if (!publishAtlassian && !interactiveOffer) return;
+
+  if (atlassianPlan.length === 0) {
+    console.error('No Jira/Confluence targets with resolved decisions to publish.');
+    return;
+  }
+
+  console.error(`\n--- Atlassian Cloud Update Preview (${atlassianPlan.length} target(s)) ---`);
+  for (const item of atlassianPlan) {
+    const ref = item.target.kind === 'jira' ? `[Jira ${item.target.issueKey}]` : `[Confluence page ${item.target.pageId}]`;
+    console.error(`${ref} ${item.target.url}`);
+    for (const line of item.lines) console.error(`  ${line}`);
+  }
+
+  if (dryRun) {
+    console.error('Dry run only — no comments posted to Jira/Confluence.');
+    return;
+  }
+
+  const email = (process.env.ATLASSIAN_EMAIL || '').trim();
+  const apiToken = (process.env.ATLASSIAN_API_TOKEN || '').trim();
+  if (!email || !apiToken) {
+    console.error('ERROR: Missing ATLASSIAN_EMAIL or ATLASSIAN_API_TOKEN in environment (pass --dry-run to preview without credentials).');
+    process.exit(1);
+  }
+
+  if (!autoYes) {
+    if (!process.stdin.isTTY) {
+      console.error('ERROR: --publish-atlassian requires --yes or --dry-run in non-interactive mode.');
+      process.exit(1);
+    }
+    const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+    let answer = '';
+    try {
+      answer = await rl.question(`Update Jira/Confluence with ${resolved.length} resolved decision(s) across ${atlassianPlan.length} target(s)? [y/N] `);
+    } finally {
+      rl.close();
+    }
+    if (!/^y(es)?$/i.test(answer.trim())) {
+      console.error('Skipped Jira/Confluence update.');
+      return;
+    }
+  }
+
+  try {
+    const res = await publishToAtlassian(atlassianPlan, { email, apiToken });
+    console.error(`Posted ${res.posted.length} comment(s) to Atlassian Cloud.`);
+  } catch (err) {
+    console.error(`ERROR: ${err.message}`);
+    process.exit(1);
+  }
+}
+
 if (asJson) {
   console.log(JSON.stringify(output, null, 2));
+  await maybePublishAtlassian();
   process.exit(conflicts.length > 0 ? 2 : 0);
 }
 
@@ -492,6 +578,7 @@ if (asCopilot) {
     }
   }
   console.log(prompt.join('\n'));
+  await maybePublishAtlassian();
   process.exit(conflicts.length > 0 ? 2 : 0);
 }
 
@@ -558,4 +645,5 @@ for (const o of stillOpen) {
 }
 
 console.log(lines.join('\n'));
+await maybePublishAtlassian();
 process.exit(conflicts.length > 0 ? 2 : 0);

@@ -1100,7 +1100,7 @@ describe('merge-answers.mjs', () => {
 
     listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
     const decoded = JSON.parse(Buffer.from(copied.replace(/^PKL1:|:PKL$/g, ''), 'base64url').toString('utf8'));
-    assert.deepEqual(decoded.a['OQ-2'], { o: 'r', ra: 'ARCH', n: '', oh: decoded.a['OQ-2'].oh });
+    assert.deepEqual(decoded.a['OQ-2'], { o: 'r', ra: 'ARCH', rk: 'A', n: '', oh: decoded.a['OQ-2'].oh });
 
     // Reassignment requests stay open in merge-answers.mjs (never resolve or mute) + emit warnings
     const encode = (obj) => 'PKL1:' + Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url') + ':PKL';
@@ -1139,6 +1139,212 @@ describe('merge-answers.mjs', () => {
     assert.equal(mergedLatest.summary.moot, 0);
     assert.equal(mergedLatest.summary.reassignments, 1);
     assert.ok(mergedLatest.warnings.some((w) => w.includes('superseded')));
+  });
+
+  it('supports Interviewer mode (+ Consulted C, per-answer attribution) across multiple roles in one session', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
+    const specData = structuredClone(extractJsonIsland(html, 'spec-data'));
+    const savedData = extractJsonIsland(html, 'saved');
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    const appScript = scripts[scripts.length - 1][1];
+
+    const listeners = {};
+    const makeEl = (id) => ({
+      id,
+      innerHTML: '',
+      textContent: id === 'spec-data' ? JSON.stringify(specData) : id === 'saved' ? JSON.stringify(savedData) : '',
+      value: '',
+      checked: false,
+      hidden: false,
+      placeholder: '',
+      classList: { toggle: () => {}, contains: () => false },
+      addEventListener: (ev, fn) => { (listeners[`${id}:${ev}`] ||= []).push(fn); },
+      querySelector: () => null,
+      querySelectorAll: () => []
+    });
+    const els = {
+      logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
+      btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'),
+      role: makeEl('role'), interviewMode: makeEl('interviewMode'), interviewLabel: makeEl('interviewLabel'),
+      interviewBox: makeEl('interviewBox'), sideName: makeEl('sideName'), interviewHint: makeEl('interviewHint'),
+      nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
+    };
+    let copied = '';
+    const storage = new Map();
+    const vmCtx = {
+      JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
+      encodeURIComponent, decodeURIComponent, unescape, escape,
+      btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
+      setTimeout, clearTimeout,
+      alert: () => {},
+      confirm: () => true,
+      location: { hash: '#fragen' },
+      history: { pushState: () => {} },
+      localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
+      navigator: { clipboard: { writeText: (s) => { copied = s; return Promise.resolve(); } } },
+      window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
+      document: {
+        getElementById: (id) => els[id] || makeEl(id),
+        addEventListener: () => {},
+        createElement: () => ({ style: {}, select: () => {}, remove: () => {}, setAttribute: () => {} }),
+        body: { appendChild: () => {} },
+        documentElement: { cloneNode: () => ({ querySelector: () => ({ innerHTML: '', textContent: '' }), querySelectorAll: () => [], outerHTML: '' }) }
+      }
+    };
+
+    vm.runInNewContext(appScript, vmCtx);
+
+    // Enable Interviewer mode -> turns on + Consulted (C) filter too
+    els.interviewMode.checked = true;
+    listeners['interviewMode:change'].forEach((fn) => fn());
+    assert.equal(els.interviewBox.hidden, false);
+    assert.ok(els.main.innerHTML.includes('+ Consulted (C)'));
+
+    // Interview Architect (Eva): answers OQ-1 (A=ARCH) and is R-only on OQ-2 (flag "Cannot supply answer -> PO")
+    els.role.value = 'ARCH';
+    listeners['role:change'].forEach((fn) => fn());
+    els.sideName.value = 'Eva Architect';
+    listeners['sideName:input'].forEach((fn) => fn());
+
+    const makeCard = (qid) => ({
+      getAttribute: (a) => (a === 'data-q' ? qid : null),
+      querySelector: () => ({ checked: false, value: '', getAttribute: () => '' }),
+      querySelectorAll: () => [],
+      classList: { toggle: () => {} },
+      closest: () => null
+    });
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
+
+    // For OQ-2 where ARCH is R (not A), template renders "Cannot supply answer ->" and data-rk="R"
+    assert.ok(els.main.innerHTML.includes('Cannot supply answer'));
+    listeners['main:change'].forEach((fn) => fn({
+      target: {
+        tagName: 'SELECT',
+        value: 'BIZ',
+        getAttribute: (a) => (a === 'data-f' ? 'ra' : a === 'data-rk' ? 'R' : null),
+        closest: (s) => (s === '.q' ? makeCard('OQ-2') : null)
+      }
+    }));
+
+    // Switch role to Business (Bea): name resets cleanly in Interviewer mode, OQ-1 keeps Eva/ARCH!
+    els.role.value = 'BIZ';
+    listeners['role:change'].forEach((fn) => fn());
+    assert.equal(els.sideName.value, '');
+    els.sideName.value = 'Bea Business';
+    listeners['sideName:input'].forEach((fn) => fn());
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-3') : null) } }));
+
+    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
+    const merged = JSON.parse(execFileSync('node', [
+      path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+      '--json',
+      path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+      '--code',
+      copied
+    ], { encoding: 'utf8' }));
+
+    // Both OQ-1 (ARCH) and OQ-3 (BIZ) resolve with per-answer attribution; OQ-2 reports Supplier (R) reassignment!
+    assert.equal(merged.summary.resolved, 2);
+    assert.equal(merged.resolved.find((r) => r.id === 'OQ-1').by, 'Eva Architect');
+    assert.equal(merged.resolved.find((r) => r.id === 'OQ-3').by, 'Bea Business');
+    assert.equal(merged.summary.reassignments, 1);
+    assert.equal(merged.reassignments[0].requests[0].kind, 'R');
+    assert.ok(merged.warnings.some((w) => w.includes('Supplier (R) reassignment requested for OQ-2') && w.includes('Cannot supply answer')));
+  });
+
+  it('builds and publishes ultra-short Atlassian Cloud comments via env vars (dry-run & mock fetch)', async () => {
+    const { parseAtlassianTarget, buildPublishPlan, formatDecisionLine, publishToAtlassian } = await import('../scripts/atlassian.mjs');
+
+    assert.deepEqual(
+      parseAtlassianTarget('https://acme.atlassian.net/browse/PAY-42'),
+      { kind: 'jira', siteOrigin: 'https://acme.atlassian.net', issueKey: 'PAY-42', url: 'https://acme.atlassian.net/browse/PAY-42' }
+    );
+    assert.deepEqual(
+      parseAtlassianTarget('https://acme.atlassian.net/wiki/spaces/ENG/pages/123456/ADR'),
+      { kind: 'confluence', siteOrigin: 'https://acme.atlassian.net', pageId: '123456', url: 'https://acme.atlassian.net/wiki/spaces/ENG/pages/123456/ADR' }
+    );
+    assert.equal(parseAtlassianTarget('https://www.figma.com/design/abc'), null);
+
+    const spec = {
+      id: 'checkout',
+      links: [{ label: 'ADR Page', url: 'https://acme.atlassian.net/wiki/spaces/ENG/pages/123456/ADR' }],
+      questions: [{
+        id: 'OQ-1',
+        group: 'core',
+        links: [{ label: 'PAY-42', url: 'https://acme.atlassian.net/browse/PAY-42' }]
+      }]
+    };
+    const resolved = [{ id: 'OQ-1', by: 'Bea Business', answer: 'A: Sync export' }];
+    assert.equal(formatDecisionLine('2.10.0', resolved[0]), 'punktlandung v2.10.0: decided by Bea Business that: OQ-1 -> A: Sync export');
+
+    const plan = buildPublishPlan(spec, resolved, '2.10.0');
+    assert.equal(plan.length, 2);
+
+    const calls = [];
+    const mockFetch = async (url, init) => {
+      calls.push({ url, init: { ...init, body: JSON.parse(init.body) } });
+      return { ok: true, status: 201 };
+    };
+    await assert.rejects(
+      () => publishToAtlassian(plan, { email: '', apiToken: '', fetchImpl: mockFetch }),
+      /ATLASSIAN_EMAIL/
+    );
+
+    const res = await publishToAtlassian(plan, { email: 'bot@acme.com', apiToken: 'tok-secret', fetchImpl: mockFetch });
+    assert.equal(res.posted.length, 2);
+    assert.equal(calls[0].url, 'https://acme.atlassian.net/wiki/api/v2/footer-comments');
+    assert.equal(calls[0].init.body.pageId, '123456');
+    assert.ok(calls[0].init.body.body.value.includes('punktlandung v2.10.0: decided by Bea Business that: OQ-1 -&gt; A: Sync export'));
+    assert.equal(calls[1].url, 'https://acme.atlassian.net/rest/api/3/issue/PAY-42/comment');
+    assert.equal(calls[1].init.body.body.content[0].content[0].text, 'punktlandung v2.10.0: decided by Bea Business that: OQ-1 -> A: Sync export');
+    assert.ok(calls[1].init.headers.Authorization.startsWith('Basic '));
+
+    // CLI checks: init-case --atlassian + merge-answers --publish-atlassian --dry-run
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-atlassian-cli-'));
+    try {
+      const mdPath = path.join(tmpDir, 'plan.md');
+      const outDir = path.join(tmpDir, 'out');
+      fs.writeFileSync(mdPath, '# Checkout\n\n## References\n- [PAY-42](https://acme.atlassian.net/browse/PAY-42)\n\n## Open Questions\n- OQ-1: Sync or async export?\n');
+
+      let missingEnvExit = 0;
+      try {
+        execFileSync('node', [path.join(ROOT, 'scripts', 'init-case.mjs'), mdPath, '--out-dir', outDir, '--atlassian'], {
+          env: { ...process.env, ATLASSIAN_EMAIL: '', ATLASSIAN_API_TOKEN: '' },
+          stdio: 'pipe'
+        });
+      } catch (err) {
+        missingEnvExit = err.status;
+      }
+      assert.equal(missingEnvExit, 1);
+
+      execFileSync('node', [path.join(ROOT, 'scripts', 'init-case.mjs'), mdPath, '--out-dir', outDir, '--atlassian'], {
+        env: { ...process.env, ATLASSIAN_EMAIL: 'dev@acme.com', ATLASSIAN_API_TOKEN: 'secret-token' },
+        encoding: 'utf8'
+      });
+      const builtSpec = JSON.parse(fs.readFileSync(path.join(outDir, 'spec.json'), 'utf8'));
+      const builtCtx = JSON.parse(fs.readFileSync(path.join(outDir, 'context.json'), 'utf8'));
+      builtSpec.questions[0].options = ['Sync export', 'Async export'];
+      builtSpec.questions[0].reason = 'Keep response under 500ms.';
+      builtSpec.questions[0].raci = { ARCH: 'A' };
+      fs.writeFileSync(path.join(outDir, 'spec.json'), JSON.stringify(builtSpec, null, 2));
+      assert.ok(!JSON.stringify({ builtSpec, builtCtx }).includes('secret-token'));
+      assert.ok(!JSON.stringify({ builtSpec, builtCtx }).includes('dev@acme.com'));
+
+      const builtHtmlPath = path.join(outDir, 'open-points.html');
+      execFileSync('node', [path.join(ROOT, 'scripts', 'build.mjs'), path.join(outDir, 'context.json'), path.join(outDir, 'spec.json'), '-o', builtHtmlPath]);
+      const pkl = 'PKL1:' + Buffer.from(JSON.stringify({
+        v: 1, id: 'checkout', ver: '0.1.0', role: 'ARCH', name: 'Eva', at: '2026-11-28T12:00:00.000Z',
+        a: { 'OQ-1': { o: '0', t: '', n: '' } }
+      }), 'utf8').toString('base64url') + ':PKL';
+      const { spawnSync } = await import('node:child_process');
+      const resDry = spawnSync('node', [path.join(ROOT, 'scripts', 'merge-answers.mjs'), builtHtmlPath, '--code', pkl, '--publish-atlassian', '--dry-run'], { encoding: 'utf8' });
+      assert.equal(resDry.status, 0);
+      assert.ok(resDry.stderr.includes('[Jira PAY-42]'));
+      assert.ok(resDry.stderr.includes('decided by Eva that: OQ-1 -> A: Sync export'));
+      assert.ok(resDry.stderr.includes('Dry run only'));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
 

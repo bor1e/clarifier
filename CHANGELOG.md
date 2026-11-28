@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 2.10.0 (2026-11-28)
+
+Interviewer mode with per-answer attribution, `A`/`R` reassignment, and opt-in Atlassian Cloud Jira/Confluence publishing:
+
+- **Interviewer mode & per-answer attribution (`template/overview.html`, `scripts/merge-answers.mjs`):** Added a sidebar **Interviewer mode** toggle with an interviewee name field, automatic `+ Consulted (C)` filter chip on `#fragen`, and per-question `role` / `by` stamping so switching interviewee roles in one session never re-attributes earlier answers.
+- **`A` vs. `R` reassignment semantics (`template/overview.html`, `scripts/merge-answers.mjs`):** Extended the single reassignment control to distinguish `A` (`"Not my decision → suggest role"`) from `R`-only (`"Cannot supply answer → suggest role"`, `rk: "R"`), reporting distinct warnings and `requests[].kind` in `merge-answers.mjs`.
+- **Opt-in Atlassian Cloud comments (`scripts/atlassian.mjs`, `scripts/merge-answers.mjs`, `scripts/init-case.mjs`, `scripts/cli.mjs`):** Added `--atlassian` env preflight (`ATLASSIAN_EMAIL` + `ATLASSIAN_API_TOKEN`, never stored in JSON/HTML) and `--publish-atlassian [--dry-run] [--yes]` (plus interactive TTY prompt) to post ultra-short resolved-decision comments (`punktlandung v<ver>: decided by X that: ID -> ...`) to linked Jira Cloud issues and Confluence Cloud pages.
+
 ## 2.9.0 (2026-11-26)
 
 Explicit decider reassignment requests ("Not my decision → suggest role"):

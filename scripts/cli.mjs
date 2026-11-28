@@ -18,9 +18,9 @@ if (!cmd || cmd === '-h' || cmd === '--help' || !COMMANDS[cmd]) {
     'punktlandung — Multiplayer /clarify for non-Git stakeholders',
     '',
     'Usage:',
-    '  punktlandung init <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>]',
+    '  punktlandung init <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--atlassian]',
     '  punktlandung build <context.json> <spec.json> -o <open-points.html>',
-    '  punktlandung merge [--json|--copilot-prompt] <file.html|reply.txt> [--code "PKL1:..."]',
+    '  punktlandung merge [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <file.html|reply.txt> [--code "PKL1:..."]',
     '  punktlandung validate [file.html ...]'
   ].join('\n'));
   process.exit(cmd && !COMMANDS[cmd] && cmd !== '-h' && cmd !== '--help' ? 1 : 0);
