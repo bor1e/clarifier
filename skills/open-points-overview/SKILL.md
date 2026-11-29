@@ -1,7 +1,7 @@
 ---
 name: open-points-overview
 description: "Clarifier: turns open points of any plan.md, Spec Kit spec, or OpenSpec proposal into one self-contained HTML page on which each party selects answers and sends them back. Uses a reusable team context.json plus a per-plan spec.json. Triggers on: 'overview for the business department', 'open questions page', 'who decides what', 'RACI for the open points', 'make the spec ready for implementation'."
-version: 4.1.0
+version: 4.2.0
 ---
 
 # Clarifier — Open Points Overview (Two-Layer Model)
@@ -75,8 +75,8 @@ Trigger this protocol when:
    - `build.mjs` injects `{ context, spec }` into `template/overview.html` and runs `validatePayload` automatically (no external scripts/fonts, one color per party, topic limit respected, exactly one `A` per question, no `A`/`R` on platform teams, valid acyclic `mootWhen` references).
 
 8. **Verify & handle the return trip.**
-   - Stakeholders open the page, pick their role + name in the sidebar, and click **Copy reply** (readable summary + `CLR1:...:CLR` code for email/Teams/Slack) or **Save HTML copy** (`#saved` embed via File System Access API or download fallback).
-   - When replies return, run `node scripts/merge-answers.mjs [--json|--copilot-prompt] open-points.html [reply.html|reply.txt ...] [--code "CLR1:..."]` to resolve each decider's (`A`) answer, respect `mootWhen` muting, preserve note-only comments from Consulted (`C`) reviewers, flag `Needs discussion` items, surface conflicts, and patch `plan.md`. Then rebuild until zero open points remain.
+   - Question cards open in **Workshop mode** by default (facilitator enters their name once and closes decisions across `A` roles); async stakeholders switch to **Solo mode** (or open `?solo=1` / `?role=<ID>`), pick their role + name, and click **Copy reply** (`CLR1:...:CLR`) or **Save HTML** (`#saved` embed via File System Access API or download fallback).
+   - When replies return, run `node scripts/merge-answers.mjs [--json|--copilot-prompt] open-points.html [reply.html|reply.txt ...] [--code "CLR1:..."]` to resolve each decider's (`A`) or named facilitator's answer, respect `mootWhen` muting, preserve note-only comments, flag `Needs discussion` / `Forward` items, surface conflicts, and patch `plan.md`. Then rebuild until zero open points remain.
 
 9. **Keep the page to its purpose.** Process rules (release flow, git versioning) belong in `README.md`, not in the generated HTML.
 
@@ -90,9 +90,9 @@ Trigger this protocol when:
 - **The page has more questions than the spec has open points**: valid only when split into sub-questions under a shared `topic` ID (`topics.size <= openCount + unprovableCount`). Otherwise remove or report as a new open point for the spec.
 - **A reader says two parties are the same**: merge them in `context.json` and take the highest RACI letter per question (`A > R > C > I`).
 - **No source says who decides**: propose an assignment, explain it in `context.assignmentNote`, and ask the user to confirm.
-- **Wrong decider / supplier assigned**: stakeholders can pick **"Not my decision →"** (or **"Cannot supply answer →"** when viewing as `R`) on any question card (`o: "r"`, `ra`, `rk`). `merge-answers.mjs` keeps the item `open` and raises an `A` or `R` reassignment warning so you can update `raci` in `spec.json` and rebuild.
-- **Stakeholder needs a live call or wants to leave a comment without voting**: stakeholders can select **"Needs discussion"** (`o: "d"`, stays open) or enter a note without picking an option (`o: ""` + `n` — preserved in `comments` and `resolved[].note`).
-- **Facilitator / Interviewing on a call or recording answers for others**: click **Facilitator mode** at the bottom of the sidebar (or append `?facilitator=1`) and enter your name in the sidebar name field (which switches to **Facilitator (required)** / **Moderator (Pflichtfeld)** and carries over any name already typed). The role dropdown becomes a pure question filter (`+ Consulted (C)` enabled), and recorded answers stamp `fac` (facilitator authority) under your name. In `merge-answers.mjs`, a named facilitator resolves any question across assigned `A` roles (with an audit warning `closed in facilitator mode by <Name>`), while any `A`-vs-facilitator disagreement surfaces as a conflict (`exit 2`).
+- **Wrong decider assigned / external owner**: from the compact 1-line card action bar, click **Forward** (`o: "r"`, `rk: "A"`) and pick a team from `context.json` or choose **Other person / role...** (`__other__`) for an ad-hoc assignee. `merge-answers.mjs` keeps the item `open` and raises a reassignment warning so you can update `raci` in `spec.json` and rebuild.
+- **Stakeholder or facilitator needs a follow-up / comment without voting**: click **Needs discussion** (`o: "d"`, stays open) or expand **Note** without picking an option (`o: ""` + `n` — preserved in `comments` and `resolved[].note`).
+- **Async self-service vs. live workshop mode**: pages open in **Workshop mode** (`S.iv = true`) by default for live refinement calls; a BA/RE/interviewer outside `context.json` enters their name once (`Facilitator` / `Moderator`), filters by role, Use Case, or **Fact questions only (N)**, and closes decisions across deciding roles (`byFacilitator: true`, `clarified by <Name>`). Share `?solo=1` (or `?role=<ID>`) or toggle **Solo mode** in the sidebar footer for individual async stakeholder replies (any `A`-vs-facilitator disagreement surfaces as an `exit 2` conflict in `merge-answers.mjs`).
 - **Corporate email blocks `.html` attachments or SharePoint forces downloads**: share via an approved intranet web host or ask respondents to click **Copy reply** (`CLR1:...:CLR`) and paste into email/Teams/Slack (no `.html` return attachment needed).
 - **An answer comes back**: answers update `plan.md` / the spec, not the generated HTML directly. Update the spec version and rebuild.
 

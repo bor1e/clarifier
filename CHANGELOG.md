@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 4.2.0 (2026-11-29)
+
+Workshop-first default for live refinement calls, Decider-first (`A`) simplification, and compact screen-share question cards:
+
+- **Workshop mode as default (`template/overview.html`, `scripts/merge-answers.mjs`):** Opens directly in Live / Workshop mode (`S.iv = true`) for a BA, RE, or interviewer who may be external to `context.json` (`?solo=1` or `?role=<id>` switches to Solo mode; single `#sideName` field backfills `fac` retroactively if entered mid-session; footer toggle switches between `Solo mode` and `Workshop mode`). Anonymous workshop replies now emit one file-level warning instead of per-question facilitator warning spam.
+- **Decider-first (`A`) & KISS cleanup (`template/overview.html`, `scripts/merge-answers.mjs`):** Removed UI exposure of `R` (`supplies`, `+ Consulted (C)` toggle, 10-column RACI badge table) while preserving schema backward compatibility. Added single-action **Forward** (`Weiterleiten`) to a team in `context.json` or an ad-hoc person/role (`__other__` + `raText`) without overwriting the decision.
+- **Compact screen-share cards & fact filtering (`template/overview.html`):** Moved `Other`, `Needs discussion`, `Forward`, and empty `Note` into a 1-line `.q-actions` bar that expands inline drawers on click; made sidebar actions fit within an `800px` viewport; made `Fact questions` clickable from the overview summary; scoped `Fact questions only (N)` to the active role filter; enabled Workshop bulk `Accept N proposals` across roles; standardized 3 body size tokens (`18px`/`15px`/`13px`), sentence-case EN labels, zero `<13px` text, and refreshed `docs/preview.png`.
+
 ## 4.1.0 (2026-11-29)
 
 Unified sidebar name input in Facilitator / Moderator mode and restored optional Use Cases (`groups[].scenarios`):

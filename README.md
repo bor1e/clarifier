@@ -21,8 +21,8 @@ Coding agents (`Claude Code`, `Cursor`, `GitHub Spec Kit /clarify`) clarify **on
 
 - **Anonymised production case (`examples/steuerbox/`):** A real feature spec had **22 open points + 5 unprovable statements** across **7 roles**. Turning them into one color-coded Clarifier page organized them into 25 topics / 40 sub-questions and showed Business that only **9 of 40** decisions were theirs (while 35 already carried a reasoned proposal).
 - **Zero infrastructure:** One self-contained `.html` file, **0 npm dependencies**, no backend, no logins. Optional `links[]` attach reference pills for **Figma, Jira, Confluence, GitHub, GitLab, and Azure DevOps** without breaking offline guarantees.
-- **Simple, human-friendly return path:** Stakeholders pick their role & name in the sidebar, answer questions (or flag *"Needs discussion"* / *"Not my decision"* / leave a note-only comment even when Consulted `C`), and click **"Copy reply"** (readable plain-text summary + compact `CLR1:...:CLR` code for email, Teams, or Slack — no `.html` return attachment needed) or **"Save HTML copy"**.
-- **Facilitator mode for live calls:** Click **Facilitator mode** in the sidebar footer (or open with `?facilitator=1`) and enter your name to filter across roles (`+ Consulted (C)`) and close decisions live with `clarified by <Name>` audit attribution (while explicit `A`-vs-facilitator disagreements still raise a conflict).
+- **Workshop-first & Solo-ready:** Opens by default in **Workshop mode** for a BA, interviewer, or facilitator running a live refinement call on a shared screen: enter your name (even if you are external to `context.json`), filter by role, **Use case**, or **Fact questions only (N)**, and record decisions across deciding (`A`) roles with `clarified by <Name>` attribution (while explicit `A`-vs-facilitator disagreements still raise a conflict). Switch to **Solo mode** in the sidebar footer (or share `?solo=1` / `?role=PO`) for async stakeholder self-service.
+- **Decider-first, compact screen-share cards:** Each question highlights who decides (`A`) via the left accent bar, keeps optional actions (`Other`, `Needs discussion`, `Forward` including ad-hoc role/person text, `Note`) tucked behind a 1-line action bar, and lets you finish via **"Copy reply"** (readable plain-text summary + compact `CLR1:...:CLR` code for email, Teams, or Slack) or **"Save HTML"**.
 
 > **Good fit vs. limits:** Use Clarifier when **3+ parties** (some outside Git) need to close **~10–40 closed choices** on a **mostly-frozen spec**, with one facilitator reviewing the merge before handing it to an AI agent. **Do NOT use it** when everyone already reviews GitHub PRs, when there are fewer than ~8 questions (a 15-minute call is cheaper), for exploratory/contentious topics, or for formal compliance/audit sign-off (roles are self-declared with no auth, and each respondent should receive their own clean copy rather than forwarding a filled file). Note also that SharePoint Online often downloads `.html` instead of rendering inline and corporate mail filters may block `.html` attachments — test delivery in your tenant first (see [`IDEAS.md`](IDEAS.md) for future hosted-viewer options).
 
@@ -74,7 +74,7 @@ npx github:bor1e/clarifier build my-case/context.json my-case/spec.json -o my-ca
 npx github:bor1e/clarifier merge --copilot-prompt my-case/open-points.html returned-biz.html replies.txt
 ```
 
-*(Always pulls the latest version; pin a release tag like `#v4.1.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions` / `## Offene Fragen`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
+*(Always pulls the latest version; pin a release tag like `#v4.2.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions` / `## Offene Fragen`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
 
 ---
 
@@ -83,7 +83,7 @@ npx github:bor1e/clarifier merge --copilot-prompt my-case/open-points.html retur
 If you already use **[GitHub Spec Kit](https://github.com/github/spec-kit)**, install Clarifier as an extension so every `/speckit.clarify` run prompts to generate a stakeholder HTML page when non-Git decisions remain:
 
 ```bash
-# Install latest version from main (or pin a release tag: .../refs/tags/v4.1.0.zip)
+# Install latest version from main (or pin a release tag: .../refs/tags/v4.2.0.zip)
 specify extension add clarifier \
   --from https://github.com/bor1e/clarifier/archive/refs/heads/main.zip
 

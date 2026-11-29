@@ -11,190 +11,199 @@
   --ok:#0f6f43;--ok-bg:#e7f6ee;
   --warn:#925000;--warn-bg:#fef4e2;
   --ne:#475569;--ne-bg:#eef1f5;
+  --t-h:18px;--t-body:15px;--t-sm:13px;
   --radius:10px;--ease:cubic-bezier(0.22,1,0.36,1)
 }
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;font:var(--t-body)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 button,input,select,textarea{font:inherit;color:inherit}
 
-.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:16px}
-.brand{display:flex;align-items:center;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.logo{width:34px;height:34px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-0.01em;flex:none}
-.brand b{display:block;font-size:15px;font-weight:650;line-height:1.25}
-.brand span{display:block;font-size:13px;color:var(--ink-3);line-height:1.3}
+.app{display:grid;grid-template-columns:276px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--surface);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);flex:none}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--t-sm);letter-spacing:-0.01em;flex:none}
+.brand b{display:block;font-size:var(--t-body);font-weight:650;line-height:1.25}
+.brand span{display:block;font-size:var(--t-sm);color:var(--ink-3);line-height:1.3}
 
-.identity{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.field-lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.identity{display:flex;flex-direction:column;gap:7px;padding-bottom:10px;border-bottom:1px solid var(--line);flex:none}
+.field-lbl{display:flex;flex-direction:column;gap:3px;font-size:var(--t-sm);font-weight:500;color:var(--ink-2)}
 .sel-wrap{display:flex;width:100%}
-.sel-wrap select{flex:1;min-width:0;height:36px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.35;transition:border-color .16s var(--ease)}
-.field-lbl input,.side-input{display:block;width:100%;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.35;transition:border-color .16s var(--ease)}
-.sel-wrap select:focus,.field-lbl input:focus,.side-input:focus,textarea:focus,.note:focus{outline:none;border-color:var(--pri)}
-.fac-hint{padding:9px 11px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ink-2);line-height:1.4}
-.fac-hint[hidden]{display:none}
+.sel-wrap select{flex:1;min-width:0;height:34px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:var(--t-body);line-height:1.3;transition:border-color .16s var(--ease)}
+.field-lbl input{display:block;width:100%;height:34px;padding:5px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:var(--t-body);line-height:1.3;transition:border-color .16s var(--ease)}
+.field-lbl input.req-warn{border-color:#d97706}
+.sel-wrap select:focus,.field-lbl input:focus,textarea:focus,.drawer input:focus,.drawer select:focus{outline:none;border-color:var(--pri)}
 
-.side nav{display:flex;flex-direction:column;gap:2px}
-.side nav a{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:8px;color:var(--ink);font-size:14.5px;line-height:1.3;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.side nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.side nav a{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;color:var(--ink);font-size:var(--t-body);line-height:1.3;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.side nav a>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side nav a:hover{background:var(--surface-2);text-decoration:none}
 .side nav a.active{background:var(--pri-soft);font-weight:600}
-.nav-sec{margin:12px 10px 4px;font-size:13px;font-weight:600;color:var(--ink-3)}
-.cnt{margin-left:auto;font-size:13px;min-width:24px;text-align:center;border-radius:99px;padding:1px 8px;background:var(--surface-2);color:var(--ink-2);font-weight:500;flex:none}
+.nav-sec{margin:8px 8px 2px;font-size:var(--t-sm);font-weight:600;color:var(--ink-3)}
+.cnt{margin-left:auto;font-size:var(--t-sm);min-width:24px;text-align:center;border-radius:99px;padding:0 7px;background:var(--surface-2);color:var(--ink-2);font-weight:500;flex:none}
 .cnt.warn{background:var(--warn-bg);color:var(--warn)}
 .cnt.ok{background:var(--ok-bg);color:var(--ok)}
-.nav-hint{font-size:13px;color:var(--ink-3);padding:4px 10px 0}
 
-.savebox{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.save-state{font-size:13px;color:var(--ink-3);line-height:1.4;min-height:18px}
-.side-util{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink-3)}
+.savebox{flex:none;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.save-state{font-size:var(--t-sm);color:var(--ink-3);line-height:1.35;min-height:18px}
+.side-util{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:var(--t-sm);color:var(--ink-3)}
 .side-util .sep{color:var(--line-strong)}
 
 main{padding:32px 44px 84px;max-width:1080px;width:100%}
-h1{font-size:28px;line-height:1.2;letter-spacing:-0.025em;margin:0 0 8px;font-weight:700}
-h2{font-size:18px;line-height:1.3;letter-spacing:-0.015em;margin:32px 0 10px;font-weight:650}
-h3{font-size:15px;line-height:1.35;margin:0 0 6px;font-weight:650}
-.lead-in{color:var(--ink-2);max-width:65ch;margin:0 0 14px;font-size:15px}
-.meta-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--ink-3);margin:0 0 20px}
+h1{font-size:26px;line-height:1.2;letter-spacing:-0.025em;margin:0 0 8px;font-weight:700}
+h2{font-size:var(--t-h);line-height:1.3;letter-spacing:-0.015em;margin:28px 0 10px;font-weight:650}
+h3{font-size:var(--t-body);line-height:1.35;margin:0 0 5px;font-weight:650}
+.lead-in{color:var(--ink-2);max-width:65ch;margin:0 0 14px;font-size:var(--t-body)}
+.meta-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:var(--t-sm);color:var(--ink-3);margin:0 0 18px}
 .meta-line span{display:inline-flex;align-items:center;gap:4px}
 
-.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-size:14.5px;max-width:78ch}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:var(--radius);padding:11px 15px;margin:10px 0;font-size:var(--t-body);max-width:78ch}
 .banner a{color:inherit;text-decoration:underline;font-weight:600}
 .banner.info{background:var(--pri-soft);color:var(--ink-2)}
 
-.progress-strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:18px 0 22px}
-.progress-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:10px}
-.progress-head strong{font-size:15px;font-weight:650}
-.progress-nums{font-size:13.5px;color:var(--ink-2)}
+.progress-strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;margin:16px 0 20px}
+.progress-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:8px}
+.progress-head strong{font-size:var(--t-body);font-weight:650}
+.progress-nums{font-size:var(--t-sm);color:var(--ink-2)}
+.progress-nums a{font-weight:600}
 .bar{height:8px;border-radius:99px;background:var(--ne-bg);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .2s var(--ease)}
 .stack{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--ne-bg);margin:6px 0 0}
-.stack-lbl{font-size:13px;color:var(--ink-3);margin-top:12px}
+.stack-lbl{font-size:var(--t-sm);color:var(--ink-3);margin-top:10px}
 .stack i{display:block;height:100%}
 
-.role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;margin:12px 0 24px}
-.role-card{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--rc,var(--pri));border-radius:8px;padding:12px 14px;color:var(--ink);transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;margin:10px 0 22px}
+.role-card{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--rc,var(--pri));border-radius:8px;padding:11px 14px;color:var(--ink);transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
 .role-card:hover{text-decoration:none;border-color:var(--line-strong);box-shadow:0 4px 12px rgba(20,25,35,.06)}
-.role-card b{font-size:15px;font-weight:650}
-.role-card span{font-size:13px;color:var(--ink-3)}
-.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:12px;margin:12px 0 26px}
-.uc-card{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;color:var(--ink);transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.role-card b{font-size:var(--t-body);font-weight:650}
+.role-card span{font-size:var(--t-sm);color:var(--ink-3)}
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:12px;margin:10px 0 24px}
+.uc-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px;color:var(--ink);transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
 .uc-card:hover{text-decoration:none;border-color:var(--line-strong);box-shadow:0 4px 12px rgba(20,25,35,.06)}
-.uc-top{display:flex;gap:9px;align-items:flex-start}
-.uc-badge{font-size:13px;font-weight:700;color:#fff;background:var(--pri);border-radius:6px;padding:1px 8px;flex:none}
-.uc-title{font-size:15px;font-weight:650;line-height:1.3}
+.uc-top{display:flex;gap:8px;align-items:baseline}
+.uc-badge{font-size:var(--t-sm);font-weight:700;color:var(--pri);flex:none}
+.uc-title{font-size:var(--t-body);font-weight:650;line-height:1.3}
 .uc-foot{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:auto}
-.crumb{font-size:13px;color:var(--ink-3);margin-bottom:6px}
+.crumb{font-size:var(--t-sm);color:var(--ink-3);margin-bottom:6px}
 
-.steps-box{border-left:3px solid var(--pri);padding:4px 0 4px 16px;margin:20px 0 26px;max-width:65ch}
-.steps-box h2{margin:0 0 8px;font-size:16px}
+.steps-box{border-left:3px solid var(--pri);padding:4px 0 4px 16px;margin:18px 0 24px;max-width:65ch}
+.steps-box h2{margin:0 0 6px;font-size:var(--t-body)}
 .steps-box ol{margin:0;padding-left:20px;color:var(--ink-2)}
 .steps-box li{margin:4px 0}
 
-.callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pri);border-radius:var(--radius);padding:14px 18px;margin:16px 0;max-width:68ch}
+.callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pri);border-radius:var(--radius);padding:14px 18px;margin:14px 0;max-width:68ch}
 .callout p{margin:6px 0;color:var(--ink-2)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 16px;margin:10px 0}
 .wide{overflow-x:auto}
-.wide table{min-width:640px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
+.wide table{min-width:620px}
+table{border-collapse:collapse;width:100%;font-size:var(--t-body)}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
 tr:last-child td{border-bottom:0}
-th{font-size:13px;color:var(--ink-3);font-weight:600;background:var(--surface)}
-tr.grp td{background:var(--surface-2);font-weight:650;font-size:13px;color:var(--ink-2)}
+th{font-size:var(--t-sm);color:var(--ink-3);font-weight:600;background:var(--surface)}
+tr.grp td{background:var(--surface-2);font-weight:650;font-size:var(--t-sm);color:var(--ink-2)}
 
-.sec{display:inline-block;font-size:13px;font-weight:650;color:var(--pri);background:var(--pri-soft);border-radius:5px;padding:1px 7px;white-space:nowrap}
-.p{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:13px;line-height:1.4;white-space:nowrap}
+.qid{font-size:var(--t-sm);font-weight:650;color:var(--ink-2);white-space:nowrap}
+.fact-lbl{font-size:var(--t-sm);font-weight:600;color:var(--warn);white-space:nowrap}
+.st-open{font-size:var(--t-sm);color:var(--ink-3);white-space:nowrap}
+.p{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:99px;font-size:var(--t-sm);line-height:1.4;white-space:nowrap}
 .p.ok{background:var(--ok-bg);color:var(--ok)}
 .p.warn{background:var(--warn-bg);color:var(--warn)}
 .p.ne{background:var(--ne-bg);color:var(--ne)}
 .p.pri{background:var(--surface);color:var(--pri);border:1px solid var(--pri)}
-.pc{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
-.pc-dot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
-.pc.o{font-weight:500;color:var(--ink-2)}
-.pc.o .pc-dot{background:#fff !important;border:2px solid var(--dc)}
-.small{font-size:13px;color:var(--ink-3)}
+.pc{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-sm);font-weight:600;color:var(--ink);white-space:nowrap}
+.pc-dot{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none}
+.small{font-size:var(--t-sm);color:var(--ink-3)}
 .prose{max-width:65ch}
 
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
-.seg{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0 14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);overflow:hidden}
+.seg .chip{border:0;border-right:1px solid var(--line);border-radius:0;padding:6px 12px;font-size:var(--t-sm);background:transparent;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.seg .chip:last-child{border-right:0}
+.seg .chip:hover{background:var(--surface-2)}
+.seg .chip.on{background:var(--pri);color:#fff}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:5px 11px;font-size:var(--t-sm);cursor:pointer;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
 .chip:hover{border-color:var(--pri)}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.chip i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:550;cursor:pointer;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
+.chip i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:7px 14px;font-size:var(--t-body);font-weight:550;cursor:pointer;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
 .btn:hover{background:var(--pri-hover);border-color:var(--pri-hover)}
 .btn.sec2{background:var(--surface);color:var(--pri);border-color:var(--line-strong)}
 .btn.sec2:hover{background:var(--surface-2);border-color:var(--pri)}
 .btn.full{width:100%}
 .btn.dirty::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-left:7px;vertical-align:middle}
-.link{border:0;background:none;color:var(--ink-3);font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+.link{border:0;background:none;color:var(--ink-3);font-size:var(--t-sm);cursor:pointer;padding:0;text-decoration:underline}
 .link:hover{color:var(--ink)}
 
-.tp{border-top:1px solid var(--line);padding:16px 0 4px;margin:18px 0 8px}
-.tph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.tph h3{margin:0;font-size:16px}
+.tp{border-top:1px solid var(--line);padding:14px 0 4px;margin:16px 0 8px}
+.tph{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:8px}
+.tph h3{margin:0;font-size:var(--t-body)}
 .tph .small{margin-left:auto}
 
-.q{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pc,var(--pri));border-radius:var(--radius);padding:18px 20px;margin:12px 0;transition:opacity .16s var(--ease),border-color .16s var(--ease)}
-.q.moot{opacity:.55}
-.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.qhead .who{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink-3)}
-.qq{margin:0 0 10px;font-size:15px;max-width:65ch}
-.ctx{margin:0 0 12px;font-size:14px;color:var(--ink-2);border-left:2px solid var(--line-strong);padding:2px 0 2px 12px;max-width:65ch}
-.ctx details{margin-top:6px}
-.ctx summary{cursor:pointer;color:var(--accent);font-size:13.5px}
+.q{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pc,var(--pri));border-radius:var(--radius);padding:14px 18px;margin:10px 0;transition:opacity .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease)}
+.q.moot{opacity:.62;background:var(--surface-2)}
+.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:8px;font-size:var(--t-sm)}
+.qhead .st-wrap{margin-left:auto}
+.qq{margin:0 0 8px;font-size:var(--t-body);max-width:65ch}
+.ctx{margin:0 0 10px;font-size:var(--t-body);color:var(--ink-2);border-left:2px solid var(--line-strong);padding:1px 0 1px 12px;max-width:65ch}
+.ctx details{margin-top:4px}
+.ctx summary{cursor:pointer;color:var(--accent);font-size:var(--t-sm)}
 .ctx ul{margin:6px 0 0;padding-left:18px}
-.non-decider-note{font-size:13px;color:var(--ink-3);margin:0 0 10px}
+.non-decider-note{font-size:var(--t-sm);color:var(--ink-3);margin:0 0 8px}
 
-.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:10px 0}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;background:var(--surface);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
-.opt:hover{border-color:var(--line-strong)}
-.opt.sel{border-color:var(--pri);background:var(--pri-soft)}
+.opts{border-top:1px solid var(--line);margin:8px 0 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 10px;cursor:pointer;font-size:var(--t-body);transition:background-color .16s var(--ease)}
+.opt:hover{background:var(--surface-2)}
+.opt.sel{background:var(--pri-soft);box-shadow:inset 3px 0 0 var(--pri)}
 .opt input[type=radio]{margin-top:4px;accent-color:var(--pri);flex:none}
 .opt .k{font-weight:700;flex:none;width:16px}
-.opt .rec{margin-left:8px}
-.opt input[type=text]{flex:1;min-width:0;border:1px solid var(--line-strong);border-radius:6px;padding:4px 9px;font-size:14px;background:var(--surface)}
-.opt.alt-sep{margin-top:4px}
-.opt.reassign{border-style:dashed;color:var(--ink-2);flex-wrap:wrap}
-.opt select{flex:1 1 160px;min-width:160px;border:1px solid var(--line-strong);border-radius:6px;padding:5px 9px;font-size:13.5px;line-height:1.35;background-color:var(--surface)}
+.rec-lbl{color:var(--accent);font-weight:600;font-size:var(--t-sm);margin-left:6px;white-space:nowrap}
 
-.note{width:100%;min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;background:var(--surface);margin-top:4px;transition:border-color .16s var(--ease)}
-.why{margin:10px 0 0;font-size:14px;color:var(--ink-2);max-width:65ch}
-.qfoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
-.qfoot .link{margin-left:auto}
+.q-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:8px;font-size:var(--t-sm);color:var(--ink-3)}
+.act-btn{border:0;background:none;padding:2px 0;font-size:var(--t-sm);color:var(--ink-3);cursor:pointer;transition:color .16s var(--ease)}
+.act-btn:hover{color:var(--ink);text-decoration:underline}
+.act-btn.on{color:var(--pri);font-weight:600}
+.act-btn.defer-on{color:var(--warn);font-weight:600}
+.q-actions .clear-btn{margin-left:auto;border:0;background:none;padding:2px 0;font-size:var(--t-sm);color:var(--ink-3);cursor:pointer;text-decoration:underline}
+.q-actions .clear-btn:hover{color:var(--ink)}
+
+.drawer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-size:var(--t-body)}
+.drawer[hidden]{display:none}
+.drawer label{font-size:var(--t-sm);color:var(--ink-2);font-weight:500}
+.drawer input[type=text],.drawer select{flex:1 1 180px;min-width:150px;border:1px solid var(--line-strong);border-radius:6px;padding:5px 9px;font-size:var(--t-body);background:var(--surface)}
+.note{width:100%;min-height:52px;resize:vertical;border:1px solid var(--line-strong);border-radius:6px;padding:7px 10px;font-size:var(--t-body);background:var(--surface)}
+
+.why{margin:8px 0 0;font-size:var(--t-body);color:var(--ink-2);max-width:65ch}
+.qfoot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:var(--t-sm);color:var(--ink-3)}
 .bytag{color:var(--ink-2);font-weight:500}
 
 .extlinks{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
-.extlink{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--accent);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.extlink{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:var(--t-sm);color:var(--accent);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
 .extlink:hover{border-color:var(--line-strong);background:var(--pri-soft);text-decoration:none}
-.extkind{font-size:12px;font-weight:600;color:var(--ink-2)}
-
-.raci td.c,.raci th.c{text-align:center;width:82px}
-.r{display:inline-block;min-width:24px;border:1.5px solid;border-radius:6px;padding:0 5px;font-weight:700;font-size:13px}
-.r.C,.r.I{border-color:var(--line-strong);color:var(--ink-3);font-weight:500}
-.r.C{background:var(--ne-bg);color:var(--ne)}
+.extkind{font-size:var(--t-sm);font-weight:600;color:var(--ink-2)}
 
 .wfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:10px 0 20px}
 .wf{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.wf b{display:block;margin-bottom:6px;font-size:15px}
+.wf b{display:block;margin-bottom:6px;font-size:var(--t-body)}
 .wfimg{margin:10px 0}
 .wfimg img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
-.wfimg figcaption{font-size:13px;color:var(--ink-3);margin-top:4px}
+.wfimg figcaption{font-size:var(--t-sm);color:var(--ink-3);margin-top:4px}
 
-textarea#sum{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.5;background:var(--surface)}
+textarea#sum{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:var(--t-sm);line-height:1.5;background:var(--surface)}
 ul.plain,ol.plain{margin:8px 0;padding-left:20px}
 ul.plain li,ol.plain li{margin:5px 0;max-width:65ch}
 
 @media (max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .side nav{overflow:visible}
   main{padding:22px 16px 64px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
 }
 @media print{
-  .side,.tools,.link{display:none}
+  .side,.tools,.link,.q-actions{display:none}
   .app{display:block}
   main{padding:0;max-width:none}
   .q{break-inside:avoid}
@@ -205,9 +214,8 @@ ul.plain li,ol.plain li{margin:5px 0;max-width:65ch}
 <aside class="side">
 <div class="brand"><div class="logo" id="logo"></div><div><b id="brandName"></b><span id="brandSub"></span></div></div>
 <div class="identity">
-<label class="field-lbl"><span id="roleLabel"></span><span class="sel-wrap"><select id="role"></select></span></label>
 <label class="field-lbl"><span id="nameLabel"></span><input type="text" id="sideName" placeholder=""></label>
-<div class="fac-hint" id="interviewHint" hidden></div>
+<label class="field-lbl"><span id="roleLabel"></span><span class="sel-wrap"><select id="role"></select></span></label>
 </div>
 <nav id="nav"></nav>
 <div class="savebox">
@@ -217,7 +225,7 @@ ul.plain li,ol.plain li{margin:5px 0;max-width:65ch}
 <div class="side-util">
 <button class="link" id="btnReset" type="button"></button>
 <span class="sep">·</span>
-<button class="link" id="btnFacToggle" type="button"></button>
+<button class="link" id="btnModeToggle" type="button"></button>
 </div>
 </div>
 </aside>
@@ -234,83 +242,81 @@ var LANG=CTX.lang==='de'?'de':'en';
 
 var T={
  de:{
-  roleLabel:'Ihre Rolle', nameLabel:'Ihr Name', namePh:'Name (optional)',
-  facNameLabel:'Moderator (Pflichtfeld)', facNamePh:'Ihr Name',
+  roleFilterLabel:'Filter: Rolle', roleSoloLabel:'Ihre Rolle',
+  facNameLabel:'Moderation', facNamePh:'Ihr Name (Pflicht)',
+  soloNameLabel:'Ihr Name', soloNamePh:'Name (optional)',
   allRoles:'Alle Rollen', allRolesLower:'alle Rollen',
-  facToggle:'Moderator-Modus', facActive:'Moderator-Modus aktiv',
-  interviewRoleLabel:'Fragen filtern nach',
-  interviewHint:'Die Rollenauswahl filtert nur. Jede erfasste Antwort schließt die Frage direkt unter Ihrem Namen.',
-  facilitatorNameHint:'Bitte links Ihren Moderator-Namen eintragen, damit Antworten im Moderator-Modus als geklärt zählen.',
+  toSoloMode:'Solo-Modus', toWorkshopMode:'Workshop-Modus',
+  facilitatorNameHint:'Bitte links Ihren Moderations-Namen eintragen, damit Antworten direkt als geklärt zählen.',
   clarifiedByLabel:'Geklärt durch',
-  copyReplyBtn:'Antwort kopieren', saveBtn:'Als HTML-Datei speichern', resetFormBtn:'Zurücksetzen', emailBtn:'In E-Mail öffnen',
-  copyHint:'Antwort inkl. Code kopiert: einfach in E-Mail, Teams oder Slack einfügen.',
-  copyFail:'Zwischenablage blockiert — bitte die Textvorschau unten manuell markieren und kopieren.',
-  roleHint:'Tipp: Wählen Sie links Ihre Rolle, damit Ihre Entscheidungen eindeutig zugeordnet werden.',
-  staleCleared:function(n){return n+' Entwurfsantwort(en) wurden verworfen, weil sich die Optionen seit dem letzten Öffnen geändert haben.'},
-  savedDraft:function(hh){return 'Zwischenstand im Browser gesichert ('+hh+' Uhr). Zum Zurücksenden oben „Antwort kopieren“ oder „Als HTML-Datei speichern“ wählen.'},
-  noStorage:'Dieser Browser sichert keinen Zwischenstand. Bitte am Ende „Antwort kopieren“ oder „Als HTML-Datei speichern“ nutzen.',
-  savedFile:function(fn){return 'Datei „'+fn+'“ mit allen Antworten gespeichert.'},
+  copyReplyBtn:'Antwort kopieren', saveBtn:'HTML speichern', resetFormBtn:'Zurücksetzen', emailBtn:'In E-Mail öffnen',
+  copyHint:'Antwort inkl. Code kopiert.',
+  copyFail:'Zwischenablage blockiert: Textvorschau unten manuell kopieren.',
+  roleHint:'Tipp: Links Ihre Rolle wählen, damit Ihre Entscheidungen zugeordnet werden.',
+  staleCleared:function(n){return n+' Entwurfsantwort(en) wurden verworfen, weil sich die Optionen geändert haben.'},
+  savedDraft:function(hh){return 'Entwurf gesichert ('+hh+' Uhr)'},
+  noStorage:'Browser blockiert lokalen Entwurf. Am Ende „Antwort kopieren“ oder „HTML speichern“ nutzen.',
+  savedFile:function(fn){return 'Gespeichert: '+fn},
   formCleared:'Formular wurde geleert.',
-  loadedSaved:function(n){return 'Diese Datei enthält gespeicherte Antworten'+(n?' von '+n:'')+'.'},
+  loadedSaved:function(n){return 'Gespeicherte Antworten geladen'+(n?' ('+n+')':'')+'.'},
   navOverview:'Überblick', navUseCases:'Use Cases', navClarify:'Klärung', navQuestions:'Offene Fragen', navRaci:'Zuständigkeiten', navAnswers:'Prüfen & Senden', navSources:'Abgrenzung & Quellen',
-  navCountHint:function(r){return 'Zähler: offene Fragen ('+r+').'},
   srcBasis:'Grundlage', srcVersion:'Version', srcDate:'Stand',
   progressTitle:'Klärungsstand',
-  progressSummary:function(done,live,open,facts){return done+' von '+live+' aktiven Fragen geklärt · '+open+' offen · '+facts+' '+(facts===1?'Faktenfrage':'Faktenfragen')},
-  shareTitle:'Verteilung der Entscheidungen (A) nach Rolle',
-  keyDecisionBanner:function(id,title,n){return 'Zuerst klären: <a href="#fragen:'+h(id)+'">'+h(title)+'</a> — entscheidet, ob '+n+' Folgefrage'+(n===1?'':'n')+' nötig '+(n===1?'ist':'sind')+'.'},
-  whoDecides:'Rolle wählen & starten',
-  whoDecidesHint:'Klicken Sie auf Ihre Rolle, um direkt zu Ihren offenen Fragen zu springen.',
-  decides:'entscheidet', supplies:'liefert', open:'offen',
+  progressSummary:function(done,live,open,facts){
+   var fTxt=facts+' '+(facts===1?'Faktenfrage':'Faktenfragen');
+   return done+' von '+live+' aktiven Fragen geklärt · '+open+' offen · '+(facts?'<a href="#fragen" data-norec>'+fTxt+'</a>':fTxt);
+  },
+  shareTitle:'Verteilung der Entscheidungen nach Rolle',
+  keyDecisionBanner:function(id,title,n){return 'Zuerst klären: <a href="#fragen:'+h(id)+'">'+h(title)+'</a>: entscheidet, ob '+n+' Folgefrage'+(n===1?'':'n')+' nötig '+(n===1?'ist':'sind')+'.'},
+  whoDecides:'Nach Rolle filtern',
+  whoDecidesHint:'Klicken Sie auf eine Rolle, um direkt zu deren offenen Entscheidungen zu springen.',
+  decideOne:'Entscheidung', decides:'Entscheidungen', open:'offen', factOne:'Faktenfrage', facts:'Faktenfragen',
   useCases:'Use Cases', scenario:'Szenario', scenarios:'Szenarien', topics:'Themen',
   answeredOf:function(d,t){return d+' von '+t+' Fragen geklärt'},
   coreQuestions:'Grundsatzfragen', allQuestionsOverview:'Alle Fragen im Überblick',
-  allQuestionsHint:'Farbiger Punkt = entscheidet (A), offener Kreis = liefert Antwort (R).',
-  howToTitle:'So funktioniert die Klärung',
-  howTo:['Links Ihre Rolle und Ihren Namen wählen (oder unten direkt auf eine Rolle klicken).','Je Frage eine Option wählen, „Rücksprache nötig“ markieren oder eine Anmerkung schreiben. Vorschläge lassen sich je Rolle in einem Schritt übernehmen.','Zum Schluss links auf „Antwort kopieren“ klicken und den Text per E-Mail, Teams oder Slack zurücksenden (oder als HTML-Datei speichern).'],
-  colId:'Nr.', colQ:'Frage', colDecider:'Entscheidet', colSupplier:'Antwort liefert', colState:'Stand',
+  howToTitle:'Ablauf im Workshop',
+  howTo:['Oben links Ihren Moderations-Namen eintragen und bei Bedarf nach Rolle oder Use Case filtern.','Je Frage eine Option wählen oder bei Bedarf über die Aktionsleiste Sonstiges, Rücksprache, Weiterleiten oder eine Notiz ergänzen.','Am Ende links auf „Antwort kopieren“ klicken (oder „HTML speichern“ für einen Folgetermin).'],
+  colId:'Nr.', colQ:'Frage', colDecider:'Entscheidet', colState:'Stand',
   colAnswer:'Auswahl / Status', colNote:'Anmerkung',
   colInit:'Ausgangslage', colAct:'Aktion', colExp:'Erwartetes Ergebnis',
   standBuilt:'gebaut', standNew:'neu', standCond:'neu, unter Vorbehalt',
   ucCrumb:'Use Case', ucActor:'Akteur', ucSource:'Quelle', ucRef:'Referenz', ucGoal:'Ziel', ucScenarios:'Szenarien',
-  ucOpenFor:function(r){return 'Fragen an: '+r}, ucOpenAll:'Offene Punkte zu diesem Use Case',
-  ucEmpty:'Zu diesem Use Case gibt es keine Frage für diese Rolle.', ucOthers:'Klären andere',
+  ucOpenFor:function(r){return 'Offene Entscheidungen: '+r}, ucOpenAll:'Fragen zu diesem Use Case',
+  ucEmpty:'Zu diesem Use Case gibt es keine Entscheidung für diese Rolle.', ucOthers:'Weitere Fragen (andere Entscheider)',
   ucAllMoot:'Alle Fragen dieses Use Cases entfallen aufgrund einer getroffenen Grundsatzentscheidung.',
-  qTitle:'Offene Fragen', qLead:'Wählen Sie je Frage eine Antwort. Die linke Farblinie zeigt die entscheidende Rolle.',
+  qTitle:'Offene Fragen', qLead:'Fokus auf Entscheidungen: die linke Farblinie zeigt die entscheidende Rolle.',
   nonDeciderNotice:function(who){return 'Entscheidet: '+who+'. Ihre Auswahl wird als Vorschlag vorgemerkt; Anmerkungen werden immer mitgesendet.'},
-  filterAll:'Alle', filterOpen:'Nur offene', filterNorec:'Ohne Vorschlag', filterIncC:'+ Konsultiert (C)',
+  filterAll:'Alle', filterOpen:'Nur offene', filterFacts:function(n){return 'Nur Faktenfragen ('+n+')'},
   acceptRecs:function(n){return n?(n+' '+(n===1?'Vorschlag':'Vorschläge')+' übernehmen'):'Vorschläge übernehmen'},
   pickRoleFirst:'Bitte wählen Sie zuerst Ihre Rolle, damit nur Vorschläge Ihrer Entscheidungsrolle übernommen werden.',
-  noRecAlert:'Für die gezeigten offenen Fragen gibt es keinen offenen Vorschlag für diese Rolle.',
+  noRecAlert:'Für die gezeigten offenen Fragen gibt es keinen offenen Vorschlag.',
   acceptConfirm:function(n){return 'Für '+n+' offene Frage(n) den markierten Vorschlag eintragen? Jede Auswahl bleibt danach änderbar.'},
   noMatch:'Keine Frage für diese Auswahl.',
-  stDone:'beantwortet', stOpen:'offen', stDefer:'Rücksprache nötig', stMoot:'entfällt', stReassign:'neu zuordnen', stComment:'Anmerkung',
+  stDone:'beantwortet', stOpen:'offen', stDefer:'Rücksprache', stMoot:'entfällt', stReassign:'weitergeleitet', stComment:'Anmerkung',
   factLabel:'Faktenfrage', proposal:'Vorschlag', proposalPrefix:'Vorschlag ',
-  other:'Sonstiges:', otherPh:'eigene Antwort', deferLabel:'Rücksprache nötig (klären wir im Gespräch)',
-  notePh:'Anmerkung oder Begründung (wird immer mitgesendet)',
-  reassign:'Nicht meine Entscheidung →', reassignUnsure:'Unklar / siehe Anmerkung',
-  reassignTxt:function(who){return 'Nicht meine Entscheidung → Vorschlag: '+(who||'Unklar')},
-  reassignR:'Kann Antwort nicht liefern →',
-  reassignRTxt:function(who){return 'Kann Antwort nicht liefern → Vorschlag: '+(who||'Unklar')},
+  actOther:'Sonstiges', actDefer:'Rücksprache', actForward:'Weiterleiten', actNote:'Notiz',
+  otherPh:'eigene Antwort eingeben…', notePh:'Anmerkung oder Begründung (wird immer mitgesendet)…',
+  forwardToLabel:'Weiterleiten an:', forwardAdhocOpt:'Andere Person / Stelle…', forwardAdhocPh:'z. B. Datenschutz, Name oder Team…', reassignUnsure:'Unklar / siehe Notiz',
+  reassignTxt:function(who){return 'Weitergeleitet → '+(who||'Unklar')},
   recordedFor:'Erfasst für',
-  refLabel:'Betrifft', depLabel:'Hängt ab von', clearAns:'Auswahl löschen',
+  refLabel:'Betrifft', depLabel:'Hängt ab von', clearAns:'Zurücksetzen',
   tpState:function(d,t){return d+' von '+t+' geklärt'},
-  raciTitle:'Zuständigkeiten (RACI)', raciLead:'Wer entscheidet welche Frage, und wer liefert die fachliche Antwort?',
-  raciLegend:'<b>A</b> entscheidet (genau eine Rolle je Frage) · <b>R</b> liefert die Antwort · <b>C</b> wird vorab gehört · <b>I</b> wird informiert',
-  rolesTitle:'Rollen', colRole:'Rolle', colWho:'Wer', colJob:'Aufgabe in der Klärung',
+  raciTitle:'Zuständigkeiten', raciLead:'Wer entscheidet welche Frage, und welche Rollen wirken beratend mit?',
+  rolesTitle:'Rollen', colRole:'Rolle', colWho:'Wer', colJob:'Aufgabe in der Klärung', colDecisions:'Entscheidungen',
   consultWhenLabel:'Einbinden bei',
-  principlesTitle:'Entscheidungsprinzipien (Rangfolge)',
-  constraintsTitle:'Rahmenbedingungen des Teams',
+  decisionListTitle:'Entscheidungsliste',
+  principlesTitle:'Entscheidungsprinzipien',
+  constraintsTitle:'Rahmenbedingungen',
   defaultRuleLabel:'Standardregel bei Unsicherheit',
-  ansTitle:'Prüfen & Senden', ansLead:'Prüfen Sie Ihre Eingaben und senden Sie sie mit „Antwort kopieren“ per E-Mail/Chat zurück oder speichern Sie eine HTML-Kopie.',
+  ansTitle:'Prüfen & Senden', ansLead:'Prüfen Sie alle erfassten Antworten und kopieren Sie die Nachricht per Klick für E-Mail/Chat oder speichern Sie eine HTML-Datei.',
   copyText:'Antwort kopieren', copied:'Kopiert', resetAll:'Formular leeren',
   resetConfirm:'Alle Antworten und Anmerkungen in diesem Browser zurücksetzen?',
   noAnswers:'Noch keine Eingaben vorhanden.', asText:'Vorschau der Antwort-Nachricht',
   sumHeader:'Antworten auf offene Fragen', sumBasis:'Grundlage', sumBy:'Von', sumNoName:'(kein Name)', sumAnswer:'Antwort', sumNote:'Anmerkung', sumStillOpen:'Noch offen',
   codeLabel:'Antwort-Code (bitte mitkopieren)',
-  truncNote:'\n... (gekürzt — bitte vollständige Nachricht aus der Seite kopieren)',
+  truncNote:'\n... (gekürzt: bitte vollständige Nachricht aus der Seite kopieren)',
   srcTitle:'Abgrenzung & Quellen',
-  srcLead:function(f,v){return 'Lesefassung von '+f+' (Version '+v+'). Verbindlich bleibt das Quelldokument; Optionen, Vorschläge und RACI-Zuordnungen sind Diskussionsvorschläge.'},
+  srcLead:function(f,v){return 'Lesefassung von '+f+' (Version '+v+'). Verbindlich bleibt das Quelldokument; Optionen, Vorschläge und Zuständigkeiten sind Diskussionsvorschläge.'},
   numbersTitle:'Zählung & Struktur',
   numbersBody:function(specOpen,specNn,tpCount,qCount,recCount,norecCount){
    return 'Das Quelldokument nennt '+specOpen+' offene Punkte'+(specNn?' und '+specNn+' nicht prüfbare Aussagen':'')+'. Diese Seite bündelt sie in '+tpCount+' Themen ohne neue Anforderungen hinzuzufügen.</p><p>Mehrteilige Themen sind in '+qCount+' geschlossene Teilfragen aufgeteilt: '+recCount+' enthalten einen begründeten Vorschlag, '+norecCount+' sind Faktenfragen ohne Vorfestlegung.';
@@ -320,88 +326,86 @@ var T={
   mootTag:'entfällt'
  },
  en:{
-  roleLabel:'Your role', nameLabel:'Your name', namePh:'Name (optional)',
-  facNameLabel:'Facilitator (required)', facNamePh:'Your name',
+  roleFilterLabel:'Filter: role', roleSoloLabel:'Your role',
+  facNameLabel:'Facilitator', facNamePh:'Your name (required)',
+  soloNameLabel:'Your name', soloNamePh:'Name (optional)',
   allRoles:'All roles', allRolesLower:'all roles',
-  facToggle:'Facilitator mode', facActive:'Facilitator mode active',
-  interviewRoleLabel:'Filter questions by',
-  interviewHint:'Role selector filters questions only. Recorded answers resolve directly under your name.',
-  facilitatorNameHint:'Enter your facilitator name on the left so answers in Facilitator mode count as resolved.',
+  toSoloMode:'Solo mode', toWorkshopMode:'Workshop mode',
+  facilitatorNameHint:'Enter your facilitator name on the left so answers count as resolved.',
   clarifiedByLabel:'Clarified by',
-  copyReplyBtn:'Copy reply', saveBtn:'Save HTML copy', resetFormBtn:'Clear form', emailBtn:'Open in email',
-  copyHint:'Reply + answer code copied — paste it into an email, Teams, or Slack message.',
-  copyFail:'Clipboard blocked — please select and copy the message preview below.',
+  copyReplyBtn:'Copy reply', saveBtn:'Save HTML', resetFormBtn:'Clear form', emailBtn:'Open in email',
+  copyHint:'Reply + answer code copied.',
+  copyFail:'Clipboard blocked: copy the preview below manually.',
   roleHint:'Tip: Select your role on the left so your decisions are attributed accurately.',
-  staleCleared:function(n){return n+' draft answer(s) were cleared because the question options changed since your last visit.'},
-  savedDraft:function(hh){return 'Draft saved in this browser ('+hh+'). When done, click "Copy reply" or "Save HTML copy".'},
-  noStorage:'This browser blocks local storage. Please use "Copy reply" or "Save HTML copy".',
-  savedFile:function(fn){return 'Saved "'+fn+'" with all recorded inputs.'},
+  staleCleared:function(n){return n+' draft answer(s) were cleared because question options changed.'},
+  savedDraft:function(hh){return 'Draft saved ('+hh+')'},
+  noStorage:'Browser blocks local storage. Use "Copy reply" or "Save HTML".',
+  savedFile:function(fn){return 'Saved: '+fn},
   formCleared:'Form cleared.',
-  loadedSaved:function(n){return 'This file contains saved answers'+(n?' from '+n:'')+'.'},
-  navOverview:'Overview', navUseCases:'Use Cases', navClarify:'Clarification', navQuestions:'Open Questions', navRaci:'Responsibilities', navAnswers:'Review & Send', navSources:'Scope & Sources',
-  navCountHint:function(r){return 'Counts: open items ('+r+').'},
+  loadedSaved:function(n){return 'Loaded saved answers'+(n?' ('+n+')':'')+'.'},
+  navOverview:'Overview', navUseCases:'Use cases', navClarify:'Clarification', navQuestions:'Open questions', navRaci:'Responsibilities', navAnswers:'Review & send', navSources:'Scope & sources',
   srcBasis:'Source', srcVersion:'Version', srcDate:'Updated',
   progressTitle:'Clarification progress',
-  progressSummary:function(done,live,open,facts){return done+' of '+live+' active questions answered · '+open+' open · '+facts+' '+(facts===1?'fact question':'fact questions')},
-  shareTitle:'Decision share (A) by role',
-  keyDecisionBanner:function(id,title,n){return 'Decide first: <a href="#fragen:'+h(id)+'">'+h(title)+'</a> — determines whether '+n+' follow-up question'+(n===1?' applies':'s apply')+'.'},
-  whoDecides:'Pick your role to start',
-  whoDecidesHint:'Click your role to jump straight to your open questions.',
-  decides:'decides', supplies:'supplies', open:'open',
-  useCases:'Use Cases', scenario:'scenario', scenarios:'scenarios', topics:'topics',
+  progressSummary:function(done,live,open,facts){
+   var fTxt=facts+' '+(facts===1?'fact question':'fact questions');
+   return done+' of '+live+' active questions answered · '+open+' open · '+(facts?'<a href="#fragen" data-norec>'+fTxt+'</a>':fTxt);
+  },
+  shareTitle:'Decision share by role',
+  keyDecisionBanner:function(id,title,n){return 'Decide first: <a href="#fragen:'+h(id)+'">'+h(title)+'</a>: determines whether '+n+' follow-up question'+(n===1?' applies':'s apply')+'.'},
+  whoDecides:'Filter by role',
+  whoDecidesHint:'Click a role to jump straight to its open decisions.',
+  decideOne:'decision', decides:'decisions', open:'open', factOne:'fact', facts:'facts',
+  useCases:'Use cases', scenario:'scenario', scenarios:'scenarios', topics:'topics',
   answeredOf:function(d,t){return d+' of '+t+' questions resolved'},
   coreQuestions:'Core questions', allQuestionsOverview:'All questions at a glance',
-  allQuestionsHint:'Filled dot = decides (A), hollow ring = supplies answer (R).',
-  howToTitle:'How this works',
-  howTo:['Pick your role and enter your name on the left (or click your role card below).','Select an option for each question, mark "Needs discussion", or leave a note. Deciders can accept proposals in one click.','Click "Copy reply" on the left and paste into email, Teams, or Slack (or save an HTML copy).'],
-  colId:'ID', colQ:'Question', colDecider:'Decides', colSupplier:'Supplies answer', colState:'Status',
+  howToTitle:'Workshop flow',
+  howTo:['Enter your facilitator name on the left and filter by role or use case if helpful.','Pick an option per question, or expand Other, Needs discussion, Forward, or Note from the compact action bar.','Click "Copy reply" when done (or "Save HTML" to continue in a follow-up session).'],
+  colId:'ID', colQ:'Question', colDecider:'Decides', colState:'Status',
   colAnswer:'Selection / Status', colNote:'Note',
   colInit:'Given', colAct:'When', colExp:'Then',
   standBuilt:'built', standNew:'new', standCond:'new (conditional)',
-  ucCrumb:'Use Case', ucActor:'Actor', ucSource:'Source', ucRef:'Reference', ucGoal:'Goal', ucScenarios:'Scenarios',
-  ucOpenFor:function(r){return 'Questions for: '+r}, ucOpenAll:'Open points for this use case',
-  ucEmpty:'No questions for this role in this use case.', ucOthers:'Handled by others',
+  ucCrumb:'Use case', ucActor:'Actor', ucSource:'Source', ucRef:'Reference', ucGoal:'Goal', ucScenarios:'Scenarios',
+  ucOpenFor:function(r){return 'Open decisions: '+r}, ucOpenAll:'Questions for this use case',
+  ucEmpty:'No decisions for this role in this use case.', ucOthers:'Handled by other deciders',
   ucAllMoot:'All questions in this use case are moot due to an upstream decision.',
-  qTitle:'Open Questions', qLead:'Pick an option for each question. The left accent bar marks the deciding role.',
+  qTitle:'Open questions', qLead:'Focus on decisions: the left accent bar marks the deciding role.',
   nonDeciderNotice:function(who){return 'Decided by '+who+'. Selecting an option shares a suggestion; notes are always included in your reply.'},
-  filterAll:'All', filterOpen:'Open only', filterNorec:'Facts / no proposal', filterIncC:'+ Consulted (C)',
+  filterAll:'All', filterOpen:'Open only', filterFacts:function(n){return 'Fact questions only ('+n+')'},
   acceptRecs:function(n){return n?('Accept '+n+' '+(n===1?'proposal':'proposals')):'Accept proposals'},
   pickRoleFirst:'Please select your role first so you only accept proposals that your role decides.',
-  noRecAlert:'No open proposals are available for the current filter and role.',
+  noRecAlert:'No open proposals are available for the current filter.',
   acceptConfirm:function(n){return 'Apply the recommended option to '+n+' open question(s)? You can still edit any choice afterward.'},
   noMatch:'No questions match this filter.',
-  stDone:'answered', stOpen:'open', stDefer:'needs discussion', stMoot:'not applicable', stReassign:'reassign', stComment:'comment',
+  stDone:'answered', stOpen:'open', stDefer:'needs discussion', stMoot:'not applicable', stReassign:'forwarded', stComment:'comment',
   factLabel:'Fact question', proposal:'Recommended', proposalPrefix:'Recommended ',
-  other:'Other:', otherPh:'your answer', deferLabel:'Needs discussion (let us align live)',
-  notePh:'Optional note or context (always sent with your reply)',
-  reassign:'Not my decision →', reassignUnsure:'Unsure / see note',
-  reassignTxt:function(who){return 'Not my decision → suggest: '+(who||'Unsure')},
-  reassignR:'Cannot supply answer →',
-  reassignRTxt:function(who){return 'Cannot supply answer → suggest: '+(who||'Unsure')},
+  actOther:'Other', actDefer:'Needs discussion', actForward:'Forward', actNote:'Note',
+  otherPh:'type your answer…', notePh:'Optional note or context (always sent with your reply)…',
+  forwardToLabel:'Forward to:', forwardAdhocOpt:'Other person / team…', forwardAdhocPh:'e.g. Legal, name, or team…', reassignUnsure:'Unsure / see note',
+  reassignTxt:function(who){return 'Forwarded → '+(who||'Unsure')},
   recordedFor:'Recorded for',
-  refLabel:'Ref', depLabel:'Depends on', clearAns:'Clear selection',
+  refLabel:'Ref', depLabel:'Depends on', clearAns:'Clear',
   tpState:function(d,t){return d+' of '+t+' resolved'},
-  raciTitle:'Responsibilities (RACI)', raciLead:'Who decides each question, and who supplies the underlying answer?',
-  raciLegend:'<b>A</b> decides (exactly one per question) · <b>R</b> supplies the answer · <b>C</b> consulted beforehand · <b>I</b> informed',
-  rolesTitle:'Roles', colRole:'Role', colWho:'Who', colJob:'Responsibility during clarification',
+  raciTitle:'Responsibilities', raciLead:'Who decides each question, and which roles support or advise?',
+  rolesTitle:'Roles', colRole:'Role', colWho:'Who', colJob:'Responsibility during clarification', colDecisions:'Decisions',
   consultWhenLabel:'Consult when',
-  principlesTitle:'Decision Principles (Priority Order)',
-  constraintsTitle:'Team Environment Constraints',
-  defaultRuleLabel:'Default / Burden-of-Proof Rule',
-  ansTitle:'Review & Send', ansLead:'Review everything you entered below, then click "Copy reply" to paste into email/chat or save an HTML copy.',
+  decisionListTitle:'Decision list',
+  principlesTitle:'Decision principles',
+  constraintsTitle:'Team constraints',
+  defaultRuleLabel:'Default / burden-of-proof rule',
+  ansTitle:'Review & send', ansLead:'Review everything recorded below, then click "Copy reply" for email/chat or "Save HTML" to keep a checkpoint file.',
   copyText:'Copy reply', copied:'Copied', resetAll:'Clear form',
   resetConfirm:'Clear all answers and notes saved in this browser?',
   noAnswers:'Nothing entered yet.', asText:'Message preview',
   sumHeader:'Answers to Open Questions', sumBasis:'Source', sumBy:'From', sumNoName:'(no name)', sumAnswer:'Answer', sumNote:'Note', sumStillOpen:'Still open',
   codeLabel:'Answer code (please keep attached)',
-  truncNote:'\n... (truncated — please copy the full message from the page)',
-  srcTitle:'Scope & Sources',
-  srcLead:function(f,v){return 'Reading version of '+f+' (version '+v+'). The source document remains authoritative; groupings, options, and RACI assignments are proposals.'},
+  truncNote:'\n... (truncated: copy the full message from the page)',
+  srcTitle:'Scope & sources',
+  srcLead:function(f,v){return 'Reading version of '+f+' (version '+v+'). The source document remains authoritative; groupings, options, and assignments are proposals.'},
   numbersTitle:'How the counts map to the source',
   numbersBody:function(specOpen,specNn,tpCount,qCount,recCount,norecCount){
    return 'The specification lists '+specOpen+' open points'+(specNn?' and '+specNn+' unprovable statements':'')+'. This page tracks them as '+tpCount+' topics with no invented requirements.</p><p>Multi-part topics are split into '+qCount+' closed questions: '+recCount+' carry a reasoned proposal and '+norecCount+' are fact questions with no preset recommendation.';
   },
-  outTitle:'Out of Scope', srcListTitle:'Sources', linksTitle:'Linked Resources',
+  outTitle:'Out of scope', srcListTitle:'Sources', linksTitle:'Linked resources',
   otherTxt:'Other: ',
   mootTag:'moot'
  }
@@ -432,6 +436,9 @@ var Q=(SPEC.questions||[]).map(function(q){
  };
 });
 var QI={};Q.forEach(function(q){QI[q.id]=q});
+function has(q,p,letters){var v=q.r[p]||'';for(var i=0;i<letters.length;i++){if(v.indexOf(letters[i])>=0){return true}}return false}
+function decider(q){for(var i=0;i<ORDER.length;i++){if(has(q,ORDER[i],'A')){return ORDER[i]}}return ORDER[0]}
+var DECIDING_ORDER=ORDER.filter(function(p){return Q.some(function(q){return decider(q)===p})});
 function tpOf(q){return q.tp||q.id}
 function topics(list){var m={},o=[];list.forEach(function(q){var k=tpOf(q);if(!m[k]){m[k]={id:k,qs:[]};o.push(m[k])}m[k].qs.push(q)});return o}
 var ALLTP=topics(Q),TPI={};ALLTP.forEach(function(t){TPI[t.id]=t});
@@ -447,12 +454,9 @@ function setTxt(id,val){var el=document.getElementById(id);if(el){el.textContent
 setTxt('logo',SPEC.logo||'CL');
 setTxt('brandName',SPEC.brand||SPEC.title||'Overview');
 setTxt('brandSub',SPEC.subtitle||CTX.org||'');
-setTxt('roleLabel',T.roleLabel);
-setTxt('nameLabel',T.nameLabel);
 setTxt('btnCopyReply',T.copyReplyBtn);
 setTxt('btnSave',T.saveBtn);
 setTxt('btnReset',T.resetFormBtn);
-setTxt('btnFacToggle',T.facToggle);
 
 /* ---------- State & Persistence ---------- */
 function fnv1a(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
@@ -460,15 +464,27 @@ function optHash(q){return fnv1a(JSON.stringify(q.o||[]))}
 var SPEC_HASH=fnv1a(JSON.stringify(Q.map(function(q){return [q.id,q.o]})));
 var EMB={};try{EMB=JSON.parse(document.getElementById('saved').textContent||'{}')}catch(e){}
 var FILE_ID=EMB.id||'draft', KEY='clarifier:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID;
-var S=EMB.S||{role:'',name:'',iv:false,ivBy:'',a:{}};
+var S={role:'',name:'',iv:true,a:{}};
+if(EMB.S&&typeof EMB.S==='object'){
+ S={role:EMB.S.role||'',name:(EMB.S.name||EMB.S.ivBy||''),iv:(EMB.S.iv===undefined?true:Boolean(EMB.S.iv)),a:EMB.S.a||{}};
+}
 var loadedSpecHash=EMB.specHash||'';
 try{
  var rawLoc=localStorage.getItem(KEY);
  var loc=JSON.parse(rawLoc||'null');
- if(loc&&loc.a){S=loc;loadedSpecHash=loc.specHash||''}
+ if(loc&&loc.a){
+  S={role:loc.role||'',name:(loc.name||loc.ivBy||''),iv:(loc.iv===undefined?true:Boolean(loc.iv)),a:loc.a};
+  loadedSpecHash=loc.specHash||'';
+ }
 }catch(e){}
-if(typeof location!=='undefined'&&location.search&&location.search.indexOf('facilitator=1')>=0){S.iv=true}
+if(typeof location!=='undefined'&&location.search){
+ if(location.search.indexOf('solo=1')>=0){S.iv=false}
+ else if(location.search.indexOf('facilitator=1')>=0){S.iv=true}
+ var rm=location.search.match(/[?&]role=([^&]+)/);
+ if(rm){var rp=decodeURIComponent(rm[1]);if(P[rp]){S.role=rp;S.iv=false}}
+}
 if(S.role&&!P[S.role]){S.role=''}
+if(S.iv){S.role=''}
 var droppedStale=0;
 if(S.a&&typeof S.a==='object'){
  Object.keys(S.a).forEach(function(id){
@@ -478,9 +494,10 @@ if(S.a&&typeof S.a==='object'){
   if(!ok){delete S.a[id];droppedStale++}
  });
 }else{S.a={}}
-if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:S.a,specHash:SPEC_HASH}))}catch(e){}}
+if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.iv?(S.name||''):'',a:S.a,specHash:SPEC_HASH}))}catch(e){}}
 
-var F={p:S.role,open:false,norec:false,incC:Boolean(S.iv)};
+var F={p:S.iv?'':S.role,open:false,norec:false};
+var OPEN_DRAWER={}, AD_HOC_OPEN={};
 var main=document.getElementById('main'),nav=document.getElementById('nav'),roleSel=document.getElementById('role'),sideNameEl=document.getElementById('sideName');
 var dirty=false, fileHandle=null;
 
@@ -490,20 +507,24 @@ function syncDirtyButtons(){
  var b3=main.querySelector('[data-copy]');if(b3){b3.classList.toggle('dirty',dirty)}
  var b4=main.querySelector('[data-save]');if(b4){b4.classList.toggle('dirty',dirty)}
 }
+function syncNameWarn(){
+ if(sideNameEl){sideNameEl.classList.toggle('req-warn',Boolean(S.iv&&!(S.name||'').trim()&&count(hasActivity)>0))}
+}
 function markDirty(v){dirty=!!v;syncDirtyButtons()}
 window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
 
 function persist(){
- var payload={role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:S.a||{},specHash:SPEC_HASH};
+ var payload={role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.iv?(S.name||''):'',a:S.a||{},specHash:SPEC_HASH};
  var ok=true;try{localStorage.setItem(KEY,JSON.stringify(payload))}catch(e){ok=false}
  var t=new Date(),hh=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
  var msg=ok?T.savedDraft(hh):T.noStorage;
- if(S.iv){if(!(S.ivBy||'').trim()&&count(hasActivity)>0){msg+=' '+T.facilitatorNameHint}}
- else if(!S.role&&count(hasActivity)>0){msg+=' '+T.roleHint}
+ if(S.iv&&!(S.name||'').trim()&&count(hasActivity)>0){msg=T.facilitatorNameHint}
+ else if(!S.iv&&!S.role&&count(hasActivity)>0){msg=T.roleHint}
  setTxt('saveState',msg);
+ syncNameWarn();
 }
 function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:'',rk:'',role:'',by:'',via:'',fac:''}}
+function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:'',rk:'',role:'',by:'',fac:''}}
 function isReassign(q){return ans(q.id).o==='r'}
 function isDefer(q){return ans(q.id).o==='d'}
 function isDone(q){var a=ans(q.id);return a.o!==''&&a.o!=='r'&&a.o!=='d'&&(a.o!=='x'||a.t.trim()!=='')}
@@ -529,20 +550,17 @@ function mootRuleOf(q,seen){
 }
 function isMoot(q){return Boolean(mootRuleOf(q))}
 function isOpen(q){return !isMoot(q)&&!isDone(q)}
-function has(q,p,letters){var v=q.r[p]||'';for(var i=0;i<letters.length;i++){if(v.indexOf(letters[i])>=0){return true}}return false}
-function mine(q,p){return p===''||has(q,p,F.incC?'ARC':'AR')}
-function decider(q){for(var i=0;i<ORDER.length;i++){if(has(q,ORDER[i],'A')){return ORDER[i]}}return ORDER[0]}
-function names(q,l){var n=ORDER.filter(function(p){return has(q,p,l)});if(!n.length&&l==='R'){n=[decider(q)]}return n.map(function(p){return P[p].k}).join(', ')}
+function mine(q,p){return p===''||decider(q)===p}
 function answerText(q){
  var a=ans(q.id);
  if(a.o===''){return a.n.trim()?'('+T.stComment+')':''}
- if(a.o==='r'){var tgt=a.ra&&P[a.ra]?P[a.ra].k:a.ra;return a.rk==='R'?T.reassignRTxt(tgt):T.reassignTxt(tgt)}
+ if(a.o==='r'){var tgt=a.ra&&P[a.ra]?P[a.ra].k:a.ra;return T.reassignTxt(tgt)}
  if(a.o==='d'){return T.stDefer}
  if(a.o==='x'){return T.otherTxt+a.t}
  return 'ABCD'.charAt(+a.o)+': '+q.o[+a.o];
 }
 function count(fn){return Q.filter(fn).length}
-function roleName(){return S.role?P[S.role].k:T.allRolesLower}
+function filterRoleLabel(){return F.p&&P[F.p]?P[F.p].k:T.allRolesLower}
 
 /* ---------- Components ---------- */
 var KIND_LABEL={figma:'Figma',jira:'Jira',confluence:'Confluence',github:'GitHub',gitlab:'GitLab',ado:'Azure DevOps',doc:'Link'};
@@ -566,13 +584,9 @@ function linkPill(l){
  return '<a class="extlink" href="'+h(url)+'" target="_blank" rel="noopener noreferrer"><span class="extkind">'+h(KIND_LABEL[k])+'</span>'+h(lbl)+' ↗</a>';
 }
 function linksHtml(arr){return (arr||[]).map(linkPill).filter(Boolean).join('')}
-function pchip(p,outline,label){
+function pchip(p,label){
  var c=h(P[p].c);
- return '<span class="pc'+(outline?' o':'')+'" style="--dc:'+c+'"><i class="pc-dot" style="background:'+c+'"></i>'+h(label||P[p].k)+'</span>';
-}
-function whoHtml(q){
- var d=decider(q),R=ORDER.filter(function(p){return has(q,p,'R')&&p!==d});
- return T.colDecider+': '+pchip(d)+(R.length?' · '+T.colSupplier+': '+R.map(function(p){return pchip(p,true)}).join(', '):'');
+ return '<span class="pc"><i class="pc-dot" style="background:'+c+'"></i>'+h(label||P[p].k)+'</span>';
 }
 function statusChip(q){
  var mr=mootRuleOf(q);
@@ -581,7 +595,7 @@ function statusChip(q){
  if(isDefer(q)){return '<span class="p warn" data-st>'+T.stDefer+'</span>'}
  if(isDone(q)){return '<span class="p ok" data-st>'+T.stDone+'</span>'}
  if(hasNoteOnly(q)){return '<span class="p ne" data-st>'+T.stComment+'</span>'}
- return '<span class="p warn" data-st>'+T.stOpen+'</span>';
+ return '<span class="st-open" data-st>'+T.stOpen+'</span>';
 }
 function detailsHtml(d){
  if(!d||!d.items||!d.items.length){return ''}
@@ -590,10 +604,14 @@ function detailsHtml(d){
 function qCard(q){
  var a=ans(q.id),moot=isMoot(q),k='ABCD',s='';
  var d=decider(q);
- var activeRole=S.role||F.p||'';
+ var drawer=OPEN_DRAWER[q.id]||null;
+ var showX=(a.o==='x'||drawer==='x');
+ var showR=(a.o==='r'||drawer==='r');
+ var showN=(a.n.trim()!==''||drawer==='n');
+ var isAdhoc=Boolean(AD_HOC_OPEN[q.id]||(a.ra&&!P[a.ra]));
  s+='<article class="q'+(moot?' moot':'')+'" data-q="'+h(q.id)+'" style="--pc:'+h(P[d].c)+'">';
- s+='<div class="qhead"><span class="sec">'+h(q.id)+'</span>'+statusChip(q)+(q.rec==null?'<span class="p ne">'+T.factLabel+'</span>':'');
- s+='<span class="who">'+whoHtml(q)+'</span></div>';
+ s+='<div class="qhead"><span class="qid">'+h(q.id)+'</span>'+pchip(d)+(q.rec==null?'<span class="fact-lbl">'+T.factLabel+'</span>':'');
+ s+='<span class="st-wrap">'+statusChip(q)+'</span></div>';
  s+='<h3>'+h(q.t)+'</h3><p class="qq">'+h(q.q)+'</p>';
  if(q.ctx||q.details){s+='<div class="ctx">'+h(q.ctx)+detailsHtml(q.details)+'</div>'}
  if(!S.iv&&S.role&&!has(q,S.role,'A')){
@@ -602,41 +620,56 @@ function qCard(q){
  s+='<div class="opts">';
  q.o.forEach(function(o,i){
   var on=a.o===String(i);
-  s+='<label class="opt'+(on?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="'+i+'"'+(on?' checked':'')+'><span class="k">'+k.charAt(i)+'</span><span>'+h(o)+(q.rec===i?'<span class="p pri rec">'+T.proposal+'</span>':'')+'</span></label>';
+  s+='<label class="opt'+(on?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="'+i+'"'+(on?' checked':'')+'><span class="k">'+k.charAt(i)+'</span><span>'+h(o)+(q.rec===i?'<span class="rec-lbl"> · '+T.proposal+'</span>':'')+'</span></label>';
  });
- var ox=a.o==='x';
- s+='<label class="opt alt-sep'+(ox?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="x"'+(ox?' checked':'')+'><span>'+T.other+'</span><input type="text" data-f="t" value="'+h(a.t)+'" placeholder="'+h(T.otherPh)+'"></label>';
- var od=a.o==='d';
- s+='<label class="opt'+(od?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="d"'+(od?' checked':'')+'><span>'+h(T.deferLabel)+'</span></label>';
- var or=a.o==='r',isROnly=Boolean(activeRole&&has(q,activeRole,'R')&&!has(q,activeRole,'A'));
- var excludeRole=isROnly?activeRole:d;
- var rOpts='<option value="">'+h(T.reassignUnsure)+'</option>';
- ORDER.forEach(function(p){if(!P[p].isPlatform&&p!==excludeRole){rOpts+='<option value="'+h(p)+'"'+(a.ra===p?' selected':'')+'>'+h(P[p].k)+'</option>'}});
- s+='<label class="opt reassign'+(or?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="r"'+(or?' checked':'')+'><span>'+h(isROnly?T.reassignR:T.reassign)+'</span><select data-f="ra" data-rk="'+(isROnly?'R':'A')+'">'+rOpts+'</select></label>';
  s+='</div>';
- s+='<textarea class="note" rows="2" data-f="n" placeholder="'+h(T.notePh)+'">'+h(a.n)+'</textarea>';
+
+ s+='<div class="q-actions">';
+ s+='<button class="act-btn'+(showX?' on':'')+'" type="button" data-act="x">'+T.actOther+'</button>';
+ s+='<button class="act-btn'+(a.o==='d'?' defer-on':'')+'" type="button" data-act="d">'+T.actDefer+'</button>';
+ s+='<button class="act-btn'+(showR?' on':'')+'" type="button" data-act="r">'+T.actForward+'</button>';
+ s+='<button class="act-btn'+(showN?' on':'')+'" type="button" data-act="n">+ '+T.actNote+'</button>';
+ if(hasActivity(q)){s+='<button class="clear-btn" type="button" data-clear>'+T.clearAns+'</button>'}
+ s+='</div>';
+
+ s+='<div class="drawer"'+(showX?'':' hidden')+'><label>'+T.actOther+':</label><input type="text" data-f="t" value="'+h(a.t)+'" placeholder="'+h(T.otherPh)+'"></div>';
+
+ var rOpts='<option value="">'+h(T.reassignUnsure)+'</option>';
+ ORDER.forEach(function(p){if(!P[p].isPlatform&&p!==d){rOpts+='<option value="'+h(p)+'"'+(!isAdhoc&&a.ra===p?' selected':'')+'>'+h(P[p].k)+'</option>'}});
+ rOpts+='<option value="__other__"'+(isAdhoc?' selected':'')+'>'+h(T.forwardAdhocOpt)+'</option>';
+ s+='<div class="drawer"'+(showR?'':' hidden')+'><label>'+T.forwardToLabel+'</label><select data-f="ra">'+rOpts+'</select>';
+ s+='<input type="text" data-f="raText" value="'+h(isAdhoc?a.ra:'')+'" placeholder="'+h(T.forwardAdhocPh)+'"'+(isAdhoc?'':' hidden')+'></div>';
+
+ s+='<div class="drawer"'+(showN?'':' hidden')+'><textarea class="note" rows="2" data-f="n" placeholder="'+h(T.notePh)+'">'+h(a.n)+'</textarea></div>';
+
  if(q.why){s+='<p class="why">'+(q.rec!=null?'<b>'+T.proposalPrefix+k.charAt(q.rec)+':</b> ':'')+h(q.why)+'</p>'}
- s+='<div class="qfoot">'+(q.fs?'<span>'+T.refLabel+': '+h(q.fs)+'</span>':'');
- if(q.dep){s+='<span>'+T.depLabel+': '+q.dep.map(function(dep){return '<a href="#fragen:'+h(dep)+'">'+h(dep)+'</a>'}).join(', ')+'</span>'}
+ var byHtml='';
  if(hasActivity(q)){
   if(a.fac){
-   s+='<span class="bytag">'+h(T.clarifiedByLabel)+': '+h(a.fac)+'</span>';
-  }else if((a.role||a.by||a.via)&&(S.iv||a.via||(a.role&&a.role!==S.role))){
-   var byLbl=(a.role&&P[a.role]?P[a.role].k:a.role)+(a.by?' ('+a.by+')':'')+(a.via?' · via '+a.via:'');
-   s+='<span class="bytag">'+h(T.recordedFor)+': '+h(byLbl)+'</span>';
+   byHtml='<span class="bytag">'+h(T.clarifiedByLabel)+': '+h(a.fac)+'</span>';
+  }else if(a.role&&a.role!==S.role){
+   var byLbl=(P[a.role]?P[a.role].k:a.role)+(a.by?' ('+a.by+')':'');
+   byHtml='<span class="bytag">'+h(T.recordedFor)+': '+h(byLbl)+'</span>';
   }
  }
- var ql=linksHtml(q.links);if(ql){s+='<span class="extlinks">'+ql+'</span>'}
- s+='<button class="link" type="button" data-clear>'+T.clearAns+'</button></div></article>';
+ var ql=linksHtml(q.links);
+ if(q.fs||q.dep||ql||byHtml){
+  s+='<div class="qfoot">'+(q.fs?'<span>'+T.refLabel+': '+h(q.fs)+'</span>':'');
+  if(q.dep){s+='<span>'+T.depLabel+': '+q.dep.map(function(dep){return '<a href="#fragen:'+h(dep)+'">'+h(dep)+'</a>'}).join(', ')+'</span>'}
+  if(byHtml){s+=byHtml}
+  if(ql){s+='<span class="extlinks">'+ql+'</span>'}
+  s+='</div>';
+ }
+ s+='</article>';
  return s;
 }
 function tpState(id){var qs=TPI[id].qs,d=qs.filter(function(q){return isDone(q)||isMoot(q)}).length;return T.tpState(d,qs.length)}
 function tpCard(tp){
  if(TPI[tp.id].qs.length===1){return qCard(tp.qs[0])}
- return '<section class="tp" data-tp="'+h(tp.id)+'"><div class="tph"><span class="sec">'+h(tp.id)+'</span><h3>'+h(tpTitle(tp.id))+'</h3><span class="small" data-tpst>'+tpState(tp.id)+'</span></div>'+tp.qs.map(qCard).join('')+'</section>';
+ return '<section class="tp" data-tp="'+h(tp.id)+'"><div class="tph"><span class="qid">'+h(tp.id)+'</span><h3>'+h(tpTitle(tp.id))+'</h3><span class="small" data-tpst>'+tpState(tp.id)+'</span></div>'+tp.qs.map(qCard).join('')+'</section>';
 }
 function miniRow(q){
- return '<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q))+'</td><td>'+h(names(q,'R'))+'</td><td>'+statusChip(q)+'</td></tr>';
+ return '<tr><td><a class="qid" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q))+'</td><td>'+statusChip(q)+'</td></tr>';
 }
 function standChip(c){return c==='b'?'<span class="p ok">'+T.standBuilt+'</span>':c==='n'?'<span class="p pri">'+T.standNew+'</span>':'<span class="p warn">'+T.standCond+'</span>'}
 function safeDataImg(u){var s=String(u||'').trim();return /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i.test(s)?s:''}
@@ -679,39 +712,41 @@ V.ueberblick=function(){
   s+='<div class="banner">⚠ <span>'+T.keyDecisionBanner(topKey,QI[topKey].t,BRANCH_TARGETS[topKey])+'</span></div>';
  }
 
- s+='<div class="progress-strip"><div class="progress-head"><strong>'+T.progressTitle+'</strong><span class="progress-nums">'+h(T.progressSummary(done,live.length,open,norecOpen))+'</span></div>';
+ s+='<div class="progress-strip"><div class="progress-head"><strong>'+T.progressTitle+'</strong><span class="progress-nums">'+T.progressSummary(done,live.length,open,norecOpen)+'</span></div>';
  s+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
  s+='<div class="stack-lbl">'+T.shareTitle+'</div><div class="stack">';
- ORDER.forEach(function(p){var n=count(function(q){return has(q,p,'A')});if(n){s+='<i style="width:'+(100*n/Q.length)+'%;background:'+h(P[p].c)+'" title="'+h(P[p].k)+': '+n+'"></i>'}});
+ DECIDING_ORDER.forEach(function(p){var n=count(function(q){return decider(q)===p});if(n){s+='<i style="width:'+(100*n/Q.length)+'%;background:'+h(P[p].c)+'" title="'+h(P[p].k)+': '+n+'"></i>'}});
  s+='</div></div>';
 
  s+='<h2>'+T.whoDecides+'</h2><p class="small">'+T.whoDecidesHint+'</p><div class="role-grid">';
- ORDER.forEach(function(p){
-  var a=count(function(q){return has(q,p,'A')}),r=count(function(q){return has(q,p,'R')&&!has(q,p,'A')}),o=count(function(q){return isOpen(q)&&has(q,p,'AR')});
-  s+='<a class="role-card" href="#fragen" data-p="'+h(p)+'" style="--rc:'+h(P[p].c)+'"><b>'+h(P[p].k)+'</b><span>'+a+' '+T.decides+' · '+r+' '+T.supplies+(a+r?' · '+o+' '+T.open:'')+'</span></a>';
+ DECIDING_ORDER.forEach(function(p){
+  var a=count(function(q){return decider(q)===p}),o=count(function(q){return isOpen(q)&&decider(q)===p}),f=count(function(q){return isOpen(q)&&decider(q)===p&&q.rec==null});
+  s+='<a class="role-card" href="#fragen" data-p="'+h(p)+'" style="--rc:'+h(P[p].c)+'"><b>'+h(P[p].k)+'</b><span>'+a+' '+(a===1?T.decideOne:T.decides)+' · '+o+' '+T.open+(f?' · '+f+' '+(f===1?T.factOne:T.facts):'')+'</span></a>';
  });
  s+='</div>';
 
  s+='<div class="steps-box"><h2>'+T.howToTitle+'</h2><ol>'+T.howTo.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ol></div>';
+
  if(UC.length){
   s+='<h2>'+T.useCases+'</h2><div class="uc-grid">';
   UC.forEach(function(u){
-   var qs=Q.filter(function(q){return q.uc===u.id&&!isMoot(q)}),d=qs.filter(isDone).length,pct=qs.length?Math.round(100*d/qs.length):100;
+   var qs=Q.filter(function(q){return q.uc===u.id&&!isMoot(q)}),d=qs.filter(isDone).length,pctUc=qs.length?Math.round(100*d/qs.length):100;
    var tn=ALLTP.filter(function(t){return t.qs[0].uc===u.id}).length;
    s+='<a class="uc-card" href="#'+h(u.id)+'"><div class="uc-top"><span class="uc-badge">'+h(u.badge||u.id)+'</span><span class="uc-title">'+h(u.title)+'</span></div>';
    s+='<div class="small">'+(u.actor?h(u.actor)+' · ':'')+u.scenarios.length+' '+(u.scenarios.length===1?T.scenario:T.scenarios)+' · '+tn+' '+T.topics+'</div>';
-   s+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+   s+='<div class="bar"><i style="width:'+pctUc+'%"></i></div>';
    s+='<div class="small">'+T.answeredOf(d,qs.length)+'</div>';
    s+='<div class="uc-foot">';
-   ORDER.forEach(function(p){var n=qs.filter(function(q){return isOpen(q)&&decider(q)===p}).length;if(n){s+=pchip(p,false,P[p].s+' '+n)}});
+   DECIDING_ORDER.forEach(function(p){var n=qs.filter(function(q){return isOpen(q)&&decider(q)===p}).length;if(n){s+=pchip(p,P[p].s+' '+n)}});
    s+='</div></a>';
   });
   s+='</div>';
  }
+
  s+=renderComparison(SPEC.comparison);
  var summaryQs=UC.length?Q.filter(function(q){return q.uc==='g'}):Q;
  if(UC.length&&!summaryQs.length){summaryQs=Q}
- s+='<h2>'+(UC.length&&Q.some(function(q){return q.uc==='g'})?T.coreQuestions:T.allQuestionsOverview)+'</h2><p class="small">'+T.allQuestionsHint+'</p><div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colSupplier+'</th><th style="width:150px">'+T.colState+'</th></tr>'+summaryQs.map(miniRow).join('')+'</table></div>';
+ s+='<h2>'+(UC.length&&Q.some(function(q){return q.uc==='g'})?T.coreQuestions:T.allQuestionsOverview)+'</h2><div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th style="width:150px">'+T.colState+'</th></tr>'+summaryQs.map(miniRow).join('')+'</table></div>';
  return s;
 };
 
@@ -722,13 +757,14 @@ function ucView(u){
  if(uqs.length&&uqs.every(isMoot)){s+='<div class="banner info">ⓘ <span>'+h(T.ucAllMoot)+'</span></div>'}
  if(u.goal){s+='<div class="callout"><b>'+T.ucGoal+'</b><p>'+h(u.goal)+'</p></div>'}
  s+='<h2>'+T.ucScenarios+'</h2><div class="panel wide"><table><tr><th style="width:92px">'+T.colId+'</th><th>'+T.colInit+'</th><th>'+T.colAct+'</th><th>'+T.colExp+'</th><th style="width:155px">'+T.colState+'</th></tr>';
- u.scenarios.forEach(function(r){s+='<tr><td class="sec">'+h(r[0])+'</td><td>'+h(r[2])+'</td><td>'+h(r[3])+'</td><td>'+h(r[4])+'</td><td>'+standChip(r[1])+'</td></tr>'});
+ u.scenarios.forEach(function(r){s+='<tr><td class="qid">'+h(r[0])+'</td><td>'+h(r[2])+'</td><td>'+h(r[3])+'</td><td>'+h(r[4])+'</td><td>'+standChip(r[1])+'</td></tr>'});
  s+='</table></div>';
  if(u.note){s+='<p class="small prose">'+h(u.note)+'</p>'}
- var m=uqs.filter(function(q){return mine(q,S.role)}),o=uqs.filter(function(q){return !mine(q,S.role)});
- s+='<h2>'+(S.role?T.ucOpenFor(P[S.role].k):T.ucOpenAll)+'</h2>';
+ var activeRole=S.iv?F.p:S.role;
+ var m=uqs.filter(function(q){return mine(q,activeRole)}),o=uqs.filter(function(q){return !mine(q,activeRole)});
+ s+='<h2>'+(activeRole&&P[activeRole]?T.ucOpenFor(P[activeRole].k):T.ucOpenAll)+'</h2>';
  s+=m.length?topics(m).map(tpCard).join(''):'<p class="small">'+T.ucEmpty+'</p>';
- if(o.length){s+='<h2>'+T.ucOthers+'</h2><div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colSupplier+'</th><th style="width:150px">'+T.colState+'</th></tr>'+o.map(miniRow).join('')+'</table></div>'}
+ if(o.length){s+='<h2>'+T.ucOthers+'</h2><div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th style="width:150px">'+T.colState+'</th></tr>'+o.map(miniRow).join('')+'</table></div>'}
  return s;
 }
 UC.forEach(function(u){V[u.id]=function(){return ucView(u)}});
@@ -736,14 +772,15 @@ UC.forEach(function(u){V[u.id]=function(){return ucView(u)}});
 V.fragen=function(){
  var s='<h1>'+T.qTitle+'</h1><p class="lead-in">'+T.qLead+'</p>';
  if(droppedStale>0){s+='<div class="banner">⚠ <span>'+h(T.staleCleared(droppedStale))+'</span></div>'}
- if(S.iv&&!(S.ivBy||'').trim()){s+='<div class="banner">⚠ <span>'+h(T.facilitatorNameHint)+'</span></div>'}
+ if(S.iv&&!(S.name||'').trim()){s+='<div class="banner">⚠ <span>'+h(T.facilitatorNameHint)+'</span></div>'}
  s+='<div class="tools"><div class="seg" role="group"><button class="chip'+(F.p===''?' on':'')+'" data-p="">'+T.filterAll+' ('+Q.length+')</button>';
- ORDER.forEach(function(p){var n=count(function(q){return mine(q,p)});if(n){s+='<button class="chip'+(F.p===p?' on':'')+'" data-p="'+h(p)+'"><i style="background:'+h(P[p].c)+'"></i>'+h(P[p].k)+' ('+n+')</button>'}});
+ DECIDING_ORDER.forEach(function(p){var n=count(function(q){return mine(q,p)});if(n){s+='<button class="chip'+(F.p===p?' on':'')+'" data-p="'+h(p)+'"><i style="background:'+h(P[p].c)+'"></i>'+h(P[p].k)+' ('+n+')</button>'}});
  s+='</div></div>';
- var recAvail=F.p?(S.iv
+ var factCount=Q.filter(function(q){return mine(q,F.p)&&!isMoot(q)&&(!F.open||isOpen(q))&&q.rec==null}).length;
+ var recAvail=S.iv
   ?Q.filter(function(q){return mine(q,F.p)&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&!F.norec}).length
-  :Q.filter(function(q){return has(q,F.p,'A')&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&!F.norec}).length):0;
- s+='<div class="tools"><button class="chip'+(F.open?' on':'')+'" data-open>'+T.filterOpen+'</button><button class="chip'+(F.norec?' on':'')+'" data-norec>'+T.filterNorec+' ('+count(function(q){return q.rec==null})+')</button><button class="chip'+(F.incC?' on':'')+'" data-incc>'+h(T.filterIncC)+'</button><button class="btn sec2" type="button" data-recs>'+T.acceptRecs(recAvail)+'</button></div>';
+  :(F.p?Q.filter(function(q){return decider(q)===F.p&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&!F.norec}).length:0);
+ s+='<div class="tools"><button class="chip'+(F.open?' on':'')+'" data-open>'+T.filterOpen+'</button><button class="chip'+(F.norec?' on':'')+'" data-norec>'+T.filterFacts(factCount)+'</button><button class="btn sec2" type="button" data-recs>'+T.acceptRecs(recAvail)+'</button></div>';
  var list=Q.filter(function(q){return mine(q,F.p)&&(!F.open||isOpen(q))&&(!F.norec||q.rec==null)});
  if(!list.length){s+='<p class="small">'+T.noMatch+'</p>'}
  GROUPS.forEach(function(g){
@@ -761,20 +798,12 @@ V.fragen=function(){
 V.raci=function(){
  var s='<h1>'+T.raciTitle+'</h1><p class="lead-in">'+T.raciLead+'</p>';
  if(CTX.assignmentNote){s+='<div class="banner info">ⓘ <span>'+h(CTX.assignmentNote)+'</span></div>'}
- s+='<div class="role-grid">'+ORDER.map(function(p){var a=count(function(q){return has(q,p,'A')}),r=count(function(q){return has(q,p,'R')&&!has(q,p,'A')});return '<div class="role-card" style="--rc:'+h(P[p].c)+'"><b>'+h(P[p].k)+'</b><span>'+a+' '+T.decides+' · '+r+' '+T.supplies+'</span></div>'}).join('')+'</div>';
- s+='<p class="small">'+T.raciLegend+'</p>';
- s+='<div class="panel wide"><table class="raci"><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th>'+ORDER.map(function(p){return '<th class="c">'+pchip(p,false,P[p].s)+'</th>'}).join('')+'<th style="width:130px">'+T.colState+'</th></tr>';
- GROUPS.forEach(function(g){
-  var gqs=Q.filter(function(q){return q.uc===g.id});
-  if(!gqs.length){return}
-  var hdr=g.badge?(g.badge+' · '+g.title):g.title;
-  s+='<tr class="grp"><td colspan="'+(ORDER.length+3)+'">'+h(hdr)+'</td></tr>';
-  gqs.forEach(function(q){
-   s+='<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td>'+ORDER.map(function(p){var v=q.r[p]||'',c=h(P[p].c);return '<td class="c">'+v.split('').map(function(x){return x==='A'?'<span class="r" style="background:'+c+';border-color:'+c+';color:#fff">A</span>':x==='R'?'<span class="r" style="color:'+c+';border-color:'+c+'">R</span>':'<span class="r '+x+'">'+x+'</span>'}).join(' ')+'</td>'}).join('')+'<td>'+statusChip(q)+'</td></tr>';
-  });
+ s+='<h2>'+T.rolesTitle+'</h2><div class="panel wide"><table><tr><th>'+T.colRole+'</th><th>'+T.colWho+'</th><th>'+T.colJob+'</th><th style="width:120px">'+T.colDecisions+'</th></tr>';
+ ORDER.forEach(function(p){
+  var a=count(function(q){return decider(q)===p});
+  s+='<tr><td>'+pchip(p)+'</td><td>'+h(P[p].role)+(P[p].contact?'<div class="small">'+h(P[p].contact)+'</div>':'')+'</td><td>'+h(P[p].job)+(P[p].consultWhen?'<div class="small" style="margin-top:4px"><b>'+T.consultWhenLabel+':</b> '+h(P[p].consultWhen)+'</div>':'')+'</td><td>'+(a?'<a href="#fragen" data-p="'+h(p)+'">'+a+'</a>':'0')+'</td></tr>';
  });
  s+='</table></div>';
- s+='<h2>'+T.rolesTitle+'</h2><div class="panel wide"><table><tr><th>'+T.colRole+'</th><th>'+T.colWho+'</th><th>'+T.colJob+'</th></tr>'+ORDER.map(function(p){return '<tr><td>'+pchip(p)+'</td><td>'+h(P[p].role)+(P[p].contact?'<div class="small">'+h(P[p].contact)+'</div>':'')+'</td><td>'+h(P[p].job)+(P[p].consultWhen?'<div class="small" style="margin-top:4px"><b>'+T.consultWhenLabel+':</b> '+h(P[p].consultWhen)+'</div>':'')+'</td></tr>'}).join('')+'</table></div>';
  if(CTX.principles&&CTX.principles.length){
   s+='<h2>'+T.principlesTitle+'</h2><div class="panel"><ol class="plain">'+CTX.principles.map(function(c){return '<li>'+h(c)+'</li>'}).join('')+'</ol></div>';
  }
@@ -784,6 +813,15 @@ V.raci=function(){
  if(CTX.defaultRule){
   s+='<div class="callout"><b>'+T.defaultRuleLabel+'</b><p>'+h(CTX.defaultRule)+'</p></div>';
  }
+ s+='<h2>'+T.decisionListTitle+'</h2><div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th style="width:150px">'+T.colState+'</th></tr>';
+ GROUPS.forEach(function(g){
+  var gqs=Q.filter(function(q){return q.uc===g.id});
+  if(!gqs.length){return}
+  var hdr=g.badge?(g.badge+' · '+g.title):g.title;
+  s+='<tr class="grp"><td colspan="4">'+h(hdr)+'</td></tr>';
+  s+=gqs.map(miniRow).join('');
+ });
+ s+='</table></div>';
  return s;
 };
 
@@ -795,11 +833,10 @@ function stampedAnswers(){
   var hasNote=(a.n||'').trim()!=='';
   if(a.o===''&&!hasNote){return}
   var rec;
-  if(a.o==='r'){rec={o:'r',ra:a.ra||'',rk:a.rk||'A',n:a.n||'',oh:a.oh||optHash(q)}}
+  if(a.o==='r'){rec={o:'r',ra:a.ra||'',rk:'A',n:a.n||'',oh:a.oh||optHash(q)}}
   else{rec={o:a.o||'',t:a.t||'',n:a.n||'',oh:a.oh||optHash(q)}}
   if(a.role&&(S.iv||a.role!==(S.role||''))){rec.role=a.role}
   if(a.by&&(S.iv||a.by!==(S.name||''))){rec.by=a.by}
-  if(a.via){rec.via=a.via}
   if(a.fac){rec.fac=a.fac}
   out[id]=rec;
  });
@@ -808,9 +845,8 @@ function stampedAnswers(){
 function ansMetaTag(a){
  if(a.fac){return ' ['+T.clarifiedByLabel+': '+a.fac+']'}
  var parts=[];
- if(a.role&&(S.iv||a.role!==(S.role||''))){parts.push(P[a.role]?P[a.role].s:a.role)}
- if(a.by&&(S.iv||a.by!==(S.name||''))){parts.push(a.by)}
- if(a.via){parts.push('via '+a.via)}
+ if(a.role&&a.role!==(S.role||'')){parts.push(P[a.role]?P[a.role].s:a.role)}
+ if(a.by&&a.by!==(S.name||'')){parts.push(a.by)}
  return parts.length?' ['+parts.join(' · ')+']':'';
 }
 function utf8ToB64Url(str){
@@ -823,9 +859,9 @@ function utf8ToB64Url(str){
  return btoa(esc).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function answerCode(){
+ var cleanName=(S.name||'').trim();
  var payload={v:1,id:SPEC.id||'spec',ver:SPEC_VER,role:S.role||'',name:S.name||'',at:new Date().toISOString(),a:stampedAnswers()};
- if(S.iv){payload.iv=true}
- if((S.ivBy||'').trim()){payload.ivBy=S.ivBy.trim()}
+ if(S.iv){payload.iv=true;if(cleanName){payload.ivBy=cleanName}}
  return 'CLR1:'+utf8ToB64Url(JSON.stringify(payload))+':CLR';
 }
 function summaryText(){
@@ -833,7 +869,7 @@ function summaryText(){
  var ds=LANG==='de'
   ?('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()
   :d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
- var whoBy=S.iv?((S.ivBy||'').trim()||T.sumNoName):(S.name||T.sumNoName);
+ var whoBy=(S.name||'').trim()||T.sumNoName;
  var t=(SPEC.title||SPEC.brand)+': '+T.sumHeader+'\n'+T.sumBasis+': '+SPEC_FILE+', '+T.srcVersion+' '+SPEC_VER+'\n'+T.sumBy+': '+whoBy+', '+ds+'\n';
  GROUPS.forEach(function(g){
   var qs=Q.filter(function(q){return q.uc===g.id&&hasActivity(q)});if(!qs.length){return}
@@ -851,12 +887,12 @@ function summaryText(){
 V.antworten=function(){
  var done=Q.filter(hasActivity),s='<h1>'+T.ansTitle+'</h1><p class="lead-in">'+T.ansLead+'</p>';
  s+='<div class="tools"><button class="btn" type="button" data-copy>'+T.copyText+'</button><button class="btn sec2" type="button" data-save>'+T.saveBtn+'</button><button class="btn sec2" type="button" data-mailto>'+T.emailBtn+'</button><button class="link" type="button" data-reset>'+T.resetAll+'</button></div>';
- if(S.iv&&!(S.ivBy||'').trim()&&done.length){s+='<div class="banner">⚠ <span>'+h(T.facilitatorNameHint)+'</span></div>'}
+ if(S.iv&&!(S.name||'').trim()&&done.length){s+='<div class="banner">⚠ <span>'+h(T.facilitatorNameHint)+'</span></div>'}
  else if(!S.iv&&!S.role&&done.length){s+='<div class="banner">⚠ <span>'+h(T.roleHint)+'</span></div>'}
  if(!done.length){s+='<p class="small">'+T.noAnswers+'</p>'}
  else{
   s+='<div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colAnswer+'</th><th>'+T.colNote+'</th></tr>';
-  done.forEach(function(q){var a=ans(q.id);s+='<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q),false,P[decider(q)].s)+'</td><td>'+h(answerText(q))+(isMoot(q)?' <span class="p ne">'+T.mootTag+'</span>':'')+(ansMetaTag(a)?' <span class="small">'+h(ansMetaTag(a))+'</span>':'')+'</td><td>'+h(a.n)+'</td></tr>'});
+  done.forEach(function(q){var a=ans(q.id);s+='<tr><td><a class="qid" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q),P[decider(q)].s)+'</td><td>'+h(answerText(q))+(isMoot(q)?' <span class="p ne">'+T.mootTag+'</span>':'')+(ansMetaTag(a)?' <span class="small">'+h(ansMetaTag(a))+'</span>':'')+'</td><td>'+h(a.n)+'</td></tr>'});
   s+='</table></div>';
  }
  s+='<h2>'+T.asText+'</h2><textarea id="sum" readonly>'+h(summaryText())+'</textarea>';
@@ -881,23 +917,28 @@ V.quellen=function(){
 /* ---------- Navigation & Events ---------- */
 var cur='ueberblick';
 function renderNav(){
- function link(id,label,n,cls){return '<a href="#'+h(id)+'"'+(cur===id?' class="active"':'')+'><span>'+label+'</span>'+(n==null?'':'<span class="cnt '+(cls||'')+'">'+n+'</span>')+'</a>'}
- var my=count(function(q){return isOpen(q)&&mine(q,S.role)});
+ function link(id,label,n,cls,tip){return '<a href="#'+h(id)+'"'+(tip?' title="'+h(tip)+'"':'')+(cur===id?' class="active"':'')+'><span>'+label+'</span>'+(n==null?'':'<span class="cnt '+(cls||'')+'">'+n+'</span>')+'</a>'}
+ var roleScope=S.iv?F.p:S.role;
+ var my=count(function(q){return isOpen(q)&&mine(q,roleScope)});
  var act=count(hasActivity);
  var s=link('ueberblick',T.navOverview);
  if(UC.length){
   s+='<div class="nav-sec">'+T.navUseCases+'</div>';
-  UC.forEach(function(u){var n=count(function(q){return q.uc===u.id&&isOpen(q)&&mine(q,S.role)});s+=link(u.id,h((u.badge?u.badge+' ':'')+u.title),n,n?'warn':'ok')});
+  UC.forEach(function(u){
+   var n=count(function(q){return q.uc===u.id&&isOpen(q)&&mine(q,roleScope)});
+   var lbl=(u.badge?u.badge+' ':'')+u.title;
+   s+=link(u.id,h(lbl),n,n?'warn':'ok',lbl);
+  });
   s+='<div class="nav-sec">'+T.navClarify+'</div>';
  }
  s+=link('fragen',T.navQuestions,my,my?'warn':'ok')+link('raci',T.navRaci)+link('antworten',T.navAnswers,act)+link('quellen',T.navSources);
- s+='<div class="nav-hint">'+h(T.navCountHint(roleName()))+'</div>';
  nav.innerHTML=s;
 }
 function render(focus){
  main.innerHTML=(V[cur]||V.ueberblick)();
  renderNav();
  syncDirtyButtons();
+ syncNameWarn();
  if(focus){var el=main.querySelector('[data-q="'+focus+'"]');if(el){el.scrollIntoView({block:'start'});return}}
 }
 function route(target){
@@ -918,12 +959,11 @@ function setAns(id,patch){
  for(var k in patch){a[k]=patch[k]}
  if(QI[id]){a.oh=optHash(QI[id])}
  if(patch.o!==undefined||patch.t!==undefined||patch.ra!==undefined||patch.n!==undefined){
+  var clean=(S.name||'').trim();
   if(S.iv){
-   var fac=(S.ivBy||'').trim();
-   a.fac=fac;a.via=fac;a.by=fac;
-   a.role=a.o==='r'?(S.role||''):'';
+   a.fac=clean;a.by=clean;a.role='';
   }else{
-   a.fac='';a.via='';a.role=S.role||'';a.by=(S.name||'').trim();
+   a.fac='';a.role=S.role||'';a.by=clean;
   }
  }
  S.a[id]=a;markDirty(true);persist();
@@ -966,50 +1006,79 @@ main.addEventListener('change',function(ev){
  var card=ev.target.closest('.q');if(!card){return}
  var id=card.getAttribute('data-q');
  if(ev.target.tagName==='SELECT'&&ev.target.getAttribute('data-f')==='ra'){
-  var rdo=card.querySelector('input[value="r"]');if(rdo){rdo.checked=true}
-  var rk=ev.target.getAttribute('data-rk')||'A';
-  setAns(id,{o:'r',ra:ev.target.value,rk:rk});
-  if(BRANCH_TARGETS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
+  var val=ev.target.value;
+  if(val==='__other__'){
+   OPEN_DRAWER[id]='r';AD_HOC_OPEN[id]=true;
+   setAns(id,{o:'r',ra:'',rk:'A'});
+   keepScroll();
+   return;
+  }
+  AD_HOC_OPEN[id]=false;
+  setAns(id,{o:'r',ra:val,rk:'A'});
+  keepScroll();
   return;
  }
- if(ev.target.type!=='radio'){return}
- if(ev.target.value==='r'){
-  var sel=card.querySelector('select[data-f="ra"]');
-  var srk=(sel&&sel.getAttribute('data-rk'))||'A';
-  setAns(id,{o:'r',ra:sel?sel.value:'',rk:srk});
- }else{
+ if(ev.target.type==='radio'){
+  if(OPEN_DRAWER[id]==='x'||OPEN_DRAWER[id]==='r'){OPEN_DRAWER[id]=null}
+  AD_HOC_OPEN[id]=false;
   setAns(id,{o:ev.target.value,ra:'',rk:''});
+  keepScroll();
  }
- if(BRANCH_TARGETS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
 });
 main.addEventListener('input',function(ev){
  var card=ev.target.closest('.q'),f=ev.target.getAttribute('data-f');if(!card||!f||f==='ra'){return}
- var id=card.getAttribute('data-q'),patch={};patch[f]=ev.target.value;
- if(f==='t'&&ev.target.value!==''){patch.o='x';patch.ra='';patch.rk='';var rx=card.querySelector('input[value="x"]');if(rx){rx.checked=true}}
+ var id=card.getAttribute('data-q');
+ if(f==='raText'){
+  AD_HOC_OPEN[id]=true;
+  setAns(id,{o:'r',ra:ev.target.value,rk:'A'});
+  refreshCard(card,QI[id]);renderNav();
+  return;
+ }
+ var patch={};patch[f]=ev.target.value;
+ if(f==='t'&&ev.target.value!==''){
+  patch.o='x';patch.ra='';patch.rk='';
+  card.querySelectorAll('input[type=radio]').forEach(function(r){r.checked=false});
+ }
  setAns(id,patch);refreshCard(card,QI[id]);renderNav();
 });
 main.addEventListener('click',function(ev){
  var t=ev.target.closest?ev.target.closest('button'):null;if(!t){return}
- if(t.hasAttribute('data-clear')){delete S.a[t.closest('.q').getAttribute('data-q')];markDirty(true);persist();keepScroll();return}
+ if(t.hasAttribute('data-clear')){
+  var qid=t.closest('.q').getAttribute('data-q');
+  delete S.a[qid];OPEN_DRAWER[qid]=null;AD_HOC_OPEN[qid]=false;
+  markDirty(true);persist();keepScroll();return;
+ }
+ if(t.hasAttribute('data-act')){
+  var act=t.getAttribute('data-act'),card=t.closest('.q'),id=card.getAttribute('data-q');
+  if(act==='d'){
+   var nextO=(ans(id).o==='d')?'':'d';
+   if(OPEN_DRAWER[id]==='x'||OPEN_DRAWER[id]==='r'){OPEN_DRAWER[id]=null}
+   AD_HOC_OPEN[id]=false;
+   setAns(id,{o:nextO,ra:'',rk:''});
+   keepScroll();return;
+  }
+  OPEN_DRAWER[id]=(OPEN_DRAWER[id]===act?null:act);
+  keepScroll();return;
+ }
  if(t.hasAttribute('data-p')){
   var nextP=t.getAttribute('data-p');
   F.p=nextP;
-  if(nextP&&!S.iv&&!S.role){S.role=nextP;roleSel.value=nextP;persist()}
+  if(!S.iv&&nextP&&!S.role){S.role=nextP;roleSel.value=nextP;persist()}
+  else if(S.iv){roleSel.value=nextP}
   render();return;
  }
  if(t.hasAttribute('data-open')){F.open=!F.open;render();return}
  if(t.hasAttribute('data-norec')){F.norec=!F.norec;render();return}
- if(t.hasAttribute('data-incc')){F.incC=!F.incC;render();return}
  if(t.hasAttribute('data-recs')){
   if(S.iv){
-   if(!(S.ivBy||'').trim()){alert(T.facilitatorNameHint);return}
+   if(!(S.name||'').trim()){alert(T.facilitatorNameHint);return}
    var ivList=Q.filter(function(q){return mine(q,F.p)&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&(!F.norec)});
    if(!ivList.length){alert(T.noRecAlert);return}
    if(confirm(T.acceptConfirm(ivList.length))){ivList.forEach(function(q){setAns(q.id,{o:String(q.rec),ra:''})});keepScroll()}
    return;
   }
   if(!F.p){alert(T.pickRoleFirst);return}
-  var list=Q.filter(function(q){return has(q,F.p,'A')&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&(!F.norec)});
+  var list=Q.filter(function(q){return decider(q)===F.p&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&(!F.norec)});
   if(!list.length){alert(T.noRecAlert);return}
   if(confirm(T.acceptConfirm(list.length))){if(!S.role){S.role=F.p;roleSel.value=F.p}list.forEach(function(q){setAns(q.id,{o:String(q.rec),ra:''})});keepScroll()}
   return;
@@ -1033,12 +1102,12 @@ async function saveHtml(){
  var clone=document.documentElement.cloneNode(true);
  ['#main','#nav','#role','#saveState'].forEach(function(sel){var el=clone.querySelector(sel);if(el){el.innerHTML=''}});
  clone.querySelectorAll('.dirty').forEach(function(el){el.classList.remove('dirty')});
- var cSideName=clone.querySelector('#sideName');if(cSideName){cSideName.value='';cSideName.removeAttribute('value')}
- var cIvHint=clone.querySelector('#interviewHint');if(cIvHint){cIvHint.hidden=true}
+ var cSideName=clone.querySelector('#sideName');if(cSideName){cSideName.value='';cSideName.removeAttribute('value');cSideName.classList.remove('req-warn')}
  var cCopyBtn=clone.querySelector('#btnCopyReply');if(cCopyBtn){cCopyBtn.textContent=T.copyReplyBtn}
- clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:stampedAnswers()}}).replace(/</g,'\\u003c');
+ var cleanName=(S.name||'').trim();
+ clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.iv?cleanName:'',a:stampedAnswers()}}).replace(/</g,'\\u003c');
  var htmlOut='<!doctype html>\n'+clone.outerHTML;
- var who=((S.iv?(S.ivBy||''):S.name)||(S.role?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
+ var who=(S.name||(S.role&&P[S.role]?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
  var prefix=(SPEC.id||'open-points').toLowerCase().replace(/[^a-z0-9-]+/g,'-');
  var filename=prefix+'-'+who+'-'+ds+'.html';
  if(typeof window.showSaveFilePicker==='function'){
@@ -1065,17 +1134,17 @@ async function saveHtml(){
 
 function resetForm(){
  if(!confirm(T.resetConfirm)){return}
- S={role:'',name:'',iv:false,ivBy:'',a:{}};
- F={p:'',open:false,norec:false,incC:false};
+ S={role:'',name:'',iv:true,a:{}};
+ F={p:'',open:false,norec:false};
+ OPEN_DRAWER={};AD_HOC_OPEN={};
  droppedStale=0;
- roleSel.value='';
  if(sideNameEl){sideNameEl.value=''}
  try{
   if(localStorage.removeItem){localStorage.removeItem(KEY)}
   else{localStorage.setItem(KEY,'')}
  }catch(e){}
  markDirty(false);
- syncInterviewUi();
+ syncModeUi();
  setTxt('saveState',T.formCleared);
  render();
 }
@@ -1087,54 +1156,76 @@ if(btnSave){btnSave.addEventListener('click',saveHtml)}
 var btnRst=document.getElementById('btnReset');
 if(btnRst){btnRst.addEventListener('click',resetForm)}
 
-var btnFac=document.getElementById('btnFacToggle'),ivHintEl=document.getElementById('interviewHint');
-if(ivHintEl){ivHintEl.textContent=T.interviewHint}
-function syncInterviewUi(){
- setTxt('roleLabel',S.iv?T.interviewRoleLabel:T.roleLabel);
- setTxt('nameLabel',S.iv?T.facNameLabel:T.nameLabel);
- setTxt('btnFacToggle',S.iv?T.facActive:T.facToggle);
- if(ivHintEl){ivHintEl.hidden=!S.iv}
- if(sideNameEl){
-  sideNameEl.placeholder=S.iv?T.facNamePh:T.namePh;
-  sideNameEl.value=S.iv?(S.ivBy||''):(S.name||'');
- }
+var btnMode=document.getElementById('btnModeToggle');
+function populateRoleSelect(){
+ var list=S.iv?DECIDING_ORDER:ORDER;
+ var curVal=S.iv?F.p:S.role;
+ roleSel.innerHTML='<option value="">'+h(T.allRoles)+'</option>'+list.map(function(p){return '<option value="'+h(p)+'"'+(curVal===p?' selected':'')+'>'+h(P[p].k)+'</option>'}).join('');
+ roleSel.value=curVal||'';
 }
-roleSel.innerHTML='<option value="">'+h(T.allRoles)+'</option>'+ORDER.map(function(p){return '<option value="'+h(p)+'"'+(S.role===p?' selected':'')+'>'+h(P[p].k)+'</option>'}).join('');
+function syncModeUi(){
+ setTxt('roleLabel',S.iv?T.roleFilterLabel:T.roleSoloLabel);
+ setTxt('nameLabel',S.iv?T.facNameLabel:T.soloNameLabel);
+ setTxt('btnModeToggle',S.iv?T.toSoloMode:T.toWorkshopMode);
+ if(sideNameEl){
+  sideNameEl.placeholder=S.iv?T.facNamePh:T.soloNamePh;
+  sideNameEl.value=S.name||'';
+ }
+ populateRoleSelect();
+ syncNameWarn();
+}
 if(sideNameEl){
  sideNameEl.addEventListener('input',function(){
-  if(S.iv){S.ivBy=sideNameEl.value}else{S.name=sideNameEl.value}
+  S.name=sideNameEl.value;
+  if(S.iv){
+   var clean=S.name.trim();
+   Object.keys(S.a||{}).forEach(function(id){
+    if(S.a[id]){S.a[id].fac=clean;S.a[id].by=clean}
+   });
+  }
   markDirty(true);persist();
  });
  sideNameEl.addEventListener('change',function(){if(S.iv){render()}});
 }
-if(btnFac){
- btnFac.addEventListener('click',function(){
+if(btnMode){
+ btnMode.addEventListener('click',function(){
   S.iv=!S.iv;
   if(S.iv){
-   if(!(S.ivBy||'').trim()&&(S.name||'').trim()){S.ivBy=S.name.trim()}
-   F.incC=true;
+   F.p=S.role||'';
+   S.role='';
   }else{
-   if(!(S.name||'').trim()&&(S.ivBy||'').trim()){S.name=S.ivBy.trim()}
+   S.role=(F.p&&P[F.p])?F.p:'';
+   F.p=S.role;
   }
-  syncInterviewUi();persist();render();
+  syncModeUi();persist();render();
  });
 }
 roleSel.addEventListener('change',function(){
- S.role=roleSel.value;F.p=S.role;
+ if(S.iv){
+  F.p=roleSel.value;
+ }else{
+  S.role=roleSel.value;
+  F.p=S.role;
+ }
  persist();render();
 });
 
 document.addEventListener('click',function(ev){
  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;if(!a){return}
  ev.preventDefault();var target=a.getAttribute('href').slice(1);
- if(a.hasAttribute('data-p')){var p=a.getAttribute('data-p');S.role=p;roleSel.value=p;F.p=p;F.open=false;F.norec=false;persist()}
- if(a.hasAttribute('data-norec')){F.p='';F.open=false;F.norec=true}
+ if(a.hasAttribute('data-p')){
+  var p=a.getAttribute('data-p');
+  F.p=p;F.open=false;F.norec=false;
+  if(!S.iv){S.role=p}
+  roleSel.value=p;persist();
+ }
+ if(a.hasAttribute('data-norec')){F.p='';F.open=true;F.norec=true;if(S.iv){roleSel.value=''}}
  try{location.hash='#'+target}catch(e){}
  route(target);
 });
 window.addEventListener('hashchange',function(){route()});
-if(EMB.at){setTxt('saveState',T.loadedSaved(S.iv?(S.ivBy||S.name):S.name))}
-syncInterviewUi();
+if(EMB.at){setTxt('saveState',T.loadedSaved(S.name))}
+syncModeUi();
 route();
 })();
 </script>

@@ -173,6 +173,9 @@ for (const item of loaded) {
   if (item.specVersion && baseSpecVer && item.specVersion !== baseSpecVer) {
     warnings.push(`${item.file}: reply was built for spec v${item.specVersion}, current spec is v${baseSpecVer}.`);
   }
+  if (item.state.iv && Object.keys(item.state.a || {}).length > 0 && !(item.state.ivBy || item.state.name || cliClarifiedBy).trim()) {
+    warnings.push(`${item.file}: workshop reply has no facilitator name (pass --clarified-by "<name>" or enter name in sidebar to resolve).`);
+  }
 }
 
 const partiesById = new Map((context.parties || []).map((p) => [p.id, p]));
@@ -260,7 +263,7 @@ function evaluateQuestion(q) {
     if (!ans) continue;
     const isIvSession = Boolean(item.state.iv);
     const effRole = ans.role || (isIvSession ? '' : (item.state.role || ''));
-    const fac = (ans.fac || '').trim();
+    const fac = (ans.fac || (isIvSession ? (item.state.ivBy || item.state.name || cliClarifiedBy) : '') || '').trim();
     const isFacilitator = Boolean(fac);
     const effRespondent = (fac || ans.by || (isIvSession ? '' : item.state.name) || '').trim() || '(anonymous)';
     const baseEntry = {
@@ -384,10 +387,6 @@ function evaluateQuestion(q) {
   const authKeys = new Set(authoritativeEntries.map((e) => `${e.optionIndex}::${e.answer}`));
   if (authKeys.size === 1) {
     const chosen = authoritativeEntries.find((e) => e.isDecider) || authoritativeEntries[0];
-    if (!chosen.isDecider && chosen.isFacilitator) {
-      const curName = partiesById.get(decider)?.name || decider;
-      warnings.push(`${q.id} (assigned A=${curName}) closed in facilitator mode by ${chosen.fac}.`);
-    }
     return { status: 'resolved', decider, chosen, entries, reassignments, deferred, commentEntries, authoritativeEntries };
   }
 
