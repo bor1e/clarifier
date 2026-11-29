@@ -1207,8 +1207,7 @@ describe('merge-answers.mjs', () => {
       logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
       nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'),
       btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'),
-      saveState: makeEl('saveState'), role: makeEl('role'),
-      interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), interviewHint: makeEl('interviewHint'),
+      saveState: makeEl('saveState'), role: makeEl('role'), interviewHint: makeEl('interviewHint'),
       nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
     };
     let copied = '';
@@ -1234,6 +1233,7 @@ describe('merge-answers.mjs', () => {
     };
 
     vm.runInNewContext(appScript, vmCtx);
+    assert.ok(!html.includes('id="interviewerName"'), 'single unified sidebar name input only');
 
     const makeCard = (qid) => ({
       getAttribute: (a) => (a === 'data-q' ? qid : null),
@@ -1243,9 +1243,10 @@ describe('merge-answers.mjs', () => {
       closest: () => null
     });
 
-    // Enable Facilitator mode via subtle footer toggle -> turns on + Consulted (C) filter and prompts for facilitator name
+    // Enable Facilitator mode via subtle footer toggle -> switches single name label, shows hint, turns on + Consulted (C)
     listeners['btnFacToggle:click'].forEach((fn) => fn());
-    assert.equal(els.interviewBox.hidden, false);
+    assert.equal(els.interviewHint.hidden, false);
+    assert.equal(els.nameLabel.textContent, 'Facilitator (required)');
     assert.ok(els.main.innerHTML.includes('+ Consulted (C)'));
     assert.ok(els.main.innerHTML.includes('Enter your facilitator name on the left'));
 
@@ -1265,10 +1266,10 @@ describe('merge-answers.mjs', () => {
     assert.equal(anonMerged.summary.resolved, 0);
     assert.equal(anonMerged.summary.suggested, 1);
 
-    // Enter Facilitator name -> banner clears on change; answers now carry fac authority across any assigned A role
-    els.interviewerName.value = 'User XY';
-    listeners['interviewerName:input'].forEach((fn) => fn());
-    listeners['interviewerName:change'].forEach((fn) => fn());
+    // Enter Facilitator name in unified #sideName -> banner clears on change; answers now carry fac authority across any assigned A role
+    els.sideName.value = 'User XY';
+    listeners['sideName:input'].forEach((fn) => fn());
+    listeners['sideName:change'].forEach((fn) => fn());
     assert.ok(!els.main.innerHTML.includes('Enter your facilitator name on the left'));
 
     // Filter stays pure: answer OQ-1 (A=ARCH), flag OQ-2 (R-only -> BIZ), AND answer OQ-3 (A=BIZ) without switching filter
@@ -1287,7 +1288,7 @@ describe('merge-answers.mjs', () => {
     // Switch filter to PO -> facilitator name persists across filter changes; answer OQ-4 (A=BIZ)
     els.role.value = 'PO';
     listeners['role:change'].forEach((fn) => fn());
-    assert.equal(els.interviewerName.value, 'User XY');
+    assert.equal(els.sideName.value, 'User XY');
     listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '1', closest: (s) => (s === '.q' ? makeCard('OQ-4') : null) } }));
 
     listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
@@ -1380,8 +1381,7 @@ describe('merge-answers.mjs', () => {
       logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
       nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'),
       btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'),
-      saveState: makeEl('saveState'), role: makeEl('role'),
-      interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), interviewHint: makeEl('interviewHint'),
+      saveState: makeEl('saveState'), role: makeEl('role'), interviewHint: makeEl('interviewHint'),
       nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
     };
     let copied = '';
@@ -1464,6 +1464,81 @@ describe('merge-answers.mjs', () => {
     assert.equal(els.role.value, '');
     assert.equal(els.sideName.value, '');
     assert.equal(storage.size, 0);
+  });
+
+  it('carries over Normal-mode name into Facilitator mode and renders optional Use Cases only when scenarios exist', () => {
+    // 1. Name carry-over on generic-plan (no Use Cases)
+    const genHtml = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
+    const genSpec = extractJsonIsland(genHtml, 'spec-data');
+    const genSaved = extractJsonIsland(genHtml, 'saved');
+    const genScript = [...genHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].pop()[1];
+    const listeners = {};
+    const makeEl = (id, specObj, savedObj) => ({
+      id, innerHTML: '', textContent: id === 'spec-data' ? JSON.stringify(specObj) : id === 'saved' ? JSON.stringify(savedObj) : '',
+      value: '', hidden: false, placeholder: '',
+      classList: { toggle: () => {}, contains: () => false },
+      addEventListener: (ev, fn) => { (listeners[`${id}:${ev}`] ||= []).push(fn); },
+      querySelector: () => null, querySelectorAll: () => []
+    });
+    const els = {
+      logo: makeEl('logo', genSpec, genSaved), brandName: makeEl('brandName', genSpec, genSaved), brandSub: makeEl('brandSub', genSpec, genSaved),
+      roleLabel: makeEl('roleLabel', genSpec, genSaved), nameLabel: makeEl('nameLabel', genSpec, genSaved), sideName: makeEl('sideName', genSpec, genSaved),
+      btnSave: makeEl('btnSave', genSpec, genSaved), btnCopyReply: makeEl('btnCopyReply', genSpec, genSaved), btnReset: makeEl('btnReset', genSpec, genSaved),
+      btnFacToggle: makeEl('btnFacToggle', genSpec, genSaved), saveState: makeEl('saveState', genSpec, genSaved), role: makeEl('role', genSpec, genSaved),
+      interviewHint: makeEl('interviewHint', genSpec, genSaved), nav: makeEl('nav', genSpec, genSaved), main: makeEl('main', genSpec, genSaved),
+      'spec-data': makeEl('spec-data', genSpec, genSaved), saved: makeEl('saved', genSpec, genSaved)
+    };
+    const vmCtx = {
+      JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
+      encodeURIComponent, decodeURIComponent, escape, btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
+      setTimeout, clearTimeout, alert: () => {}, confirm: () => true,
+      location: { hash: '#ueberblick', search: '' },
+      localStorage: { getItem: () => null, setItem: () => {} },
+      navigator: { clipboard: { writeText: () => Promise.resolve() } },
+      window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
+      document: {
+        getElementById: (id) => els[id] || makeEl(id, genSpec, genSaved),
+        addEventListener: () => {},
+        createElement: () => ({ style: {}, select: () => {}, remove: () => {}, setAttribute: () => {} }),
+        body: { appendChild: () => {} },
+        documentElement: { cloneNode: () => ({ querySelector: () => ({ innerHTML: '', textContent: '' }), querySelectorAll: () => [], outerHTML: '' }) }
+      }
+    };
+    vm.runInNewContext(genScript, vmCtx);
+    assert.ok(!els.nav.innerHTML.includes('Use Cases'));
+    els.sideName.value = 'Clara Facilitator';
+    listeners['sideName:input'].forEach((fn) => fn());
+    listeners['btnFacToggle:click'].forEach((fn) => fn());
+    assert.equal(els.sideName.value, 'Clara Facilitator', 'existing name carries over into Facilitator mode');
+    assert.equal(els.interviewHint.hidden, false);
+
+    // 2. Use Cases render on example.html (steuerbox) in nav, Overview cards, and #uc1 scenario view
+    const sbHtml = fs.readFileSync(path.join(ROOT, 'example.html'), 'utf8');
+    const sbSpec = extractJsonIsland(sbHtml, 'spec-data');
+    const sbSaved = extractJsonIsland(sbHtml, 'saved');
+    const sbScript = [...sbHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].pop()[1];
+    const sbEls = {
+      logo: makeEl('logo', sbSpec, sbSaved), brandName: makeEl('brandName', sbSpec, sbSaved), brandSub: makeEl('brandSub', sbSpec, sbSaved),
+      roleLabel: makeEl('roleLabel', sbSpec, sbSaved), nameLabel: makeEl('nameLabel', sbSpec, sbSaved), sideName: makeEl('sideName', sbSpec, sbSaved),
+      btnSave: makeEl('btnSave', sbSpec, sbSaved), btnCopyReply: makeEl('btnCopyReply', sbSpec, sbSaved), btnReset: makeEl('btnReset', sbSpec, sbSaved),
+      btnFacToggle: makeEl('btnFacToggle', sbSpec, sbSaved), saveState: makeEl('saveState', sbSpec, sbSaved), role: makeEl('role', sbSpec, sbSaved),
+      interviewHint: makeEl('interviewHint', sbSpec, sbSaved), nav: makeEl('nav', sbSpec, sbSaved), main: makeEl('main', sbSpec, sbSaved),
+      'spec-data': makeEl('spec-data', sbSpec, sbSaved), saved: makeEl('saved', sbSpec, sbSaved)
+    };
+    const sbCtx = {
+      ...vmCtx,
+      location: { hash: '#ueberblick', search: '' },
+      document: { ...vmCtx.document, getElementById: (id) => sbEls[id] || makeEl(id, sbSpec, sbSaved) }
+    };
+    vm.runInNewContext(sbScript, sbCtx);
+    assert.ok(sbEls.nav.innerHTML.includes('Use Cases'));
+    assert.ok(sbEls.main.innerHTML.includes('class="uc-card" href="#uc1"'));
+    assert.ok(sbEls.main.innerHTML.includes('Grundsatzfragen'));
+
+    sbCtx.location = { hash: '#uc1', search: '' };
+    vm.runInNewContext(sbScript, sbCtx);
+    assert.ok(sbEls.main.innerHTML.includes('Szenarien'));
+    assert.ok(sbEls.main.innerHTML.includes('Ausgangslage'));
   });
 
   it('prevents chained mootWhen when intermediate branch question is itself mooted', () => {

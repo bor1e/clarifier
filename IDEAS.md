@@ -41,16 +41,15 @@ Features removed or deferred from Clarifier core to keep the tool focused, light
   - If group-wide dimming is genuinely needed across large specs, express it as an optional `groups[].mootWhen` using the same `mootRule` schema rather than a separate `keystone` model.
 
 ## 5. Single-Project Editorial & CMS Spec Extensions
-- **What it was:** Specialized fields created for the initial `steuerbox` case study (`v1.0.0`) that went unused in all subsequent specs:
+- **What it was:** Specialized fields created for the initial `steuerbox` case study (`v1.0.0`) that went unused in subsequent specs:
   - `comparison.cards[].blocks` (`wireframeBlock`: fake CSS button bars and dashed wireframe boxes).
-  - `groups[].scenarios` (Given/When/Then Use Case viewer + `actor`, `ref`, `goal`, `src`, `note`).
   - `missing` (3-tuple missing documents table), `glossary` (2-tuple glossary), `anonBanner`, `extraRolesNote`, and `sourcesBadges`.
 - **Why it was cut:**
-  - Represented ~70% of `spec.schema.json` and ~150+ lines of template rendering shipped inside every lightweight 4-question page.
-  - Positional arrays (`[id, status, given, when, then]`, `[doc, owner, why]`, `[term, def]`) were brittle compared to standard Markdown sections or `comparison.cards` (`summary`, `bullets`, `image`, `links`).
+  - Positional arrays (`[doc, owner, why]`, `[term, def]`) and bespoke CSS wireframe blocks added schema/template weight without pulling their weight across specs (`comparison.cards` with `summary`, `bullets`, `image`, and `links` covers comparisons cleanly).
 - **If revived later:**
   - Keep `comparison.cards` with real screenshots/images, concise `summary`, `bullets`, and `links`.
-  - Keep Use Case scenarios, glossaries, and missing-doc trackers in the source `spec.md` / `plan.md` (and link to them via `links[]`).
+  - Keep glossaries and missing-doc trackers in the source `spec.md` / `plan.md` (and link to them via `links[]`).
+  - *(Note: optional `groups[].scenarios` Use Case views were retained in core for multi-unit business specs like `steuerbox`, and stay hidden whenever no group defines `scenarios`.)*
 
 ## 6. Future Human-Acceptance Exploration (Enterprise Delivery)
 - **Context:** In strict corporate IT environments (Exchange/Outlook attachment filters, Teams security, SharePoint forcing `.html` downloads instead of inline rendering), sending `.html` files as email attachments can still be blocked or stripped.

@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 4.1.0 (2026-11-29)
+
+Unified sidebar name input in Facilitator / Moderator mode and restored optional Use Cases (`groups[].scenarios`):
+
+- **Single unified sidebar name field (`template/overview.html`):** Removed the second `#interviewerName` box; Normal mode (`Your name` / `Ihr Name`) and Facilitator mode (`Facilitator (required)` / `Moderator (Pflichtfeld)`) now share `#sideName`, carrying over any already-entered name when toggling and showing `#interviewHint` only while active.
+- **Optional Use Cases restored (`schema/spec.schema.json`, `template/overview.html`, `examples/steuerbox/spec.json`):** Restored optional `groups[].{actor, ref, goal, src, note, scenarios}` and `ucView` (Overview Use Case cards, sidebar Use Cases section, Given/When/Then `Szenarien` table, and Use-Case-scoped question lists). Specs without `scenarios` keep the clean 5-link sidebar with zero extra chrome.
+
 ## 4.0.0 (2026-11-29)
 
 Major simplification of Clarifier's schema, CLI, and stakeholder HTML UI/UX for higher human acceptance (all cut/deferred features archived in `IDEAS.md`):

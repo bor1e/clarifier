@@ -1,7 +1,7 @@
 ---
 name: open-points-overview
 description: "Clarifier: turns open points of any plan.md, Spec Kit spec, or OpenSpec proposal into one self-contained HTML page on which each party selects answers and sends them back. Uses a reusable team context.json plus a per-plan spec.json. Triggers on: 'overview for the business department', 'open questions page', 'who decides what', 'RACI for the open points', 'make the spec ready for implementation'."
-version: 4.0.0
+version: 4.1.0
 ---
 
 # Clarifier — Open Points Overview (Two-Layer Model)
@@ -13,7 +13,7 @@ The page is a reading version of the spec. It adds no requirement and decides no
 ## Two-Layer Architecture
 
 1. **`context.json` (`schema/context.schema.json`, defined once per team/project):** Roles, colors, platform flags (`isPlatform`), optional `role`/`job`/`consultWhen` triggers, ordered `principles` (priority hierarchy), optional `defaultRule` (burden of proof), language (`de`/`en`), and environment constraints. Reused unchanged across every `plan.md`.
-2. **`spec.json` (`schema/spec.schema.json`, generated per `plan.md` / feature set):** Only the open points, options, reasoned proposals, RACI assignments, declarative `mootWhen` branching, and optional `comparison` cards.
+2. **`spec.json` (`schema/spec.schema.json`, generated per `plan.md` / feature set):** Only the open points, options, reasoned proposals, RACI assignments, declarative `mootWhen` branching, optional `groups[].scenarios` (for multi-Use-Case business specs), and optional `comparison` cards.
 3. **Scaffold, Compile & Merge:**
    - Scaffold starter files: `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--lang en|de] [--context <context.json>]`
    - Build (auto-validates): `node scripts/build.mjs context.json spec.json -o open-points.html`
@@ -92,7 +92,7 @@ Trigger this protocol when:
 - **No source says who decides**: propose an assignment, explain it in `context.assignmentNote`, and ask the user to confirm.
 - **Wrong decider / supplier assigned**: stakeholders can pick **"Not my decision →"** (or **"Cannot supply answer →"** when viewing as `R`) on any question card (`o: "r"`, `ra`, `rk`). `merge-answers.mjs` keeps the item `open` and raises an `A` or `R` reassignment warning so you can update `raci` in `spec.json` and rebuild.
 - **Stakeholder needs a live call or wants to leave a comment without voting**: stakeholders can select **"Needs discussion"** (`o: "d"`, stays open) or enter a note without picking an option (`o: ""` + `n` — preserved in `comments` and `resolved[].note`).
-- **Facilitator / Interviewing on a call or recording answers for others**: click **Facilitator mode** at the bottom of the sidebar (or append `?facilitator=1`) and enter your name. The role dropdown becomes a pure question filter (`+ Consulted (C)` enabled), and recorded answers stamp `fac` (facilitator authority) under your name. In `merge-answers.mjs`, a named facilitator resolves any question across assigned `A` roles (with an audit warning `closed in facilitator mode by <Name>`), while any `A`-vs-facilitator disagreement surfaces as a conflict (`exit 2`).
+- **Facilitator / Interviewing on a call or recording answers for others**: click **Facilitator mode** at the bottom of the sidebar (or append `?facilitator=1`) and enter your name in the sidebar name field (which switches to **Facilitator (required)** / **Moderator (Pflichtfeld)** and carries over any name already typed). The role dropdown becomes a pure question filter (`+ Consulted (C)` enabled), and recorded answers stamp `fac` (facilitator authority) under your name. In `merge-answers.mjs`, a named facilitator resolves any question across assigned `A` roles (with an audit warning `closed in facilitator mode by <Name>`), while any `A`-vs-facilitator disagreement surfaces as a conflict (`exit 2`).
 - **Corporate email blocks `.html` attachments or SharePoint forces downloads**: share via an approved intranet web host or ask respondents to click **Copy reply** (`CLR1:...:CLR`) and paste into email/Teams/Slack (no `.html` return attachment needed).
 - **An answer comes back**: answers update `plan.md` / the spec, not the generated HTML directly. Update the spec version and rebuild.
 

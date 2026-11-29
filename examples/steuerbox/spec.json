@@ -21,22 +21,230 @@
     {
       "id": "uc1",
       "badge": "UC1",
-      "title": "Steuergruppe über die Adresse ermitteln"
+      "title": "Steuergruppe über die Adresse ermitteln",
+      "actor": "Anlagenbetreiber",
+      "ref": "FS-01, FS-05",
+      "goal": "Ein Anlagenbetreiber ermittelt über PLZ, Ort und Ortsteil seine Steuergruppe.",
+      "src": "Epic, Zielsetzung und Teil 1",
+      "scenarios": [
+        [
+          "FS-01.1",
+          "b",
+          "Zur PLZ 12345 gibt es Adressen im Adressverzeichnis",
+          "Die Anwendung fragt die Adressen zur PLZ ab",
+          "Sie erhält die Liste der Orte und Ortsteile dieser PLZ"
+        ],
+        [
+          "FS-01.3",
+          "b",
+          "PLZ 12345, Ort und Ortsteil sind gefüllt",
+          "Klick auf den Button zum Ermitteln",
+          "Die Anwendung fragt die Steuergruppe mit PLZ, Ort und Ortsteil an"
+        ],
+        [
+          "FS-01.4",
+          "b",
+          "Die Adressliste enthält genau einen Eintrag mit dieser PLZ, diesem Ort und diesem Ortsteil",
+          "Anfrage der Steuergruppe",
+          "Das Ergebnis ist die Steuergruppe dieses Eintrags"
+        ],
+        [
+          "FS-05.1",
+          "n",
+          "Seite geladen",
+          "Anzeige",
+          "Überschriften „Ermittlung der Steuergruppe“ und „Letzte Regelungen“"
+        ],
+        [
+          "FS-05.2-a",
+          "n",
+          "Seite geladen",
+          "Anzeige",
+          "Einleitungstext laut Entwurf"
+        ],
+        [
+          "FS-05.2-b",
+          "n",
+          "Seite geladen",
+          "Anzeige",
+          "Button „Steuergruppe ermitteln“"
+        ],
+        [
+          "FS-05.3",
+          "n",
+          "Seite geladen",
+          "Anzeige",
+          "Feldbeschriftungen „PLZ *“, „Ort *“, „Ortsteil *“"
+        ]
+      ]
     },
     {
       "id": "uc2",
       "badge": "UC2",
-      "title": "Regelungen einsehen"
+      "title": "Regelungen einsehen",
+      "actor": "Anlagenbetreiber",
+      "ref": "FS-01, FS-03, FS-05",
+      "goal": "Ein Anlagenbetreiber sieht die Steuerhandlungen in einer Tabelle und je Steuerhandlung die Steuereinrichtung (FRE oder Steuerbox).",
+      "src": "Epic, Zielsetzung und Teil 2; Entwurf A",
+      "scenarios": [
+        [
+          "FS-01.5",
+          "b",
+          "Es sind Steuerhandlungen gespeichert",
+          "Abruf der Steuerhandlungen",
+          "Die Antwort enthält alle gespeicherten Einträge"
+        ],
+        [
+          "FS-01.6",
+          "b",
+          "Seite wird geladen",
+          "Die Seite wird geöffnet",
+          "Die Anwendung ruft die Steuerhandlungen einmal ab; je Eintrag eine Tabellenzeile"
+        ],
+        [
+          "FS-05.4-b",
+          "n",
+          "Seite geladen",
+          "Anzeige",
+          "Spalten „Datum“, „Uhrzeit“, „Steuergruppe“, „Steuereinrichtung“, „Status“, „Leistung in %“, „Grund“"
+        ],
+        [
+          "FS-01.7",
+          "b",
+          "Eintrag vom 09.07.2025, 16:32:02",
+          "Tabelle wird angezeigt",
+          "Spalte Datum zeigt „09.07.2025“"
+        ],
+        [
+          "FS-05.6",
+          "n",
+          "Eintrag vom 09.07.2025, 16:32:02",
+          "Tabelle wird angezeigt",
+          "Spalte Uhrzeit zeigt „16:32:02 Uhr“"
+        ],
+        [
+          "FS-03.1",
+          "n",
+          "Eintrag einer FRE; Eintrag einer Steuerbox",
+          "Tabelle wird angezeigt",
+          "Spalte Steuereinrichtung zeigt „FRE“; „Steuerbox“"
+        ],
+        [
+          "FS-01.9",
+          "b",
+          "Eintrag mit Status „freigegeben“; „abgeregelt“",
+          "Tabelle wird angezeigt",
+          "Status-Marke grün; rot"
+        ],
+        [
+          "FS-05.8",
+          "n",
+          "Eintrag mit Status „abgeregelt“; „freigegeben“",
+          "Tabelle wird angezeigt",
+          "Text der Status-Marke „abgeregelt“; „freigegeben“"
+        ],
+        [
+          "FS-05.7",
+          "n",
+          "Eintrag mit Leistungsstufe 30",
+          "Tabelle wird angezeigt",
+          "Spalte Leistung zeigt „30“, ohne „%“"
+        ],
+        [
+          "FS-05.5",
+          "n",
+          "217 Einträge geladen, kein Filter gesetzt",
+          "Anzeige",
+          "Text „217 Einträge“"
+        ]
+      ]
     },
     {
       "id": "uc3",
       "badge": "UC3",
-      "title": "Regelungen filtern"
+      "title": "Regelungen filtern",
+      "actor": "Anlagenbetreiber",
+      "ref": "FS-01, FS-03, FS-04, FS-05",
+      "goal": "Ein Anlagenbetreiber grenzt die Tabelle nach Zeitraum (Von/Bis), Steuergruppe und Steuereinrichtung ein.",
+      "src": "Entwurf A; Kommentare K-09 und K-10 am Entwurf",
+      "scenarios": [
+        [
+          "FS-05.4-a",
+          "n",
+          "Seite geladen",
+          "Anzeige",
+          "Filterbeschriftungen „Von“, „Bis“, „Steuergruppe“, „Steuereinrichtung“"
+        ],
+        [
+          "FS-01.8",
+          "b",
+          "Einträge der Steuergruppen „Nord“ und „Süd“",
+          "Filter Steuergruppe = „Nord“; = „Keine Auswahl“",
+          "Nur Zeilen von „Nord“; alle Zeilen"
+        ],
+        [
+          "FS-04.1",
+          "n",
+          "Eintrag vom 09.07.2026",
+          "Von 18.04.2026, Bis 10.08.2026",
+          "Die Zeile ist sichtbar"
+        ],
+        [
+          "FS-04.2",
+          "n",
+          "Eintrag vom 17.04.2026; vom 11.08.2026",
+          "Von 18.04.2026, Bis 10.08.2026",
+          "Die Zeile ist nicht sichtbar"
+        ],
+        [
+          "FS-03.2",
+          "v",
+          "Einträge von FRE und Steuerbox",
+          "Nur „Steuerbox“ angehakt",
+          "Nur Zeilen mit „Steuerbox“"
+        ],
+        [
+          "FS-03.3",
+          "v",
+          "Einträge von FRE und Steuerbox",
+          "Nur „FRE“ angehakt",
+          "Nur Zeilen mit „FRE“"
+        ],
+        [
+          "FS-03.4",
+          "v",
+          "Einträge von FRE und Steuerbox",
+          "„Steuerbox“ und „FRE“ angehakt",
+          "Zeilen beider Steuereinrichtungen"
+        ],
+        [
+          "FS-01.10",
+          "b",
+          "Filter Steuergruppe ist gesetzt",
+          "Klick auf „Zurücksetzen“",
+          "Filter Steuergruppe ist leer; alle Zeilen sichtbar"
+        ]
+      ],
+      "note": "„Unter Vorbehalt“: FS-03.2 bis FS-03.4 gelten nur, wenn der Filter nach Steuereinrichtung bleibt (Frage K-07-a)."
     },
     {
       "id": "uc4",
       "badge": "UC4",
-      "title": "Steuerhandlungen bereitstellen"
+      "title": "Steuerhandlungen bereitstellen",
+      "actor": "Middleware, mit Daten der Systemführung",
+      "ref": "FS-02, FS-06",
+      "goal": "Die Middleware liefert die Steuerhandlungen der FRE und der Steuerboxen an das Backend, damit die Anwendung sie anzeigt.",
+      "src": "Epic, Teil 1 und Teil 2",
+      "scenarios": [
+        [
+          "FS-06.1",
+          "b",
+          "Für die Steuergruppe „Süd“ gibt es noch keinen Eintrag",
+          "Die Middleware meldet eine Steuerhandlung der FRE: 08.04.2026 14:34:35, „Süd“, Stufe 100, „freigegeben“",
+          "Der Eintrag ist gespeichert und wird mit diesen Werten zurückgegeben"
+        ]
+      ],
+      "note": "Für die Steuerbox gibt es noch kein Szenario (FS-02): Keine Quelle nennt Format, Weg oder Werte der Steuerbox-Daten. Die Fragen unten schließen diese Lücke."
     }
   ],
   "topics": {

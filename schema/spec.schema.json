@@ -39,7 +39,21 @@
           "id": { "type": "string", "minLength": 1 },
           "badge": { "type": "string" },
           "title": { "type": "string", "minLength": 1 },
-          "links": { "type": "array", "items": { "$ref": "#/$defs/linkItem" } }
+          "actor": { "type": "string" },
+          "ref": { "type": "string" },
+          "goal": { "type": "string" },
+          "src": { "type": "string" },
+          "note": { "type": "string" },
+          "links": { "type": "array", "items": { "$ref": "#/$defs/linkItem" } },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": { "type": "string" }
+            }
+          }
         },
         "additionalProperties": false
       }

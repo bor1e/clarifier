@@ -74,7 +74,7 @@ npx github:bor1e/clarifier build my-case/context.json my-case/spec.json -o my-ca
 npx github:bor1e/clarifier merge --copilot-prompt my-case/open-points.html returned-biz.html replies.txt
 ```
 
-*(Always pulls the latest version; pin a release tag like `#v4.0.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions` / `## Offene Fragen`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
+*(Always pulls the latest version; pin a release tag like `#v4.1.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions` / `## Offene Fragen`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
 
 ---
 
@@ -83,7 +83,7 @@ npx github:bor1e/clarifier merge --copilot-prompt my-case/open-points.html retur
 If you already use **[GitHub Spec Kit](https://github.com/github/spec-kit)**, install Clarifier as an extension so every `/speckit.clarify` run prompts to generate a stakeholder HTML page when non-Git decisions remain:
 
 ```bash
-# Install latest version from main (or pin a release tag: .../refs/tags/v4.0.0.zip)
+# Install latest version from main (or pin a release tag: .../refs/tags/v4.1.0.zip)
 specify extension add clarifier \
   --from https://github.com/bor1e/clarifier/archive/refs/heads/main.zip
 
@@ -118,7 +118,7 @@ Three English examples **reuse the exact same `context.json`** (`examples/generi
 | [`examples/speckit-sso/`](examples/speckit-sso/) | GitHub Spec Kit `spec.md` | EN | 5 `[NEEDS CLARIFICATION]` markers, 2 `mootWhen` branches, reused `context.json` | [Open Demo](https://bor1e.github.io/clarifier/demos/speckit-sso.html) |
 | [`examples/generic-plan/`](examples/generic-plan/) | `plan.md` | EN | Minimal `plan.md` (4 Qs, 1 `mootWhen` branch) | [Open Demo](https://bor1e.github.io/clarifier/demos/generic-plan.html) |
 | [`examples/openspec-webhooks/`](examples/openspec-webhooks/) | OpenSpec `proposal.md` | EN | Brownfield delta sign-off before `/opsx:apply`, `PLAT: C`, reused `context.json` | [Open Demo](https://bor1e.github.io/clarifier/demos/openspec-webhooks.html) |
-| [`examples/steuerbox/`](examples/steuerbox/) | Anonymised enterprise spec | DE | Real production case: 25 topics, 40 Qs, `mootWhen` branching, option comparison | [Open Demo](https://bor1e.github.io/clarifier/demos/steuerbox.html) |
+| [`examples/steuerbox/`](examples/steuerbox/) | Anonymised enterprise spec | DE | Real production case: 4 Use Cases, 26 scenarios, 25 topics, 40 Qs, `mootWhen` branching | [Open Demo](https://bor1e.github.io/clarifier/demos/steuerbox.html) |
 
 ---
 
