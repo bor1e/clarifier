@@ -2,150 +2,223 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steuerbox · Übersicht der offenen Punkte</title>
 <style>
-:root{--pri:#2b2f3a;--pri-90:#3d4250;--pri-10:#eef0f4;--pri-20:#d9dde6;--fg:#1a1a1a;--fg-2:#484848;--fg-3:#6f6f6f;
---line:#e6e6e6;--soft:#f3f3f3;--screen:#fbfbfb;
---ok:#007b3e;--ok-bg:#e3f4ea;--warn:#8a4b00;--warn-bg:#fff1dc;--no:#b80515;--no-bg:#fbe7e8;--ne:#484848;--ne-bg:#efefef;
---radius:10px}
+:root{
+  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;
+  --ink:#141923;--ink-2:#3c4454;--ink-3:#5b6475;
+  --line:#e2e6ed;--line-strong:#c8d0dc;
+  --pri:#141923;--pri-hover:#273142;--pri-soft:#edf0f5;
+  --accent:#1d4ed8;
+  --ok:#0f6f43;--ok-bg:#e7f6ee;
+  --warn:#925000;--warn-bg:#fef4e2;
+  --ne:#475569;--ne-bg:#eef1f5;
+  --radius:10px;--ease:cubic-bezier(0.22,1,0.36,1)
+}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--screen)}
-a{color:#1c4fa0;text-decoration:none}a:hover{text-decoration:underline}
-.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.logo{width:32px;height:32px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.brand b{display:block;font-size:15px}.brand span{font-size:12px;color:var(--fg-3)}
-.role{display:block;margin:0 8px 6px;font-size:12px;color:var(--fg-3)}
-.role select{display:block;width:100%;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--fg)}
-.mode{display:flex;align-items:center;gap:6px;margin:2px 8px 6px;font-size:12px;color:var(--fg-2);cursor:pointer}
-.interview-box{margin:0 8px 8px;padding:8px;background:var(--screen);border:1px solid var(--line);border-radius:8px}
-.interview-box .side-name{width:100%;min-width:0;padding:5px 8px;font-size:12.5px;margin-bottom:4px}
-.side .group{margin:16px 8px 6px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-3)}
-.side nav a{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;color:var(--fg);font-size:14px;line-height:1.35}
-.side nav a:hover{background:var(--soft);text-decoration:none}.side nav a.active{background:var(--pri-10);font-weight:600}
-.cnt{margin-left:auto;font-size:11.5px;min-width:22px;text-align:center;border-radius:20px;padding:1px 6px;background:var(--soft);color:var(--fg-2);font-weight:400;flex:none}
-.cnt.warn{background:var(--warn-bg);color:var(--warn)}.cnt.ok{background:var(--ok-bg);color:var(--ok)}
-.savebox{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--fg-3)}
-.savebox .full-link{display:block;margin:8px auto 0;font-size:12px}
-main{padding:28px 36px 80px;max-width:1240px;width:100%}
-.crumb{font-size:12.5px;color:var(--fg-3);margin-bottom:6px}
-h1{font-size:26px;line-height:1.25;margin:0 0 6px;font-weight:650}h2{font-size:18px;margin:32px 0 10px;font-weight:650}
-h3{font-size:15px;margin:0 0 6px;font-weight:650}
-.lead-in{color:var(--fg-2);max-width:780px;margin:0 0 18px}
-.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--fg-3);font-size:13px;margin-bottom:14px}
-.sources{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
-.src{background:#fff;border:1px solid var(--line);border-radius:30px;padding:4px 12px;font-size:12.5px;color:var(--fg-2)}
-.src b{color:var(--fg);font-weight:600;margin-right:4px}
-.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:var(--radius);padding:12px 16px;margin:10px 0;font-size:14px}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-0.01em;flex:none}
+.brand b{display:block;font-size:15px;font-weight:650;line-height:1.25}
+.brand span{display:block;font-size:13px;color:var(--ink-3);line-height:1.3}
+
+.identity{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.field-lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.sel-wrap{display:flex;width:100%}
+.sel-wrap select{flex:1;min-width:0;height:36px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.35;transition:border-color .16s var(--ease)}
+.field-lbl input,.side-input{display:block;width:100%;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.35;transition:border-color .16s var(--ease)}
+.sel-wrap select:focus,.field-lbl input:focus,.side-input:focus,textarea:focus,.note:focus{outline:none;border-color:var(--pri)}
+.interview-box{padding:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:6px}
+.interview-box[hidden]{display:none}
+.interview-box .side-input{margin-top:0;padding:6px 9px;font-size:13.5px}
+
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);font-size:14.5px;line-height:1.3;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.side nav a:hover{background:var(--surface-2);text-decoration:none}
+.side nav a.active{background:var(--pri-soft);font-weight:600}
+.cnt{margin-left:auto;font-size:13px;min-width:24px;text-align:center;border-radius:99px;padding:1px 8px;background:var(--surface-2);color:var(--ink-2);font-weight:500;flex:none}
+.cnt.warn{background:var(--warn-bg);color:var(--warn)}
+.cnt.ok{background:var(--ok-bg);color:var(--ok)}
+.nav-hint{font-size:13px;color:var(--ink-3);padding:4px 10px 0}
+
+.savebox{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.save-state{font-size:13px;color:var(--ink-3);line-height:1.4;min-height:18px}
+.side-util{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink-3)}
+.side-util .sep{color:var(--line-strong)}
+
+main{padding:32px 44px 84px;max-width:1080px;width:100%}
+h1{font-size:28px;line-height:1.2;letter-spacing:-0.025em;margin:0 0 8px;font-weight:700}
+h2{font-size:18px;line-height:1.3;letter-spacing:-0.015em;margin:32px 0 10px;font-weight:650}
+h3{font-size:15px;line-height:1.35;margin:0 0 6px;font-weight:650}
+.lead-in{color:var(--ink-2);max-width:65ch;margin:0 0 14px;font-size:15px}
+.meta-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--ink-3);margin:0 0 20px}
+.meta-line span{display:inline-flex;align-items:center;gap:4px}
+
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-size:14.5px;max-width:78ch}
 .banner a{color:inherit;text-decoration:underline;font-weight:600}
-.banner.info{background:var(--pri-10);color:var(--pri-90)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 26px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-.kpi b{display:block;font-size:26px;font-weight:650;line-height:1.1}.kpi span{font-size:13px;color:var(--fg-3)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;color:var(--fg);transition:border-color .15s,box-shadow .15s}
-a.card:hover{text-decoration:none;border-color:var(--pri-20);box-shadow:0 4px 14px rgba(43,47,58,.12)}
-.card .top{display:flex;gap:10px;align-items:flex-start}.card .title{font-weight:600;line-height:1.3}
-.badge{font-size:12px;font-weight:700;color:#fff;background:var(--pri);border-radius:6px;padding:2px 7px;flex:none}
-.bar{height:8px;border-radius:4px;background:var(--ne-bg);overflow:hidden}.bar i{display:block;height:100%;background:#45d378}
-.card .foot{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
-.p{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:12px;line-height:1.5;white-space:nowrap;margin:1px 3px 1px 0}
-.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}
-.no{background:var(--no-bg);color:var(--no)}.ne{background:var(--ne-bg);color:var(--ne)}.pri{background:#fff;color:var(--pri);border:1px solid var(--pri)}
-/* Party color: filled = decides, border = supplies answer */
-.pc{display:inline-block;border:1.5px solid;border-radius:6px;padding:0 7px;font-size:12px;line-height:1.6;font-weight:600;color:#fff;white-space:nowrap}
-.pc.o{background:#fff}
-.small{font-size:12.5px;color:var(--fg-3)}
-.callout{background:#fff;border:1px solid var(--pri-20);border-left:4px solid var(--pri);border-radius:var(--radius);padding:14px 18px;margin:14px 0}
-.callout p{margin:6px 0}.callout ol{margin:6px 0;padding-left:20px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:4px 16px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
-tr:last-child td{border-bottom:0}th{font-size:12px;color:var(--fg-3);font-weight:600;background:var(--screen)}
-tr.grp td{background:var(--soft);font-weight:600;font-size:12.5px;color:var(--fg-2)}
-.wide{overflow-x:auto}.wide table{min-width:680px}
-.sec{font:600 11.5px ui-monospace,Consolas,monospace;color:var(--pri);background:var(--pri-10);border-radius:4px;padding:2px 6px;white-space:nowrap}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:nowrap}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--fg-2);display:inline-flex;align-items:center;gap:6px}
-.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
-.btn:hover{background:var(--pri-90)}.btn.sec2{background:#fff;color:var(--pri)}.btn.sec2:hover{background:var(--pri-10)}
-.btn.full{width:100%;margin-bottom:8px}
-.btn.dirty::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-left:7px;vertical-align:middle}
-.link{border:0;background:none;color:var(--fg-3);font:inherit;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline}
-.tp{border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);padding:12px 12px 2px;margin:12px 0;min-width:0}
-.tph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 6px}
-.tph h3{margin:0}.tph .small{margin-left:auto}
-.q{background:#fff;border:1px solid var(--line);border-left:5px solid var(--pc,#999);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
-.q.moot{opacity:.55}
-.qhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-.qhead .who{margin-left:auto;font-size:12.5px;color:var(--fg-3)}
-.qq{margin:0 0 8px;font-size:15px}
-.ctx{margin:0 0 10px;font-size:13.5px;color:var(--fg-2);background:var(--screen);border-radius:8px;padding:8px 12px}
-.ctx details{margin-top:4px}.ctx summary{cursor:pointer;color:#1c4fa0}.ctx ul{margin:6px 0 0;padding-left:18px}
-.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;background:#fff}
-.opt:hover{border-color:var(--pri-20)}.opt.sel{border-color:var(--pri);background:var(--pri-10)}
-.opt input[type=radio]{margin-top:4px;accent-color:var(--pri);flex:none}
-.opt .k{font-weight:700;flex:none;width:14px}
-.opt .rec{margin-left:6px}
-.opt input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;font-size:14px}
-.opt.reassign{border-style:dashed;color:var(--fg-2)}
-.opt select{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;font-size:13.5px;background:#fff;color:var(--fg)}
-.note{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;background:#fff}
-.why{margin:10px 0 0;font-size:13.5px;color:var(--fg-2)}
-.qfoot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--fg-3)}
-.qfoot .link{margin-left:auto}
-.bytag{color:var(--fg-2);font-weight:500}
-.extlinks{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
-.extlink{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:2px 10px;font-size:12px;color:#1c4fa0;text-decoration:none}
-.extlink:hover{border-color:var(--pri-20);background:var(--pri-10);text-decoration:none}
-.extkind{font:600 10.5px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.02em;background:var(--soft);color:var(--fg-2);border-radius:4px;padding:1px 5px}
-.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--ne-bg);margin:10px 0}
+.banner.info{background:var(--pri-soft);color:var(--ink-2)}
+
+.progress-strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:18px 0 22px}
+.progress-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:10px}
+.progress-head strong{font-size:15px;font-weight:650}
+.progress-nums{font-size:13.5px;color:var(--ink-2)}
+.bar{height:8px;border-radius:99px;background:var(--ne-bg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .2s var(--ease)}
+.stack{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--ne-bg);margin:6px 0 0}
+.stack-lbl{font-size:13px;color:var(--ink-3);margin-top:12px}
 .stack i{display:block;height:100%}
-.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-.legend a{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--fg-2);font-size:13px}
-.legend a:hover{text-decoration:none;border-color:var(--pri-20)}
-.raci td.c,.raci th.c{text-align:center;width:78px}
-.r{display:inline-block;min-width:24px;border:1.5px solid;border-radius:6px;padding:0 5px;font-weight:700;font-size:12px}
-.r.C,.r.I{border-color:var(--line);color:var(--fg-3);font-weight:400}.r.C{background:var(--ne-bg);color:var(--ne)}
-.wfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.wf{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-.wf b{display:block;margin-bottom:8px}
-.wfb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.wfb span{border:1px solid #bbb;border-radius:5px;padding:2px 10px;font-size:12.5px;color:var(--fg-2);background:#fff}
-.wfb span.b{background:var(--pri);border-color:var(--pri);color:#fff}
-.wft{border:1px dashed #bbb;border-radius:6px;padding:10px;font-size:12.5px;color:var(--fg-2);background:var(--screen);margin:6px 0}
-.wfimg{margin:8px 0}.wfimg img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}.wfimg figcaption{font-size:12px;color:var(--fg-3);margin-top:4px}
-textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:#fff}
-input.name{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;min-width:280px;background:#fff}
-ul.plain,ol.plain{margin:6px 0;padding-left:20px}ul.plain li,ol.plain li{margin:4px 0}
-@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
-@media print{.side,.tools,.link{display:none}.app{display:block}main{padding:0;max-width:none}.q{break-inside:avoid}}
+
+.role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;margin:12px 0 24px}
+.role-card{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--rc,var(--pri));border-radius:8px;padding:12px 14px;color:var(--ink);transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.role-card:hover{text-decoration:none;border-color:var(--line-strong);box-shadow:0 4px 12px rgba(20,25,35,.06)}
+.role-card b{font-size:15px;font-weight:650}
+.role-card span{font-size:13px;color:var(--ink-3)}
+
+.steps-box{border-left:3px solid var(--pri);padding:4px 0 4px 16px;margin:20px 0 26px;max-width:65ch}
+.steps-box h2{margin:0 0 8px;font-size:16px}
+.steps-box ol{margin:0;padding-left:20px;color:var(--ink-2)}
+.steps-box li{margin:4px 0}
+
+.callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pri);border-radius:var(--radius);padding:14px 18px;margin:16px 0;max-width:68ch}
+.callout p{margin:6px 0;color:var(--ink-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 16px;margin:10px 0}
+.wide{overflow-x:auto}
+.wide table{min-width:640px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--ink-3);font-weight:600;background:var(--surface)}
+tr.grp td{background:var(--surface-2);font-weight:650;font-size:13px;color:var(--ink-2)}
+
+.sec{display:inline-block;font-size:13px;font-weight:650;color:var(--pri);background:var(--pri-soft);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.p{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:13px;line-height:1.4;white-space:nowrap}
+.p.ok{background:var(--ok-bg);color:var(--ok)}
+.p.warn{background:var(--warn-bg);color:var(--warn)}
+.p.ne{background:var(--ne-bg);color:var(--ne)}
+.p.pri{background:var(--surface);color:var(--pri);border:1px solid var(--pri)}
+.pc{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.pc-dot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.pc.o{font-weight:500;color:var(--ink-2)}
+.pc.o .pc-dot{background:#fff !important;border:2px solid var(--dc)}
+.small{font-size:13px;color:var(--ink-3)}
+.prose{max-width:65ch}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
+.chip:hover{border-color:var(--pri)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:550;cursor:pointer;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
+.btn:hover{background:var(--pri-hover);border-color:var(--pri-hover)}
+.btn.sec2{background:var(--surface);color:var(--pri);border-color:var(--line-strong)}
+.btn.sec2:hover{background:var(--surface-2);border-color:var(--pri)}
+.btn.full{width:100%}
+.btn.dirty::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-left:7px;vertical-align:middle}
+.link{border:0;background:none;color:var(--ink-3);font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+.link:hover{color:var(--ink)}
+
+.tp{border-top:1px solid var(--line);padding:16px 0 4px;margin:18px 0 8px}
+.tph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.tph h3{margin:0;font-size:16px}
+.tph .small{margin-left:auto}
+
+.q{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pc,var(--pri));border-radius:var(--radius);padding:18px 20px;margin:12px 0;transition:opacity .16s var(--ease),border-color .16s var(--ease)}
+.q.moot{opacity:.55}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.qhead .who{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink-3)}
+.qq{margin:0 0 10px;font-size:15px;max-width:65ch}
+.ctx{margin:0 0 12px;font-size:14px;color:var(--ink-2);border-left:2px solid var(--line-strong);padding:2px 0 2px 12px;max-width:65ch}
+.ctx details{margin-top:6px}
+.ctx summary{cursor:pointer;color:var(--accent);font-size:13.5px}
+.ctx ul{margin:6px 0 0;padding-left:18px}
+.non-decider-note{font-size:13px;color:var(--ink-3);margin:0 0 10px}
+
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:10px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;background:var(--surface);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.opt:hover{border-color:var(--line-strong)}
+.opt.sel{border-color:var(--pri);background:var(--pri-soft)}
+.opt input[type=radio]{margin-top:4px;accent-color:var(--pri);flex:none}
+.opt .k{font-weight:700;flex:none;width:16px}
+.opt .rec{margin-left:8px}
+.opt input[type=text]{flex:1;min-width:0;border:1px solid var(--line-strong);border-radius:6px;padding:4px 9px;font-size:14px;background:var(--surface)}
+.opt.alt-sep{margin-top:4px}
+.opt.reassign{border-style:dashed;color:var(--ink-2);flex-wrap:wrap}
+.opt select{flex:1 1 160px;min-width:160px;border:1px solid var(--line-strong);border-radius:6px;padding:5px 9px;font-size:13.5px;line-height:1.35;background-color:var(--surface)}
+
+.note{width:100%;min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;background:var(--surface);margin-top:4px;transition:border-color .16s var(--ease)}
+.why{margin:10px 0 0;font-size:14px;color:var(--ink-2);max-width:65ch}
+.qfoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.qfoot .link{margin-left:auto}
+.bytag{color:var(--ink-2);font-weight:500}
+
+.extlinks{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.extlink{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--accent);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.extlink:hover{border-color:var(--line-strong);background:var(--pri-soft);text-decoration:none}
+.extkind{font-size:12px;font-weight:600;color:var(--ink-2)}
+
+.raci td.c,.raci th.c{text-align:center;width:82px}
+.r{display:inline-block;min-width:24px;border:1.5px solid;border-radius:6px;padding:0 5px;font-weight:700;font-size:13px}
+.r.C,.r.I{border-color:var(--line-strong);color:var(--ink-3);font-weight:500}
+.r.C{background:var(--ne-bg);color:var(--ne)}
+
+.wfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:10px 0 20px}
+.wf{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.wf b{display:block;margin-bottom:6px;font-size:15px}
+.wfimg{margin:10px 0}
+.wfimg img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+.wfimg figcaption{font-size:13px;color:var(--ink-3);margin-top:4px}
+
+textarea#sum{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.5;background:var(--surface)}
+ul.plain,ol.plain{margin:8px 0;padding-left:20px}
+ul.plain li,ol.plain li{margin:5px 0;max-width:65ch}
+
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:22px 16px 64px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+@media print{
+  .side,.tools,.link{display:none}
+  .app{display:block}
+  main{padding:0;max-width:none}
+  .q{break-inside:avoid}
+}
 </style></head>
 <body>
 <div class="app">
 <aside class="side">
 <div class="brand"><div class="logo" id="logo"></div><div><b id="brandName"></b><span id="brandSub"></span></div></div>
-<label class="role"><span id="roleLabel"></span><select id="role"></select></label>
-<label class="mode"><input type="checkbox" id="interviewMode"> <span id="interviewLabel"></span></label>
+<div class="identity">
+<label class="field-lbl"><span id="roleLabel"></span><span class="sel-wrap"><select id="role"></select></span></label>
+<label class="field-lbl"><span id="nameLabel"></span><input type="text" id="sideName" placeholder=""></label>
 <div class="interview-box" id="interviewBox" hidden>
-<input class="name side-name" type="text" id="interviewerName" placeholder="">
+<input class="side-input" type="text" id="interviewerName" placeholder="">
 <div class="small" id="interviewHint"></div>
+</div>
 </div>
 <nav id="nav"></nav>
 <div class="savebox">
-<button class="btn full" id="btnSave" type="button"></button>
-<button class="btn sec2 full" id="btnCopyCode" type="button"></button>
-<button class="btn sec2 full" id="btnExportJson" type="button"></button>
-<div id="saveState"></div>
-<button class="link full-link" id="btnReset" type="button"></button>
+<button class="btn full" id="btnCopyReply" type="button"></button>
+<button class="btn sec2 full" id="btnSave" type="button"></button>
+<div class="save-state" id="saveState"></div>
+<div class="side-util">
+<button class="link" id="btnReset" type="button"></button>
+<span class="sep">·</span>
+<button class="link" id="btnFacToggle" type="button"></button>
+</div>
 </div>
 </aside>
-<main id="main"><noscript>JavaScript is required to view this interactive overview.</noscript></main>
+<main id="main"><noscript>Für diese interaktive Übersicht muss JavaScript aktiviert sein. Wenn die Vorschau (z. B. in Outlook oder SharePoint) Skripte blockiert, laden Sie die Datei herunter und öffnen Sie sie im Browser.</noscript></main>
 </div>
-<script type="application/json" id="spec-data">{"context":{"$schema":"../../schema/context.schema.json","lang":"de","org":"Anonymisiertes Beispiel","assignmentNote":"Die Zuordnung ist ein Vorschlag. Keine Quelle legt fest, wer welche Frage entscheidet. Fachliche Anforderungen, Systemführung und Steuerbox-Rollout sind hier eine Rolle: Fachbereich.","constraints":["Eine KI setzt die Spezifikation nach Freigabe um – offene Lücken müssen vorab geschlossen sein.","Das Plattform-Team erhält keine fachlichen Anforderungsfragen (nur Einbindung bei Build- oder Deployment-Änderungen)."],"parties":[{"id":"FB","name":"Fachbereich","short":"Fachbereich","color":"#7b3fb5","role":"Fachseite: Fachliche Anforderungen, Systemführung Datenübermittlung, Steuerbox-Rollout","job":"Entscheidet, was der Anlagenbetreiber sieht und versteht. Liefert die Fakten zu Daten und Steuergruppen: Format, Stufen, Gründe, Takt, Namen.","isPlatform":false},{"id":"PO","name":"Product Owner","short":"PO","color":"#1c6dd0","role":"Product Owner","job":"Entscheidet Umfang und Bedienverhalten, wo ein Vorschlag vorliegt und kein fachlicher Inhalt betroffen ist.","isPlatform":false},{"id":"ARCH","name":"Architekt","short":"Architekt","color":"#0e7c86","role":"IT-Architekt","job":"Entscheidet Schnittstellen, Datenwege und Datenmodell.","isPlatform":false},{"id":"DEV","name":"Umsetzung","short":"Umsetzung","color":"#c2307a","role":"Umsetzung der Anwendung (Frontend und Backend)","job":"Liefert den Stand des gebauten Verhaltens aus dem Code und die Machbarkeit. Entscheidet keine Frage.","isPlatform":false},{"id":"MW","name":"Middleware","short":"Middleware","color":"#8d5a2b","role":"Middleware","job":"Liefert die Abbildungsregeln von der CSV auf den Aufruf an das Backend.","isPlatform":false},{"id":"UX","name":"UX / Design","short":"UX","color":"#5f6b7a","role":"Design (Entwurf)","job":"Arbeitet Platzierung und Darstellung aus, wenn die Entscheidung gefallen ist.","isPlatform":false},{"id":"PLAT","name":"Plattform-Team","short":"Plattform","color":"#5c7a1f","role":"Zentrales Plattform-Team (Pipeline, Build und Deployment)","job":"Entscheidet und beantwortet keine Frage dieses Dokuments. Hat im Pull Request das letzte Wort, sobald sich die Build- oder Deployment-Konfiguration ändert.","isPlatform":true}]},"spec":{"$schema":"../../schema/spec.schema.json","id":"steuerbox-uebersicht","logo":"SB","brand":"Steuerbox","subtitle":"Anonymisiertes Beispiel","title":"Anzeige von Steuerhandlungen: Erweiterung um Steuerboxen","lead":"Die Anwendung auf der Website zeigt heute die Steuerhandlungen der Funkrundsteuerempfänger (FRE). Mit dem Rollout der Steuerboxen soll sie auch deren Steuerhandlungen zeigen. Diese Seite fasst zusammen, was dafür feststeht, und sammelt die Antworten auf das, was noch offen ist.","spec":{"file":"feature-set-steuerbox.md","version":"0.2.0","date":"26.11.2026","openCount":22,"unprovableCount":5},"sourcesBadges":[{"label":"Epic","value":"Epic, Teil 2"},{"label":"Szenarien nach","value":"Entwurf A"}],"anonBanner":"Anonymisiertes Beispiel. Namen, Orte, Kennungen und Oberflächentexte sind ersetzt; Aufbau und Fragestellung sind erhalten.","keystone":{"id":"new-1","mootOption":"1","tag":"nur Entwurf A","mootStatus":"entfällt bei Entwurf B","openBanner":"Zuerst zu klären: Welcher Entwurf gilt? Es gibt zwei Entwürfe mit verschiedenem Konzept. Von der Antwort hängt ab, welche der übrigen Fragen sich überhaupt stellen.","mootBanner":"Gewählt ist Entwurf B (SR-ID). Use Case 1 und alle Fragen mit der Marke „nur Entwurf A“ entfallen. Die Szenarien dieser Seite beschreiben Entwurf A und müssen dann neu geschrieben werden.","mootGroups":["uc1"],"mootGroupBanner":"Bei Entwurf B (SR-ID) entfällt dieser Use Case."},"groups":[{"id":"g","title":"Grundsatz"},{"id":"uc1","badge":"UC1","title":"Steuergruppe über die Adresse ermitteln","actor":"Anlagenbetreiber","ref":"FS-01, FS-05","goal":"Ein Anlagenbetreiber ermittelt über PLZ, Ort und Ortsteil seine Steuergruppe.","src":"Epic, Zielsetzung und Teil 1","scenarios":[["FS-01.1","b","Zur PLZ 12345 gibt es Adressen im Adressverzeichnis","Die Anwendung fragt die Adressen zur PLZ ab","Sie erhält die Liste der Orte und Ortsteile dieser PLZ"],["FS-01.3","b","PLZ 12345, Ort und Ortsteil sind gefüllt","Klick auf den Button zum Ermitteln","Die Anwendung fragt die Steuergruppe mit PLZ, Ort und Ortsteil an"],["FS-01.4","b","Die Adressliste enthält genau einen Eintrag mit dieser PLZ, diesem Ort und diesem Ortsteil","Anfrage der Steuergruppe","Das Ergebnis ist die Steuergruppe dieses Eintrags"],["FS-05.1","n","Seite geladen","Anzeige","Überschriften „Ermittlung der Steuergruppe“ und „Letzte Regelungen“"],["FS-05.2-a","n","Seite geladen","Anzeige","Einleitungstext laut Entwurf"],["FS-05.2-b","n","Seite geladen","Anzeige","Button „Steuergruppe ermitteln“"],["FS-05.3","n","Seite geladen","Anzeige","Feldbeschriftungen „PLZ *“, „Ort *“, „Ortsteil *“"]]},{"id":"uc2","badge":"UC2","title":"Regelungen einsehen","actor":"Anlagenbetreiber","ref":"FS-01, FS-03, FS-05","goal":"Ein Anlagenbetreiber sieht die Steuerhandlungen in einer Tabelle und je Steuerhandlung die Steuereinrichtung (FRE oder Steuerbox).","src":"Epic, Zielsetzung und Teil 2; Entwurf A","scenarios":[["FS-01.5","b","Es sind Steuerhandlungen gespeichert","Abruf der Steuerhandlungen","Die Antwort enthält alle gespeicherten Einträge"],["FS-01.6","b","Seite wird geladen","Die Seite wird geöffnet","Die Anwendung ruft die Steuerhandlungen einmal ab; je Eintrag eine Tabellenzeile"],["FS-05.4-b","n","Seite geladen","Anzeige","Spalten „Datum“, „Uhrzeit“, „Steuergruppe“, „Steuereinrichtung“, „Status“, „Leistung in %“, „Grund“"],["FS-01.7","b","Eintrag vom 09.07.2025, 16:32:02","Tabelle wird angezeigt","Spalte Datum zeigt „09.07.2025“"],["FS-05.6","n","Eintrag vom 09.07.2025, 16:32:02","Tabelle wird angezeigt","Spalte Uhrzeit zeigt „16:32:02 Uhr“"],["FS-03.1","n","Eintrag einer FRE; Eintrag einer Steuerbox","Tabelle wird angezeigt","Spalte Steuereinrichtung zeigt „FRE“; „Steuerbox“"],["FS-01.9","b","Eintrag mit Status „freigegeben“; „abgeregelt“","Tabelle wird angezeigt","Status-Marke grün; rot"],["FS-05.8","n","Eintrag mit Status „abgeregelt“; „freigegeben“","Tabelle wird angezeigt","Text der Status-Marke „abgeregelt“; „freigegeben“"],["FS-05.7","n","Eintrag mit Leistungsstufe 30","Tabelle wird angezeigt","Spalte Leistung zeigt „30“, ohne „%“"],["FS-05.5","n","217 Einträge geladen, kein Filter gesetzt","Anzeige","Text „217 Einträge“"]]},{"id":"uc3","badge":"UC3","title":"Regelungen filtern","actor":"Anlagenbetreiber","ref":"FS-01, FS-03, FS-04, FS-05","goal":"Ein Anlagenbetreiber grenzt die Tabelle nach Zeitraum (Von/Bis), Steuergruppe und Steuereinrichtung ein.","src":"Entwurf A; Kommentare K-09 und K-10 am Entwurf","scenarios":[["FS-05.4-a","n","Seite geladen","Anzeige","Filterbeschriftungen „Von“, „Bis“, „Steuergruppe“, „Steuereinrichtung“"],["FS-01.8","b","Einträge der Steuergruppen „Nord“ und „Süd“","Filter Steuergruppe = „Nord“; = „Keine Auswahl“","Nur Zeilen von „Nord“; alle Zeilen"],["FS-04.1","n","Eintrag vom 09.07.2026","Von 18.04.2026, Bis 10.08.2026","Die Zeile ist sichtbar"],["FS-04.2","n","Eintrag vom 17.04.2026; vom 11.08.2026","Von 18.04.2026, Bis 10.08.2026","Die Zeile ist nicht sichtbar"],["FS-03.2","v","Einträge von FRE und Steuerbox","Nur „Steuerbox“ angehakt","Nur Zeilen mit „Steuerbox“"],["FS-03.3","v","Einträge von FRE und Steuerbox","Nur „FRE“ angehakt","Nur Zeilen mit „FRE“"],["FS-03.4","v","Einträge von FRE und Steuerbox","„Steuerbox“ und „FRE“ angehakt","Zeilen beider Steuereinrichtungen"],["FS-01.10","b","Filter Steuergruppe ist gesetzt","Klick auf „Zurücksetzen“","Filter Steuergruppe ist leer; alle Zeilen sichtbar"]],"note":"„Unter Vorbehalt“: FS-03.2 bis FS-03.4 gelten nur, wenn der Filter nach Steuereinrichtung bleibt (Frage K-07-a)."},{"id":"uc4","badge":"UC4","title":"Steuerhandlungen bereitstellen","actor":"Middleware, mit Daten der Systemführung","ref":"FS-02, FS-06","goal":"Die Middleware liefert die Steuerhandlungen der FRE und der Steuerboxen an das Backend, damit die Anwendung sie anzeigt.","src":"Epic, Teil 1 und Teil 2","scenarios":[["FS-06.1","b","Für die Steuergruppe „Süd“ gibt es noch keinen Eintrag","Die Middleware meldet eine Steuerhandlung der FRE: 08.04.2026 14:34:35, „Süd“, Stufe 100, „freigegeben“","Der Eintrag ist gespeichert und wird mit diesen Werten zurückgegeben"]],"note":"Für die Steuerbox gibt es noch kein Szenario (FS-02): Keine Quelle nennt Format, Weg oder Werte der Steuerbox-Daten. Die Fragen unten schließen diese Lücke."}],"topics":{"N-FS05":"Maß für „verständlich“, „korrekt“ und „konsistent“","K-01":"Steuereinrichtung beim Ermitteln, Ausgabe des Ergebnisses","new-3":"Leistungsstufen und Status","new-14":"Zeitpunkt und Zeitzone","K-07":"Filter nach Steuereinrichtung","new-9":"Verhalten der Checkboxen","new-8":"Verhalten des Zeitraumfilters Von/Bis","new-2":"Lieferung der Steuerbox-Daten","new-5":"Steuergruppen der Steuerbox","new-13":"Abbildung der CSV, Schreibweise der Gruppennamen"},"questions":[{"id":"new-1","group":"g","topic":null,"keystoneDependent":false,"title":"Welcher Entwurf gilt?","question":"Welcher Entwurf ist die Grundlage für die Umsetzung?","context":"Das Epic verlinkt Entwurf A: Adresse eingeben, Steuergruppe ermitteln, Tabelle aller Steuergruppen. Die neuesten Kommentare hängen an Entwurf B: SR-ID eingeben, Steuerhandlungen der eigenen Anlage, Herunterladen. Keine Quelle sagt, welcher gilt. Alle Szenarien dieser Seite beschreiben Entwurf A.","options":["Entwurf A: Ermittlung über die Adresse (PLZ, Ort, Ortsteil), Tabelle aller Steuergruppen mit Filtern","Entwurf B: Eingabe der SR-ID (Steuerbare Ressource), Steuerhandlungen der eigenen Anlage, Herunterladen","Beide: Entwurf A jetzt, Entwurf B als spätere Ausbaustufe"],"proposal":null,"reason":"Kein Vorschlag: Die Quellen widersprechen sich. Bei Entwurf B entfallen Use Case 1 und alle Fragen mit der Marke „nur Entwurf A“. Dafür entstehen neue Fragen: Daten je Anlage statt je Steuergruppe, und Zugriff ohne Anmeldung auf die Daten einer einzelnen Anlage. Dann sind Datenschutz und Informationssicherheit einzubinden.","raci":{"FB":"R","PO":"A","UX":"C","ARCH":"C","DEV":"I","MW":"I"},"ref":"alle","dependsOn":[]},{"id":"new-12","group":"g","topic":null,"keystoneDependent":false,"title":"Heutiges Verhalten ohne schriftliche Anforderung beibehalten?","question":"Die heutige Anwendung zeigt Verhalten, das in keiner Anforderung steht. Soll es so bleiben?","context":"Diese Punkte sind seit Teil 1 in Betrieb. Sie stehen nur im Code, nicht im Epic und nicht im Entwurf.","details":{"summary":"Welche Punkte sind das?","items":["Der Button zum Ermitteln ist gesperrt, solange PLZ, Ort oder Ortsteil leer ist.","Kein Treffer zur Adresse: Dialog „Keine Region gefunden“. Mehrere Treffer: der erste zählt.","Technischer Fehler: Dialog „Es ist ein technischer Fehler aufgetreten.“ Fehlertexte am Feld PLZ.","Ort und Ortsteil werden vorbelegt, wenn es zur PLZ nur einen gibt.","Die Tabelle ist nach Zeitpunkt sortiert, neueste Einträge zuerst.","Das Dropdown „Steuergruppe“ zeigt die Gruppen, die in der Tabelle vorkommen, und „Keine Auswahl“.","Jeder Status außer „freigegeben“ wird rot als „Abgeregelt“ gezeigt.","„Zurücksetzen“ leert auch das Adressformular.","Die Tabelle ist ohne Anmeldung abrufbar; nur die Middleware darf Einträge anlegen.","Legende unter der Tabelle, Kartenansicht auf dem Smartphone, Tabelle mit eigenem Scrollbereich.","Wiederholungsbefehl: Hat der neueste Eintrag einer Steuergruppe schon dieselbe Stufe, wird nichts gespeichert.","Grenzen der Eingabe: Gruppenname bis 100 Zeichen, Stufe 0 bis 100, Status bis 50 Zeichen."]},"options":["Ja: Alles bleibt wie heute, soweit der neue Entwurf es nicht ändert. In allen Texten wird „Region“ zu „Steuergruppe“.","Nein: Jeden Punkt einzeln entscheiden (bitte in der Anmerkung nennen, was sich ändern soll)"],"proposal":0,"reason":"Eine Einzelentscheidung erzeugt rund ein Dutzend neue Fragen zu Verhalten, das bisher niemand beanstandet hat.","raci":{"PO":"A","DEV":"R","FB":"C","UX":"C"},"ref":"FS-01, FS-06","dependsOn":[]},{"id":"N-FS05a","group":"g","topic":"N-FS05","keystoneDependent":false,"title":"Woran wird „verständlich“ und „korrekt“ gemessen?","question":"Das Epic verlangt eine „verständliche, filterbare und korrekte Darstellung“. Woran wird das bei der Abnahme geprüft?","context":"Ohne Maß ist die Aussage nicht prüfbar (FS-05, Nicht nachweisbar).","options":["Abnahme gegen den Entwurf durch die Fachseite","Nutzertest mit Anlagenbetreibern und einer Zielquote (bitte Quote nennen)"],"proposal":0,"reason":"Ohne neue Daten und ohne Testpersonen prüfbar.","raci":{"PO":"A","FB":"C","UX":"I"},"ref":"FS-05","dependsOn":[]},{"id":"N-FS05b","group":"g","topic":"N-FS05","keystoneDependent":false,"title":"Was heißt „konsistent“ für FRE und Steuerbox?","question":"Das Epic verlangt, Steuerhandlungen aus FRE und Steuerboxen „konsistent“ einzusehen. Was muss dafür gleich sein?","context":"Ohne Maß ist die Aussage nicht prüfbar (FS-05, Nicht nachweisbar).","options":["Dieselbe Tabelle mit denselben Spalten für beide Steuereinrichtungen, wie der Entwurf sie zeigt","Eine eigene Liste von Merkmalen (bitte nennen)"],"proposal":0,"reason":"Das prüfen die Szenarien FS-03.1 und FS-05.4-b dann schon.","raci":{"PO":"A","FB":"C"},"ref":"FS-05","dependsOn":[]},{"id":"K-01-a","group":"uc1","topic":"K-01","keystoneDependent":true,"title":"Auswahl der Steuereinrichtung beim Ermitteln","question":"Wählt der Anlagenbetreiber im oberen Block zusätzlich seine Steuereinrichtung (FRE oder Steuerbox), bevor er die Steuergruppe ermittelt?","context":"Die Fachseite hat das im Entwurf als nötig genannt. Der Entwurf zeigt es nicht, eine Antwort des Designs fehlt.","options":["Ja, als Pflichtauswahl vor „Steuergruppe ermitteln“","Ja, aber freiwillig: Ohne Auswahl werden die Steuergruppen beider Steuereinrichtungen ermittelt","Nein, die Auswahl entfällt"],"proposal":0,"reason":"Laut Epic bilden Steuerboxen eigene Steuergruppen. Eine Adresse allein bestimmt die Gruppe dann nicht.","raci":{"FB":"A","UX":"R","PO":"C","DEV":"I"},"ref":"FS-01, FS-03","dependsOn":["new-5b"]},{"id":"K-01-b","group":"uc1","topic":"K-01","keystoneDependent":true,"title":"Ausgabe der ermittelten Steuergruppe","question":"Wie erfährt der Anlagenbetreiber, welche Steuergruppe ermittelt wurde?","context":"Heute wird die ermittelte Gruppe in den Filter der Tabelle übernommen. Die Fachseite fragt: „Auto-Fill im unteren Bereich?“","options":["Übernahme in den Filter „Steuergruppe“ der Tabelle (wie heute)","Übernahme in den Filter und zusätzlich als Text im oberen Block, zum Beispiel „Ihre Steuergruppe: Nord“","Nur als Text im oberen Block, ohne Übernahme in den Filter"],"proposal":0,"reason":"Ist gebaut und entspricht dem Vorschlag der Fachseite.","raci":{"PO":"A","UX":"R","FB":"C","DEV":"I"},"ref":"FS-01","dependsOn":[]},{"id":"new-11","group":"uc1","topic":null,"keystoneDependent":true,"title":"Ort und Ortsteil: Auswahl oder freie Eingabe?","question":"Sind Ort und Ortsteil eine Auswahlliste oder freie Eingabefelder?","context":"Heute: Auswahl aus den Orten und Ortsteilen, die es zur PLZ gibt. Der Entwurf zeichnet Eingabefelder ohne Auswahlpfeil.","options":["Auswahlliste (wie heute)","Freie Eingabe (wie gezeichnet)"],"proposal":0,"reason":"Die Steuergruppe wird nur bei genau gleicher Schreibweise gefunden. Eine Auswahl verhindert Tippfehler.","raci":{"PO":"A","UX":"C","DEV":"C","FB":"I"},"ref":"FS-01","dependsOn":[]},{"id":"K-06","group":"uc1","topic":null,"keystoneDependent":true,"title":"Straße als weiteres Adressfeld","question":"Braucht die Ermittlung zusätzlich die Straße?","context":"Stand der Fachseite: „das braucht es voraussichtlich nicht“. Eine endgültige Entscheidung steht nicht im Thread.","options":["Nein: PLZ, Ort und Ortsteil genügen","Ja: Straße als freiwilliges Feld"],"proposal":0,"reason":"Entspricht dem Stand der Fachseite. Voraussetzung: Auch die Steuerbox-Gruppen lassen sich über PLZ, Ort und Ortsteil zuordnen.","raci":{"PO":"A","FB":"C"},"ref":"FS-01","dependsOn":["new-5b"]},{"id":"K-04","group":"uc1","topic":null,"keystoneDependent":true,"title":"Hilfe „Welche Steuereinrichtung habe ich?“","question":"Bekommt der Anlagenbetreiber eine Hilfe, um FRE und Steuerbox zu unterscheiden, und in welcher Form?","context":"Vorschlag der Fachseite: Foto-Popup im oberen Block, Bild A Steuerbox, Bild B FRE. Design und Fachseite sind sich seit dem Austausch einig: eine visuelle Hilfe, keine langen Texte.","options":["Foto-Popup im oberen Block: Bild A Steuerbox, Bild B FRE, wenig Text","Info-Symbol (i) an den Checkboxen „Steuerbox“ und „FRE“","Nicht in dieser Ausbaustufe"],"proposal":0,"reason":"Vorschlag der Fachseite. Bitte in der Anmerkung nennen, wer die beiden Fotos liefert.","raci":{"FB":"A","UX":"R","PO":"C","DEV":"I"},"ref":"FS-03","dependsOn":[]},{"id":"new-6","group":"uc2","topic":null,"keystoneDependent":false,"title":"Grund der Steuerhandlung","question":"Welche Gründe kann die Spalte „Grund“ zeigen, und woher kommen sie?","context":"Entschieden: Der Grund bleibt sichtbar, „es gibt auch andere Begründungen“. Heute steht fest „Engpass“ in der Anwendung; die gelieferten Daten haben kein Feld dafür. Die FRE-Testdaten enthalten den Text „EEG-Regelung“; ob das der Grund ist, ist nicht belegt.","options":["Der Grund kommt je Steuerhandlung aus den gelieferten Daten; die Systemführung nennt die möglichen Werte","Fester Text „Engpass“ wie heute, bis die Daten einen Grund enthalten","Feste Liste von Gründen, die die Fachseite vorgibt (bitte in der Anmerkung nennen)"],"proposal":0,"reason":"Ein fester Text kann „andere Begründungen“ nicht zeigen.","raci":{"FB":"AR","MW":"C","DEV":"I"},"ref":"FS-02","dependsOn":[]},{"id":"K-03","group":"uc2","topic":null,"keystoneDependent":false,"title":"Hinweis zur Steuerbarkeit","question":"Wo steht der Hinweis zur Steuerbarkeit (Wechselrichter, Stufen 60 / 30 / 0 %)?","context":"Der Entwurf zeigt ihn im oberen Block. Vorschlag der Fachseite: aus der Anwendung nehmen und als Infobox der Website unter die Anwendung setzen, mit eigenem Text und ohne Verweis auf die FAQ. Dazu der Hinweis: „Erzeugung“ statt „Einspeisung“.","options":["Als Infobox der Website (CMS) unter der Anwendung; der Text liegt bei der Fachseite","Im oberen Block der Anwendung, wie gezeichnet","In der Anwendung unter der Tabelle, fest eingebaut"],"proposal":0,"reason":"Vorschlag der Fachseite. Der Text lässt sich dann ohne neue Version der Anwendung ändern.","raci":{"FB":"A","UX":"C","PO":"C","DEV":"I"},"ref":"FS-05","dependsOn":[]},{"id":"new-3a","group":"uc2","topic":"new-3","keystoneDependent":false,"title":"Leistungsstufen","question":"Auf welche Stufen kann eine Anlage geregelt werden, und gelten sie für FRE und Steuerbox gleich?","context":"Hinweistext der Fachseite: 60 / 30 / 0 %. Entwurf: 0, 30, 60, 100. Fachseite: „100 - 60 - 30 - 0“.","options":["100 / 60 / 30 / 0 für FRE und Steuerbox","Steuerbox: 100 / 60 / 30 / 0; FRE: andere Stufen (bitte nennen)","Andere Stufen (bitte nennen)"],"proposal":0,"reason":"Drei Stellen nennen dieselben Werte.","raci":{"FB":"AR","MW":"C","DEV":"I"},"ref":"FS-02","dependsOn":[]},{"id":"new-3b","group":"uc2","topic":"new-3","keystoneDependent":false,"title":"Wer bildet Status und Stufe einer Steuerbox-Steuerhandlung?","question":"Wer setzt für eine Steuerbox-Steuerhandlung die Werte „Status“ (abgeregelt / freigegeben) und „Stufe“?","context":"Bei FRE setzt die Middleware beide Werte. Die Regel dafür steht in keiner Quelle (siehe new-13a).","options":["Die Middleware bildet beide Werte, wie bei FRE","Die Datenquelle liefert beide Werte fertig","Das Backend leitet den Status aus der Stufe ab (100 = freigegeben, sonst abgeregelt)"],"proposal":0,"reason":"Gleicher Weg wie bei FRE, keine Änderung am Backend.","raci":{"ARCH":"A","MW":"R","FB":"C","DEV":"C"},"ref":"FS-02","dependsOn":["new-13a"]},{"id":"new-7","group":"uc2","topic":null,"keystoneDependent":true,"title":"„Steuerbox/FRE“ in einer Zelle, „100“ als Grund","question":"Der Entwurf enthält unterhalb des sichtbaren Bereichs zwei Zeilen mit „Steuerbox/FRE“ in einer Zelle und „100“ in der Spalte Grund. Haben sie eine Bedeutung?","context":"Entschieden: In der Spalte Steuereinrichtung steht „entweder FRE oder Steuerbox“.","options":["Nein, das sind Reste des Entwurfs","Ja (bitte die Bedeutung nennen)"],"proposal":0,"reason":"Die Zeilen widersprechen der Entscheidung zur Spalte Steuereinrichtung und sind im Entwurf abgeschnitten.","raci":{"PO":"A","UX":"R"},"ref":"FS-02, FS-03","dependsOn":[]},{"id":"K-08","group":"uc2","topic":null,"keystoneDependent":false,"title":"Laufende Steuerungen kennzeichnen","question":"Sollen gerade laufende Steuerungen in der Tabelle gekennzeichnet werden, zum Beispiel durch einen Punkt in einer Zusatzspalte?","context":"Frage der Fachseite, bisher ohne Antwort. Das System speichert Ereignisse, keinen Zustand: „laufend“ ließe sich nur daraus ableiten, dass der neueste Eintrag einer Steuergruppe „abgeregelt“ ist.","options":["Ja: Kennzeichnung am neuesten Eintrag einer Steuergruppe, solange er „abgeregelt“ ist","Nein, nicht in dieser Ausbaustufe","Ja, aber erst, wenn die Daten zeitnah geliefert werden"],"proposal":1,"reason":"Bei täglicher Lieferung (Stand FRE laut Epic) ist „gerade laufend“ bis zu einem Tag alt und kann falsch sein. Das ist eine Schlussfolgerung, kein Beleg; die Antwort auf new-2c kann sie ändern.","raci":{"PO":"A","DEV":"R","FB":"C","ARCH":"C"},"ref":"FS-05","dependsOn":["new-2c"]},{"id":"K-05","group":"uc2","topic":null,"keystoneDependent":false,"title":"Zeilen abwechselnd hinterlegen","question":"Werden die Tabellenzeilen abwechselnd hinterlegt?","context":"Der Entwurf zeigt es. Der Kommentar dazu ist offen.","options":["Ja, wie gezeichnet","Nein"],"proposal":0,"reason":"Der Entwurf zeigt es bereits.","raci":{"PO":"A","UX":"C"},"ref":"FS-05","dependsOn":[]},{"id":"new-14a","group":"uc2","topic":"new-14","keystoneDependent":false,"title":"Zeitpunkt aus der CSV","question":"Welches Feld der CSV übernimmt die Middleware als Zeitpunkt?","context":"In den Testdaten steht Feld 3 („2025-10-03 17:04:23“) in UTC+1; Feld 2 (1759507463) ist derselbe Moment als eindeutige Zahl. Die gesetzliche Zeit an diesem Tag war UTC+2. Das Backend speichert den Zeitpunkt ohne Zeitzone.","options":["Feld 2 (Unix-Zeit, eindeutig)","Feld 3 (Ortszeit ohne Zone)"],"proposal":0,"reason":"Feld 3 weicht in den Testdaten im Sommer um eine Stunde von der gesetzlichen Zeit ab.","raci":{"ARCH":"A","MW":"R","DEV":"C"},"ref":"FS-06","dependsOn":[]},{"id":"new-14b","group":"uc2","topic":"new-14","keystoneDependent":false,"title":"Zeitzone von Datum und Uhrzeit","question":"In welcher Zeitzone zeigt die Anwendung Datum und Uhrzeit?","context":"Heute: in der Zeitzone des Geräts. Ein Gerät mit anderer Zeitzone zeigt eine andere Uhrzeit und gegebenenfalls ein anderes Datum.","options":["Immer deutsche gesetzliche Zeit (MEZ / MESZ), unabhängig vom Gerät","Zeitzone des Geräts (wie heute)"],"proposal":0,"reason":"Die Steuerhandlung findet im Versorgungsgebiet statt. Sonst liefert auch der Filter Von/Bis je nach Gerät andere Zeilen.","raci":{"PO":"A","ARCH":"R","DEV":"C","FB":"I"},"ref":"FS-01, FS-04, FS-05","dependsOn":["new-14a"]},{"id":"K-07-a","group":"uc3","topic":"K-07","keystoneDependent":true,"title":"Wird der Filter gebraucht?","question":"Wird der Filter nach Steuereinrichtung (Checkboxen „Steuerbox“ und „FRE“) gebraucht?","context":"Design: „Dann könnte man hinterfragen, ob man es überhaupt braucht.“ Fachseite: „Ich vermute, dass wir es brauchen, falls gleiche regionale Benennungen erfolgen.“ Die Spalte „Steuereinrichtung“ selbst ist entschieden.","options":["Ja, der Filter bleibt","Nein, die Spalte „Steuereinrichtung“ genügt","Erst entscheiden, wenn die Namen der Steuerbox-Gruppen feststehen"],"proposal":0,"reason":"Der Filter funktioniert unabhängig von der Benennung. Mit „Ja“ gelten die Szenarien FS-03.2 bis FS-03.4 ohne Vorbehalt.","raci":{"FB":"A","UX":"C","PO":"C"},"ref":"FS-03","dependsOn":["new-5a"]},{"id":"K-07-b","group":"uc3","topic":"K-07","keystoneDependent":true,"title":"Platz der Checkboxen","question":"Stehen die Checkboxen „Steuerbox“ und „FRE“ vor oder rechts vom Dropdown „Steuergruppe“?","context":"Der Entwurf zeigt sie rechts. Die Fachseite schlägt vor, sie davor zu setzen, „da ja so die Auswahl reduziert wird“.","options":["Vor dem Dropdown „Steuergruppe“","Rechts vom Dropdown (wie gezeichnet)"],"proposal":0,"reason":"Passt zu new-9b: Die Checkbox schränkt die Auswahl im Dropdown ein, also steht sie davor.","raci":{"PO":"A","UX":"R","FB":"C"},"ref":"FS-03","dependsOn":["K-07-a"]},{"id":"new-9a","group":"uc3","topic":"new-9","keystoneDependent":true,"title":"Keine Checkbox angehakt","question":"Was zeigt die Tabelle, wenn weder „Steuerbox“ noch „FRE“ angehakt ist?","context":"Der Entwurf zeigt beide Checkboxen leer und Zeilen beider Steuereinrichtungen. Seine Daten sind aber kein Filterergebnis.","options":["Alle Zeilen (kein Filter)","Keine Zeile"],"proposal":0,"reason":"So zeigt es der Entwurf.","raci":{"PO":"A","UX":"C"},"ref":"FS-03","dependsOn":["K-07-a"]},{"id":"new-9b","group":"uc3","topic":"new-9","keystoneDependent":true,"title":"Wirkung der Checkboxen auf das Dropdown","question":"Ändern die Checkboxen die Auswahl im Dropdown „Steuergruppe“?","context":"Die Fachseite geht davon aus („da ja so die Auswahl reduziert wird“).","options":["Ja: Das Dropdown zeigt nur Steuergruppen der angehakten Steuereinrichtung","Nein: Das Dropdown zeigt immer alle Steuergruppen"],"proposal":0,"reason":"Entspricht der Erwartung der Fachseite.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-03","dependsOn":["K-07-a"]},{"id":"K-02","group":"uc3","topic":null,"keystoneDependent":false,"title":"Bisheriger Statusfilter","question":"Darf der heutige Filter nach Status („Abgeregelt“ / „Freigegeben“) entfallen?","context":"Der neue Entwurf enthält ihn nicht. Begründung des Designs: Abregelung und Freigabe gehören zusammen; ein Filter nach nur einem Status nimmt Einträge aus dem Verlauf und ändert, wie er zu lesen ist. Die Fachseite wollte das abklären.","options":["Ja, der Statusfilter entfällt","Nein, der Statusfilter bleibt"],"proposal":0,"reason":"Die Begründung des Designs ist unwidersprochen.","raci":{"FB":"A","UX":"C","PO":"I"},"ref":"FS-01","dependsOn":[]},{"id":"new-8a","group":"uc3","topic":"new-8","keystoneDependent":false,"title":"Grenzen","question":"Zählen die Tage „Von“ und „Bis“ selbst zum Zeitraum?","context":"Entschieden ist nur: Zeitraum „von“ - „bis“. Die Szenarien FS-04.1 und FS-04.2 prüfen deshalb keinen Grenztag.","options":["Ja: 18.04. bis 10.08. zeigt auch Einträge vom 18.04. und vom 10.08.","Nein: Die Grenztage zählen nicht mit"],"proposal":0,"reason":"So liest ein Anlagenbetreiber „von … bis“.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8b","group":"uc3","topic":"new-8","keystoneDependent":false,"title":"Vorbelegung","question":"Womit sind „Von“ und „Bis“ beim Öffnen der Seite belegt?","context":"Heute gibt es keinen Datumsfilter; die Tabelle zeigt alle Einträge.","options":["Beide Felder leer, alle Einträge sichtbar","Die letzten 30 Tage","Das laufende Kalenderjahr"],"proposal":0,"reason":"Entspricht dem heutigen Verhalten.","raci":{"PO":"A","UX":"C","FB":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8c","group":"uc3","topic":"new-8","keystoneDependent":false,"title":"Nur ein Datum","question":"Was gilt, wenn nur „Von“ oder nur „Bis“ gefüllt ist?","context":"","options":["Erlaubt: nur „Von“ = ab diesem Tag, nur „Bis“ = bis zu diesem Tag","Der Filter wirkt erst, wenn beide Felder gefüllt sind"],"proposal":0,"reason":"Ein Feld weniger auszufüllen, kein Sonderfall für den Nutzer.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8d","group":"uc3","topic":"new-8","keystoneDependent":false,"title":"„Von“ liegt nach „Bis“","question":"Was geschieht, wenn „Von“ nach „Bis“ liegt?","context":"","options":["Fehlermeldung am Feld, die Tabelle bleibt unverändert","Der Kalender lässt diese Auswahl nicht zu","Keine Meldung, die Tabelle ist leer"],"proposal":0,"reason":"Gilt auch, wenn das Datum über die Tastatur eingegeben wird.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8e","group":"uc3","topic":"new-8","keystoneDependent":false,"title":"„Zurücksetzen“","question":"Leert „Zurücksetzen“ auch „Von“ und „Bis“?","context":"Heute leert „Zurücksetzen“ alle Filter.","options":["Ja","Nein, nur Steuergruppe und Steuereinrichtung"],"proposal":0,"reason":"Entspricht dem heutigen Verhalten.","raci":{"PO":"A","UX":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-10","group":"uc3","topic":null,"keystoneDependent":false,"title":"Anzahl der Einträge bei gesetztem Filter","question":"Zählt „N Einträge“ die gefilterten oder alle Einträge?","context":"Entschieden ist nur der Fall ohne Filter (FS-05.5).","options":["Die gefilterten Einträge","Immer alle Einträge"],"proposal":0,"reason":"Die Zahl beschreibt dann, was die Tabelle zeigt.","raci":{"PO":"A","UX":"C"},"ref":"FS-05","dependsOn":[]},{"id":"N-FS04","group":"uc3","topic":null,"keystoneDependent":false,"title":"Reichen diese Filter?","question":"Das Epic nennt „eingeschränkte Filtermöglichkeiten“ als Mangel. Ist er mit den Filtern des Entwurfs behoben?","context":"Ohne Maß ist die Aussage nicht prüfbar (FS-04, Nicht nachweisbar). Kommentar am Entwurf: „Anforderung war die Integration der Steuergruppe und Datum filterung.“","options":["Ja: Von/Bis, Steuergruppe und Steuereinrichtung sind das Maß","Nein: weitere Filter (bitte nennen)"],"proposal":0,"reason":"So nennt der Kommentar am Entwurf die Anforderung.","raci":{"PO":"A","FB":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-2a","group":"uc4","topic":"new-2","keystoneDependent":false,"title":"Format","question":"In welchem Format liefert die Steuerbox-Quelle die Steuerhandlungen, und gibt es eine Beispieldatei?","context":"Epic: Die Daten kommen „über CSV-Dateien, die regelmäßig bereitgestellt werden“, „aus einer separaten Datenquelle“. Format und Beispiel fehlen. Für FRE liegen drei Testzeilen vor.","options":["Gleiches Format wie die FRE-CSV","Anderes Format: Beispieldatei und Feldbeschreibung werden geliefert (bitte Ablageort nennen)","Steht noch nicht fest (bitte Termin nennen)"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage. Ohne Beispieldatei gibt es für die Steuerbox kein prüfbares Szenario.","raci":{"FB":"R","ARCH":"A","MW":"C","DEV":"C"},"ref":"FS-02","dependsOn":[]},{"id":"new-2b","group":"uc4","topic":"new-2","keystoneDependent":false,"title":"Weg ins Backend","question":"Auf welchem Weg kommen die Steuerbox-Daten ins Backend?","context":"FRE heute: Die Middleware liest die CSV und sendet je Steuerhandlung einen Aufruf mit Zeitpunkt, Gruppe, Stufe und Status. Das Backend liest keine CSV und hat keinen Zeitplan.","options":["Wie FRE: über die Middleware und denselben Aufruf","Eigene Schnittstelle für Steuerbox-Daten","Anderer Weg (bitte nennen)"],"proposal":0,"reason":"Der Weg läuft bereits; das Backend bleibt bis auf das Feld Steuereinrichtung gleich. Eine eigene Schnittstelle kann die Deployment-Konfiguration ändern; dann ist das Plattform-Team einzubinden.","raci":{"ARCH":"A","MW":"R","DEV":"C","FB":"I","PLAT":"C"},"ref":"FS-02","dependsOn":["new-2a"]},{"id":"new-2c","group":"uc4","topic":"new-2","keystoneDependent":false,"title":"Takt","question":"Wie schnell nach einer Steuerhandlung der Steuerbox muss sie in der Anwendung sichtbar sein?","context":"Epic: „regelmäßig bereitgestellt“, ohne Takt. Für FRE nennt das Epic eine „tägliche Abholung“.","options":["Täglich, wie bei FRE","Mit festem Verzug (bitte Minuten oder Stunden nennen)"],"proposal":0,"reason":"Der FRE-Weg läuft schon so. Die Systemführung bestätigt, ob die Quelle das liefern kann.","raci":{"FB":"AR","MW":"C","PO":"C"},"ref":"FS-02","dependsOn":[]},{"id":"N-FS06","group":"uc4","topic":null,"keystoneDependent":false,"title":"Wo wird der Takt geprüft?","question":"An welcher Stelle wird geprüft, dass die Daten im vereinbarten Takt ankommen?","context":"Die Middleware liegt nicht im Repository, das Backend hat keinen Zeitplan (FS-06, Nicht nachweisbar).","options":["In der Middleware; im Backend gibt es dazu keinen Test","Das Backend meldet, wenn länger als ein Tag kein Eintrag ankommt"],"proposal":0,"reason":"Die Middleware steuert den Takt; nichts Neues zu bauen. Eine Meldung im Backend braucht Überwachung auf der Plattform; dann ist das Plattform-Team einzubinden.","raci":{"ARCH":"A","MW":"R","DEV":"I","PLAT":"C"},"ref":"FS-06","dependsOn":[]},{"id":"new-4","group":"uc4","topic":null,"keystoneDependent":true,"title":"Steuereinrichtung im Datensatz","question":"Wie erfährt das Backend, ob eine Steuerhandlung von einer FRE oder einer Steuerbox stammt?","context":"Heute hat ein Eintrag kein Feld dafür.","options":["Neues Feld „Steuereinrichtung“ im Aufruf; die Middleware setzt es je Quelle; bestehende Einträge gelten als FRE","Ableitung aus dem Namen der Steuergruppe","Getrennte Schnittstellen je Quelle"],"proposal":0,"reason":"Funktioniert auch, wenn FRE- und Steuerbox-Gruppen gleich heißen (new-5a).","raci":{"ARCH":"A","DEV":"R","MW":"C"},"ref":"FS-02, FS-03","dependsOn":["new-2b"]},{"id":"new-5a","group":"uc4","topic":"new-5","keystoneDependent":true,"title":"Namen","question":"Können Steuergruppen der Steuerbox denselben Namen haben wie Steuergruppen der FRE?","context":"Der Entwurf zeigt „Nord“ für beide. Stand: Die Steuergruppen der Steuerbox und ihre Benennung stehen noch nicht fest.","options":["Nein, die Namen überschneiden sich nie","Ja, gleiche Namen sind möglich","Steht noch nicht fest (bitte Termin nennen)"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage.","raci":{"FB":"AR","ARCH":"I"},"ref":"FS-02","dependsOn":[]},{"id":"new-5b","group":"uc4","topic":"new-5","keystoneDependent":true,"title":"Zuordnung einer Adresse","question":"Wie wird eine Adresse einer Steuergruppe der Steuerbox zugeordnet?","context":"Heute (FRE): eine Steuergruppe je PLZ, Ort und Ortsteil, von Hand importiert aus einer Excel-Liste. Stand: Die Steuergruppen der Steuerbox und ihre Benennung stehen noch nicht fest.","options":["Wie bei FRE: Liste PLZ / Ort / Ortsteil → Steuergruppe, ergänzt um die Steuereinrichtung","Eigene Liste oder Datenquelle für Steuerboxen (bitte nennen)","Über die Adresse ist keine Zuordnung möglich","Steht noch nicht fest (bitte Termin nennen)"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage. Von der Antwort hängen die Auswahl der Steuereinrichtung und das Feld Straße ab (Use Case 1).","raci":{"FB":"R","ARCH":"A","DEV":"C"},"ref":"FS-01, FS-02","dependsOn":[]},{"id":"new-5c","group":"uc4","topic":"new-5","keystoneDependent":true,"title":"Wiederholungsbefehl bei gleichen Namen","question":"Heute wird ein Eintrag nicht gespeichert, wenn der neueste Eintrag derselben Gruppe schon dieselbe Stufe hat. Soll dieser Vergleich die Steuereinrichtung einbeziehen?","context":"Der Vergleich betrachtet heute nur Gruppe und Stufe.","options":["Ja: Vergleich über Gruppe, Steuereinrichtung und Stufe","Nein: unverändert über Gruppe und Stufe"],"proposal":0,"reason":"Sonst geht eine Steuerbox-Steuerhandlung verloren, wenn eine gleichnamige FRE-Gruppe zuletzt dieselbe Stufe hatte.","raci":{"ARCH":"A","DEV":"R","MW":"C"},"ref":"FS-02, FS-06","dependsOn":["new-5a","new-4"]},{"id":"new-13a","group":"uc4","topic":"new-13","keystoneDependent":false,"title":"Abbildungsregel der Middleware","question":"Nach welcher Regel bildet die Middleware aus einer CSV-Zeile die Werte Gruppe, Stufe und Status?","context":"Testdaten: „FRE Region S.“, „100%“. Beispiel im Epic: „Süd“, 100, „freigegeben“. Die Regel dazwischen steht in keiner Quelle; die Abbildung im Epic (ein Anhang) liegt nicht vor.","options":["Die Regel ist dokumentiert (bitte Ablageort nennen)","Die Regel steht nur im Code der Middleware; ein Auszug wird geliefert","Die Regel ist nicht bekannt"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage. Dieselbe Regel wird für die Steuerbox gebraucht.","raci":{"MW":"R","ARCH":"A","FB":"C","DEV":"I"},"ref":"FS-01, FS-02, FS-06","dependsOn":[]},{"id":"new-13b","group":"uc4","topic":"new-13","keystoneDependent":false,"title":"Gleiche Schreibweise der Gruppennamen","question":"Wer stellt sicher, dass ein Gruppenname in den gelieferten Daten genauso geschrieben ist wie in der Adressliste?","context":"Die Anwendung findet die Zeilen einer Steuergruppe nur bei genau gleicher Schreibweise. Die Adressliste wird von Hand aus Excel importiert, die Namen der Steuerhandlungen bildet die Middleware.","options":["Eine führende Liste der Steuergruppen; Middleware und Adressliste übernehmen deren Schreibweise","Technischer Schlüssel je Steuergruppe statt des Namens","Wie heute: Abgleich von Hand"],"proposal":0,"reason":"Kein Umbau der Schnittstelle nötig. Bitte in der Anmerkung nennen, wer die führende Liste pflegt.","raci":{"ARCH":"A","FB":"R","MW":"C"},"ref":"FS-01, FS-02, FS-06","dependsOn":[]}],"comparison":{"heading":"Die zwei Entwürfe","caption":"Schema, kein Abbild. Die Szenarien dieser Seite beschreiben Entwurf A.","cards":[{"title":"Entwurf A · über die Adresse","blocks":[{"type":"bar","items":[{"text":"PLZ"},{"text":"Ort"},{"text":"Ortsteil"},{"text":"Steuergruppe ermitteln","primary":true}]},{"type":"bar","items":[{"text":"Von"},{"text":"Bis"},{"text":"Steuergruppe ▾"},{"text":"☐ Steuerbox"},{"text":"☐ FRE"}]},{"type":"box","lines":["Tabelle: Steuerhandlungen aller Steuergruppen","Datum · Uhrzeit · Steuergruppe · Steuereinrichtung · Status · Leistung · Grund"]}]},{"title":"Entwurf B · über die Kennung der Anlage","blocks":[{"type":"bar","items":[{"text":"Von"},{"text":"Bis"},{"text":"SR-ID"}]},{"type":"box","lines":["Tabelle: Steuerhandlungen der eigenen Anlage","Datum · Uhrzeit · SR-ID · Status · Leistung · Grund"]},{"type":"bar","items":[{"text":"Herunterladen","primary":true}]}]}]},"extraRolesNote":"Weitere Stelle, falls Entwurf B (SR-ID) gilt: Datenschutz und Informationssicherheit, weil dann Daten einer einzelnen Anlage ohne Anmeldung abrufbar wären.","missing":[["Epic, Anhang (Abbildung unter „Middleware“)","Product Owner","Kann die Frage new-13a beantworten"],["Wiki-Seite mit der grundlegenden Dokumentation","Product Owner","Grundlagen der heutigen Anwendung"],["Story zu den Filteroptionen","Product Owner","Im Wiki-Export genannt"],["Prozessbeschreibung zum Steuerbox-Rollout (liegt nur als unlesbares Bild vor)","Fachbereich (Steuerbox-Rollout)","Kann die Fragen new-5a und new-5b betreffen"],["Beispieldatei der Steuerbox-CSV","Fachbereich (Systemführung)","Frage new-2a"]],"outOfScope":["SR-ID-Konzept (Entwurf B): eigener Use Case mit SR-ID-Eingabe, „Herunterladen“, Leerzustand und „Zu den FAQ“. Hängt an Frage new-1.","Segmentierter Balken für die Leistungsstufen (100 - 60 - 30 - 0): als Idee erledigt, „in einer V2 oder V3“.","Einträge eines Tages je Steuergruppe zusammenfassen: vom Design ausgeschlossen.","Farbunterschied zwischen 100 % und 30 % abgeregelt: als Idee erledigt.","Sortierung durch den Nutzer: als Idee erledigt; der Entwurf zeigt keine.","Trennung des Epics in FRE und Steuerbox (Kommentar im Epic): Planung, kein Verhalten."],"sources":["Epic: Zielsetzung, Teil 1 (FRE), Teil 2 (Steuerbox), Stakeholder.","Entwurfsdatei: Entwurf A, im Epic verlinkt; Entwurf B, SR-ID; Kommentare beider Entwürfe.","Wiki-Seite zu den Filteroptionen.","Testdaten der FRE-Abholung (drei Zeilen, keine Steuerbox-Zeile).","Die heutige Anwendung (Frontend und Backend), für alles mit dem Stand „gebaut“."],"glossary":[["Steuerhandlung","Ein Befehl an eine Steuergruppe: Abregelung auf eine Stufe oder Freigabe. In der Tabelle eine Zeile."],["Steuergruppe","Gruppe von Anlagen, die gemeinsam gesteuert werden. Bisher in der Anwendung „Region“ oder „Schaltgruppe“."],["Steuereinrichtung","Das Gerät an der Anlage: Funkrundsteuerempfänger (FRE) oder Steuerbox."],["Middleware","Das System, das die gelieferten CSV-Dateien liest und die Steuerhandlungen an die Anwendung meldet."],["Thema, Teilfrage","Ein Thema ist eine offene Stelle oder eine nicht nachweisbare Aussage des Feature-Sets. Eine Teilfrage ist der Teil davon, der sich mit einer Auswahl beantworten lässt."],["gebaut / neu","„gebaut“: Die heutige Anwendung verhält sich schon so. „neu“: Entschieden, noch zu bauen."]]}}</script>
+<script type="application/json" id="spec-data">{"context":{"$schema":"../../schema/context.schema.json","lang":"de","org":"Anonymisiertes Beispiel","assignmentNote":"Die Zuordnung ist ein Vorschlag. Keine Quelle legt fest, wer welche Frage entscheidet. Fachliche Anforderungen, Systemführung und Steuerbox-Rollout sind hier eine Rolle: Fachbereich.","constraints":["Eine KI setzt die Spezifikation nach Freigabe um – offene Lücken müssen vorab geschlossen sein.","Das Plattform-Team erhält keine fachlichen Anforderungsfragen (nur Einbindung bei Build- oder Deployment-Änderungen)."],"parties":[{"id":"FB","name":"Fachbereich","short":"Fachbereich","color":"#7b3fb5","role":"Fachseite: Fachliche Anforderungen, Systemführung Datenübermittlung, Steuerbox-Rollout","job":"Entscheidet, was der Anlagenbetreiber sieht und versteht. Liefert die Fakten zu Daten und Steuergruppen: Format, Stufen, Gründe, Takt, Namen.","isPlatform":false},{"id":"PO","name":"Product Owner","short":"PO","color":"#1c6dd0","role":"Product Owner","job":"Entscheidet Umfang und Bedienverhalten, wo ein Vorschlag vorliegt und kein fachlicher Inhalt betroffen ist.","isPlatform":false},{"id":"ARCH","name":"Architekt","short":"Architekt","color":"#0e7c86","role":"IT-Architekt","job":"Entscheidet Schnittstellen, Datenwege und Datenmodell.","isPlatform":false},{"id":"DEV","name":"Umsetzung","short":"Umsetzung","color":"#c2307a","role":"Umsetzung der Anwendung (Frontend und Backend)","job":"Liefert den Stand des gebauten Verhaltens aus dem Code und die Machbarkeit. Entscheidet keine Frage.","isPlatform":false},{"id":"MW","name":"Middleware","short":"Middleware","color":"#8d5a2b","role":"Middleware","job":"Liefert die Abbildungsregeln von der CSV auf den Aufruf an das Backend.","isPlatform":false},{"id":"UX","name":"UX / Design","short":"UX","color":"#5f6b7a","role":"Design (Entwurf)","job":"Arbeitet Platzierung und Darstellung aus, wenn die Entscheidung gefallen ist.","isPlatform":false},{"id":"PLAT","name":"Plattform-Team","short":"Plattform","color":"#5c7a1f","role":"Zentrales Plattform-Team (Pipeline, Build und Deployment)","job":"Entscheidet und beantwortet keine Frage dieses Dokuments. Hat im Pull Request das letzte Wort, sobald sich die Build- oder Deployment-Konfiguration ändert.","isPlatform":true}]},"spec":{"$schema":"../../schema/spec.schema.json","id":"steuerbox-uebersicht","logo":"SB","brand":"Steuerbox","subtitle":"Anonymisiertes Beispiel","title":"Anzeige von Steuerhandlungen: Erweiterung um Steuerboxen","lead":"Anonymisiertes Praxisbeispiel (25 Themen, 40 geschlossene Teilfragen). Namen, Orte und Kennungen sind ersetzt; Entwurf A und B sind über die Leitfrage new-1 verknüpft.","spec":{"file":"feature-set-steuerbox.md","version":"0.2.0","date":"26.11.2026","openCount":22,"unprovableCount":5},"groups":[{"id":"g","title":"Grundsatz"},{"id":"uc1","badge":"UC1","title":"Steuergruppe über die Adresse ermitteln"},{"id":"uc2","badge":"UC2","title":"Regelungen einsehen"},{"id":"uc3","badge":"UC3","title":"Regelungen filtern"},{"id":"uc4","badge":"UC4","title":"Steuerhandlungen bereitstellen"}],"topics":{"N-FS05":"Maß für „verständlich“, „korrekt“ und „konsistent“","K-01":"Steuereinrichtung beim Ermitteln, Ausgabe des Ergebnisses","new-3":"Leistungsstufen und Status","new-14":"Zeitpunkt und Zeitzone","K-07":"Filter nach Steuereinrichtung","new-9":"Verhalten der Checkboxen","new-8":"Verhalten des Zeitraumfilters Von/Bis","new-2":"Lieferung der Steuerbox-Daten","new-5":"Steuergruppen der Steuerbox","new-13":"Abbildung der CSV, Schreibweise der Gruppennamen"},"questions":[{"id":"new-1","group":"g","topic":null,"title":"Welcher Entwurf gilt?","question":"Welcher Entwurf ist die Grundlage für die Umsetzung?","context":"Das Epic verlinkt Entwurf A: Adresse eingeben, Steuergruppe ermitteln, Tabelle aller Steuergruppen. Die neuesten Kommentare hängen an Entwurf B: SR-ID eingeben, Steuerhandlungen der eigenen Anlage, Herunterladen. Keine Quelle sagt, welcher gilt. Alle Szenarien dieser Seite beschreiben Entwurf A.","options":["Entwurf A: Ermittlung über die Adresse (PLZ, Ort, Ortsteil), Tabelle aller Steuergruppen mit Filtern","Entwurf B: Eingabe der SR-ID (Steuerbare Ressource), Steuerhandlungen der eigenen Anlage, Herunterladen","Beide: Entwurf A jetzt, Entwurf B als spätere Ausbaustufe"],"proposal":null,"reason":"Kein Vorschlag: Die Quellen widersprechen sich. Bei Entwurf B entfallen Use Case 1 und alle Fragen mit der Marke „nur Entwurf A“. Dafür entstehen neue Fragen: Daten je Anlage statt je Steuergruppe, und Zugriff ohne Anmeldung auf die Daten einer einzelnen Anlage. Dann sind Datenschutz und Informationssicherheit einzubinden.","raci":{"FB":"R","PO":"A","UX":"C","ARCH":"C","DEV":"I","MW":"I"},"ref":"alle","dependsOn":[]},{"id":"new-12","group":"g","topic":null,"title":"Heutiges Verhalten ohne schriftliche Anforderung beibehalten?","question":"Die heutige Anwendung zeigt Verhalten, das in keiner Anforderung steht. Soll es so bleiben?","context":"Diese Punkte sind seit Teil 1 in Betrieb. Sie stehen nur im Code, nicht im Epic und nicht im Entwurf.","details":{"summary":"Welche Punkte sind das?","items":["Der Button zum Ermitteln ist gesperrt, solange PLZ, Ort oder Ortsteil leer ist.","Kein Treffer zur Adresse: Dialog „Keine Region gefunden“. Mehrere Treffer: der erste zählt.","Technischer Fehler: Dialog „Es ist ein technischer Fehler aufgetreten.“ Fehlertexte am Feld PLZ.","Ort und Ortsteil werden vorbelegt, wenn es zur PLZ nur einen gibt.","Die Tabelle ist nach Zeitpunkt sortiert, neueste Einträge zuerst.","Das Dropdown „Steuergruppe“ zeigt die Gruppen, die in der Tabelle vorkommen, und „Keine Auswahl“.","Jeder Status außer „freigegeben“ wird rot als „Abgeregelt“ gezeigt.","„Zurücksetzen“ leert auch das Adressformular.","Die Tabelle ist ohne Anmeldung abrufbar; nur die Middleware darf Einträge anlegen.","Legende unter der Tabelle, Kartenansicht auf dem Smartphone, Tabelle mit eigenem Scrollbereich.","Wiederholungsbefehl: Hat der neueste Eintrag einer Steuergruppe schon dieselbe Stufe, wird nichts gespeichert.","Grenzen der Eingabe: Gruppenname bis 100 Zeichen, Stufe 0 bis 100, Status bis 50 Zeichen."]},"options":["Ja: Alles bleibt wie heute, soweit der neue Entwurf es nicht ändert. In allen Texten wird „Region“ zu „Steuergruppe“.","Nein: Jeden Punkt einzeln entscheiden (bitte in der Anmerkung nennen, was sich ändern soll)"],"proposal":0,"reason":"Eine Einzelentscheidung erzeugt rund ein Dutzend neue Fragen zu Verhalten, das bisher niemand beanstandet hat.","raci":{"PO":"A","DEV":"R","FB":"C","UX":"C"},"ref":"FS-01, FS-06","dependsOn":[]},{"id":"N-FS05a","group":"g","topic":"N-FS05","title":"Woran wird „verständlich“ und „korrekt“ gemessen?","question":"Das Epic verlangt eine „verständliche, filterbare und korrekte Darstellung“. Woran wird das bei der Abnahme geprüft?","context":"Ohne Maß ist die Aussage nicht prüfbar (FS-05, Nicht nachweisbar).","options":["Abnahme gegen den Entwurf durch die Fachseite","Nutzertest mit Anlagenbetreibern und einer Zielquote (bitte Quote nennen)"],"proposal":0,"reason":"Ohne neue Daten und ohne Testpersonen prüfbar.","raci":{"PO":"A","FB":"C","UX":"I"},"ref":"FS-05","dependsOn":[]},{"id":"N-FS05b","group":"g","topic":"N-FS05","title":"Was heißt „konsistent“ für FRE und Steuerbox?","question":"Das Epic verlangt, Steuerhandlungen aus FRE und Steuerboxen „konsistent“ einzusehen. Was muss dafür gleich sein?","context":"Ohne Maß ist die Aussage nicht prüfbar (FS-05, Nicht nachweisbar).","options":["Dieselbe Tabelle mit denselben Spalten für beide Steuereinrichtungen, wie der Entwurf sie zeigt","Eine eigene Liste von Merkmalen (bitte nennen)"],"proposal":0,"reason":"Das prüfen die Szenarien FS-03.1 und FS-05.4-b dann schon.","raci":{"PO":"A","FB":"C"},"ref":"FS-05","dependsOn":[]},{"id":"K-01-a","group":"uc1","topic":"K-01","title":"Auswahl der Steuereinrichtung beim Ermitteln","question":"Wählt der Anlagenbetreiber im oberen Block zusätzlich seine Steuereinrichtung (FRE oder Steuerbox), bevor er die Steuergruppe ermittelt?","context":"Die Fachseite hat das im Entwurf als nötig genannt. Der Entwurf zeigt es nicht, eine Antwort des Designs fehlt.","options":["Ja, als Pflichtauswahl vor „Steuergruppe ermitteln“","Ja, aber freiwillig: Ohne Auswahl werden die Steuergruppen beider Steuereinrichtungen ermittelt","Nein, die Auswahl entfällt"],"proposal":0,"reason":"Laut Epic bilden Steuerboxen eigene Steuergruppen. Eine Adresse allein bestimmt die Gruppe dann nicht.","raci":{"FB":"A","UX":"R","PO":"C","DEV":"I"},"ref":"FS-01, FS-03","dependsOn":["new-5b"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"K-01-b","group":"uc1","topic":"K-01","title":"Ausgabe der ermittelten Steuergruppe","question":"Wie erfährt der Anlagenbetreiber, welche Steuergruppe ermittelt wurde?","context":"Heute wird die ermittelte Gruppe in den Filter der Tabelle übernommen. Die Fachseite fragt: „Auto-Fill im unteren Bereich?“","options":["Übernahme in den Filter „Steuergruppe“ der Tabelle (wie heute)","Übernahme in den Filter und zusätzlich als Text im oberen Block, zum Beispiel „Ihre Steuergruppe: Nord“","Nur als Text im oberen Block, ohne Übernahme in den Filter"],"proposal":0,"reason":"Ist gebaut und entspricht dem Vorschlag der Fachseite.","raci":{"PO":"A","UX":"R","FB":"C","DEV":"I"},"ref":"FS-01","dependsOn":[],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-11","group":"uc1","topic":null,"title":"Ort und Ortsteil: Auswahl oder freie Eingabe?","question":"Sind Ort und Ortsteil eine Auswahlliste oder freie Eingabefelder?","context":"Heute: Auswahl aus den Orten und Ortsteilen, die es zur PLZ gibt. Der Entwurf zeichnet Eingabefelder ohne Auswahlpfeil.","options":["Auswahlliste (wie heute)","Freie Eingabe (wie gezeichnet)"],"proposal":0,"reason":"Die Steuergruppe wird nur bei genau gleicher Schreibweise gefunden. Eine Auswahl verhindert Tippfehler.","raci":{"PO":"A","UX":"C","DEV":"C","FB":"I"},"ref":"FS-01","dependsOn":[],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"K-06","group":"uc1","topic":null,"title":"Straße als weiteres Adressfeld","question":"Braucht die Ermittlung zusätzlich die Straße?","context":"Stand der Fachseite: „das braucht es voraussichtlich nicht“. Eine endgültige Entscheidung steht nicht im Thread.","options":["Nein: PLZ, Ort und Ortsteil genügen","Ja: Straße als freiwilliges Feld"],"proposal":0,"reason":"Entspricht dem Stand der Fachseite. Voraussetzung: Auch die Steuerbox-Gruppen lassen sich über PLZ, Ort und Ortsteil zuordnen.","raci":{"PO":"A","FB":"C"},"ref":"FS-01","dependsOn":["new-5b"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"K-04","group":"uc1","topic":null,"title":"Hilfe „Welche Steuereinrichtung habe ich?“","question":"Bekommt der Anlagenbetreiber eine Hilfe, um FRE und Steuerbox zu unterscheiden, und in welcher Form?","context":"Vorschlag der Fachseite: Foto-Popup im oberen Block, Bild A Steuerbox, Bild B FRE. Design und Fachseite sind sich seit dem Austausch einig: eine visuelle Hilfe, keine langen Texte.","options":["Foto-Popup im oberen Block: Bild A Steuerbox, Bild B FRE, wenig Text","Info-Symbol (i) an den Checkboxen „Steuerbox“ und „FRE“","Nicht in dieser Ausbaustufe"],"proposal":0,"reason":"Vorschlag der Fachseite. Bitte in der Anmerkung nennen, wer die beiden Fotos liefert.","raci":{"FB":"A","UX":"R","PO":"C","DEV":"I"},"ref":"FS-03","dependsOn":[],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-6","group":"uc2","topic":null,"title":"Grund der Steuerhandlung","question":"Welche Gründe kann die Spalte „Grund“ zeigen, und woher kommen sie?","context":"Entschieden: Der Grund bleibt sichtbar, „es gibt auch andere Begründungen“. Heute steht fest „Engpass“ in der Anwendung; die gelieferten Daten haben kein Feld dafür. Die FRE-Testdaten enthalten den Text „EEG-Regelung“; ob das der Grund ist, ist nicht belegt.","options":["Der Grund kommt je Steuerhandlung aus den gelieferten Daten; die Systemführung nennt die möglichen Werte","Fester Text „Engpass“ wie heute, bis die Daten einen Grund enthalten","Feste Liste von Gründen, die die Fachseite vorgibt (bitte in der Anmerkung nennen)"],"proposal":0,"reason":"Ein fester Text kann „andere Begründungen“ nicht zeigen.","raci":{"FB":"AR","MW":"C","DEV":"I"},"ref":"FS-02","dependsOn":[]},{"id":"K-03","group":"uc2","topic":null,"title":"Hinweis zur Steuerbarkeit","question":"Wo steht der Hinweis zur Steuerbarkeit (Wechselrichter, Stufen 60 / 30 / 0 %)?","context":"Der Entwurf zeigt ihn im oberen Block. Vorschlag der Fachseite: aus der Anwendung nehmen und als Infobox der Website unter die Anwendung setzen, mit eigenem Text und ohne Verweis auf die FAQ. Dazu der Hinweis: „Erzeugung“ statt „Einspeisung“.","options":["Als Infobox der Website (CMS) unter der Anwendung; der Text liegt bei der Fachseite","Im oberen Block der Anwendung, wie gezeichnet","In der Anwendung unter der Tabelle, fest eingebaut"],"proposal":0,"reason":"Vorschlag der Fachseite. Der Text lässt sich dann ohne neue Version der Anwendung ändern.","raci":{"FB":"A","UX":"C","PO":"C","DEV":"I"},"ref":"FS-05","dependsOn":[]},{"id":"new-3a","group":"uc2","topic":"new-3","title":"Leistungsstufen","question":"Auf welche Stufen kann eine Anlage geregelt werden, und gelten sie für FRE und Steuerbox gleich?","context":"Hinweistext der Fachseite: 60 / 30 / 0 %. Entwurf: 0, 30, 60, 100. Fachseite: „100 - 60 - 30 - 0“.","options":["100 / 60 / 30 / 0 für FRE und Steuerbox","Steuerbox: 100 / 60 / 30 / 0; FRE: andere Stufen (bitte nennen)","Andere Stufen (bitte nennen)"],"proposal":0,"reason":"Drei Stellen nennen dieselben Werte.","raci":{"FB":"AR","MW":"C","DEV":"I"},"ref":"FS-02","dependsOn":[]},{"id":"new-3b","group":"uc2","topic":"new-3","title":"Wer bildet Status und Stufe einer Steuerbox-Steuerhandlung?","question":"Wer setzt für eine Steuerbox-Steuerhandlung die Werte „Status“ (abgeregelt / freigegeben) und „Stufe“?","context":"Bei FRE setzt die Middleware beide Werte. Die Regel dafür steht in keiner Quelle (siehe new-13a).","options":["Die Middleware bildet beide Werte, wie bei FRE","Die Datenquelle liefert beide Werte fertig","Das Backend leitet den Status aus der Stufe ab (100 = freigegeben, sonst abgeregelt)"],"proposal":0,"reason":"Gleicher Weg wie bei FRE, keine Änderung am Backend.","raci":{"ARCH":"A","MW":"R","FB":"C","DEV":"C"},"ref":"FS-02","dependsOn":["new-13a"]},{"id":"new-7","group":"uc2","topic":null,"title":"„Steuerbox/FRE“ in einer Zelle, „100“ als Grund","question":"Der Entwurf enthält unterhalb des sichtbaren Bereichs zwei Zeilen mit „Steuerbox/FRE“ in einer Zelle und „100“ in der Spalte Grund. Haben sie eine Bedeutung?","context":"Entschieden: In der Spalte Steuereinrichtung steht „entweder FRE oder Steuerbox“.","options":["Nein, das sind Reste des Entwurfs","Ja (bitte die Bedeutung nennen)"],"proposal":0,"reason":"Die Zeilen widersprechen der Entscheidung zur Spalte Steuereinrichtung und sind im Entwurf abgeschnitten.","raci":{"PO":"A","UX":"R"},"ref":"FS-02, FS-03","dependsOn":[],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"K-08","group":"uc2","topic":null,"title":"Laufende Steuerungen kennzeichnen","question":"Sollen gerade laufende Steuerungen in der Tabelle gekennzeichnet werden, zum Beispiel durch einen Punkt in einer Zusatzspalte?","context":"Frage der Fachseite, bisher ohne Antwort. Das System speichert Ereignisse, keinen Zustand: „laufend“ ließe sich nur daraus ableiten, dass der neueste Eintrag einer Steuergruppe „abgeregelt“ ist.","options":["Ja: Kennzeichnung am neuesten Eintrag einer Steuergruppe, solange er „abgeregelt“ ist","Nein, nicht in dieser Ausbaustufe","Ja, aber erst, wenn die Daten zeitnah geliefert werden"],"proposal":1,"reason":"Bei täglicher Lieferung (Stand FRE laut Epic) ist „gerade laufend“ bis zu einem Tag alt und kann falsch sein. Das ist eine Schlussfolgerung, kein Beleg; die Antwort auf new-2c kann sie ändern.","raci":{"PO":"A","DEV":"R","FB":"C","ARCH":"C"},"ref":"FS-05","dependsOn":["new-2c"]},{"id":"K-05","group":"uc2","topic":null,"title":"Zeilen abwechselnd hinterlegen","question":"Werden die Tabellenzeilen abwechselnd hinterlegt?","context":"Der Entwurf zeigt es. Der Kommentar dazu ist offen.","options":["Ja, wie gezeichnet","Nein"],"proposal":0,"reason":"Der Entwurf zeigt es bereits.","raci":{"PO":"A","UX":"C"},"ref":"FS-05","dependsOn":[]},{"id":"new-14a","group":"uc2","topic":"new-14","title":"Zeitpunkt aus der CSV","question":"Welches Feld der CSV übernimmt die Middleware als Zeitpunkt?","context":"In den Testdaten steht Feld 3 („2025-10-03 17:04:23“) in UTC+1; Feld 2 (1759507463) ist derselbe Moment als eindeutige Zahl. Die gesetzliche Zeit an diesem Tag war UTC+2. Das Backend speichert den Zeitpunkt ohne Zeitzone.","options":["Feld 2 (Unix-Zeit, eindeutig)","Feld 3 (Ortszeit ohne Zone)"],"proposal":0,"reason":"Feld 3 weicht in den Testdaten im Sommer um eine Stunde von der gesetzlichen Zeit ab.","raci":{"ARCH":"A","MW":"R","DEV":"C"},"ref":"FS-06","dependsOn":[]},{"id":"new-14b","group":"uc2","topic":"new-14","title":"Zeitzone von Datum und Uhrzeit","question":"In welcher Zeitzone zeigt die Anwendung Datum und Uhrzeit?","context":"Heute: in der Zeitzone des Geräts. Ein Gerät mit anderer Zeitzone zeigt eine andere Uhrzeit und gegebenenfalls ein anderes Datum.","options":["Immer deutsche gesetzliche Zeit (MEZ / MESZ), unabhängig vom Gerät","Zeitzone des Geräts (wie heute)"],"proposal":0,"reason":"Die Steuerhandlung findet im Versorgungsgebiet statt. Sonst liefert auch der Filter Von/Bis je nach Gerät andere Zeilen.","raci":{"PO":"A","ARCH":"R","DEV":"C","FB":"I"},"ref":"FS-01, FS-04, FS-05","dependsOn":["new-14a"]},{"id":"K-07-a","group":"uc3","topic":"K-07","title":"Wird der Filter gebraucht?","question":"Wird der Filter nach Steuereinrichtung (Checkboxen „Steuerbox“ und „FRE“) gebraucht?","context":"Design: „Dann könnte man hinterfragen, ob man es überhaupt braucht.“ Fachseite: „Ich vermute, dass wir es brauchen, falls gleiche regionale Benennungen erfolgen.“ Die Spalte „Steuereinrichtung“ selbst ist entschieden.","options":["Ja, der Filter bleibt","Nein, die Spalte „Steuereinrichtung“ genügt","Erst entscheiden, wenn die Namen der Steuerbox-Gruppen feststehen"],"proposal":0,"reason":"Der Filter funktioniert unabhängig von der Benennung. Mit „Ja“ gelten die Szenarien FS-03.2 bis FS-03.4 ohne Vorbehalt.","raci":{"FB":"A","UX":"C","PO":"C"},"ref":"FS-03","dependsOn":["new-5a"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"K-07-b","group":"uc3","topic":"K-07","title":"Platz der Checkboxen","question":"Stehen die Checkboxen „Steuerbox“ und „FRE“ vor oder rechts vom Dropdown „Steuergruppe“?","context":"Der Entwurf zeigt sie rechts. Die Fachseite schlägt vor, sie davor zu setzen, „da ja so die Auswahl reduziert wird“.","options":["Vor dem Dropdown „Steuergruppe“","Rechts vom Dropdown (wie gezeichnet)"],"proposal":0,"reason":"Passt zu new-9b: Die Checkbox schränkt die Auswahl im Dropdown ein, also steht sie davor.","raci":{"PO":"A","UX":"R","FB":"C"},"ref":"FS-03","dependsOn":["K-07-a"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-9a","group":"uc3","topic":"new-9","title":"Keine Checkbox angehakt","question":"Was zeigt die Tabelle, wenn weder „Steuerbox“ noch „FRE“ angehakt ist?","context":"Der Entwurf zeigt beide Checkboxen leer und Zeilen beider Steuereinrichtungen. Seine Daten sind aber kein Filterergebnis.","options":["Alle Zeilen (kein Filter)","Keine Zeile"],"proposal":0,"reason":"So zeigt es der Entwurf.","raci":{"PO":"A","UX":"C"},"ref":"FS-03","dependsOn":["K-07-a"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-9b","group":"uc3","topic":"new-9","title":"Wirkung der Checkboxen auf das Dropdown","question":"Ändern die Checkboxen die Auswahl im Dropdown „Steuergruppe“?","context":"Die Fachseite geht davon aus („da ja so die Auswahl reduziert wird“).","options":["Ja: Das Dropdown zeigt nur Steuergruppen der angehakten Steuereinrichtung","Nein: Das Dropdown zeigt immer alle Steuergruppen"],"proposal":0,"reason":"Entspricht der Erwartung der Fachseite.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-03","dependsOn":["K-07-a"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"K-02","group":"uc3","topic":null,"title":"Bisheriger Statusfilter","question":"Darf der heutige Filter nach Status („Abgeregelt“ / „Freigegeben“) entfallen?","context":"Der neue Entwurf enthält ihn nicht. Begründung des Designs: Abregelung und Freigabe gehören zusammen; ein Filter nach nur einem Status nimmt Einträge aus dem Verlauf und ändert, wie er zu lesen ist. Die Fachseite wollte das abklären.","options":["Ja, der Statusfilter entfällt","Nein, der Statusfilter bleibt"],"proposal":0,"reason":"Die Begründung des Designs ist unwidersprochen.","raci":{"FB":"A","UX":"C","PO":"I"},"ref":"FS-01","dependsOn":[]},{"id":"new-8a","group":"uc3","topic":"new-8","title":"Grenzen","question":"Zählen die Tage „Von“ und „Bis“ selbst zum Zeitraum?","context":"Entschieden ist nur: Zeitraum „von“ - „bis“. Die Szenarien FS-04.1 und FS-04.2 prüfen deshalb keinen Grenztag.","options":["Ja: 18.04. bis 10.08. zeigt auch Einträge vom 18.04. und vom 10.08.","Nein: Die Grenztage zählen nicht mit"],"proposal":0,"reason":"So liest ein Anlagenbetreiber „von … bis“.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8b","group":"uc3","topic":"new-8","title":"Vorbelegung","question":"Womit sind „Von“ und „Bis“ beim Öffnen der Seite belegt?","context":"Heute gibt es keinen Datumsfilter; die Tabelle zeigt alle Einträge.","options":["Beide Felder leer, alle Einträge sichtbar","Die letzten 30 Tage","Das laufende Kalenderjahr"],"proposal":0,"reason":"Entspricht dem heutigen Verhalten.","raci":{"PO":"A","UX":"C","FB":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8c","group":"uc3","topic":"new-8","title":"Nur ein Datum","question":"Was gilt, wenn nur „Von“ oder nur „Bis“ gefüllt ist?","context":"","options":["Erlaubt: nur „Von“ = ab diesem Tag, nur „Bis“ = bis zu diesem Tag","Der Filter wirkt erst, wenn beide Felder gefüllt sind"],"proposal":0,"reason":"Ein Feld weniger auszufüllen, kein Sonderfall für den Nutzer.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8d","group":"uc3","topic":"new-8","title":"„Von“ liegt nach „Bis“","question":"Was geschieht, wenn „Von“ nach „Bis“ liegt?","context":"","options":["Fehlermeldung am Feld, die Tabelle bleibt unverändert","Der Kalender lässt diese Auswahl nicht zu","Keine Meldung, die Tabelle ist leer"],"proposal":0,"reason":"Gilt auch, wenn das Datum über die Tastatur eingegeben wird.","raci":{"PO":"A","UX":"C","DEV":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-8e","group":"uc3","topic":"new-8","title":"„Zurücksetzen“","question":"Leert „Zurücksetzen“ auch „Von“ und „Bis“?","context":"Heute leert „Zurücksetzen“ alle Filter.","options":["Ja","Nein, nur Steuergruppe und Steuereinrichtung"],"proposal":0,"reason":"Entspricht dem heutigen Verhalten.","raci":{"PO":"A","UX":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-10","group":"uc3","topic":null,"title":"Anzahl der Einträge bei gesetztem Filter","question":"Zählt „N Einträge“ die gefilterten oder alle Einträge?","context":"Entschieden ist nur der Fall ohne Filter (FS-05.5).","options":["Die gefilterten Einträge","Immer alle Einträge"],"proposal":0,"reason":"Die Zahl beschreibt dann, was die Tabelle zeigt.","raci":{"PO":"A","UX":"C"},"ref":"FS-05","dependsOn":[]},{"id":"N-FS04","group":"uc3","topic":null,"title":"Reichen diese Filter?","question":"Das Epic nennt „eingeschränkte Filtermöglichkeiten“ als Mangel. Ist er mit den Filtern des Entwurfs behoben?","context":"Ohne Maß ist die Aussage nicht prüfbar (FS-04, Nicht nachweisbar). Kommentar am Entwurf: „Anforderung war die Integration der Steuergruppe und Datum filterung.“","options":["Ja: Von/Bis, Steuergruppe und Steuereinrichtung sind das Maß","Nein: weitere Filter (bitte nennen)"],"proposal":0,"reason":"So nennt der Kommentar am Entwurf die Anforderung.","raci":{"PO":"A","FB":"C"},"ref":"FS-04","dependsOn":[]},{"id":"new-2a","group":"uc4","topic":"new-2","title":"Format","question":"In welchem Format liefert die Steuerbox-Quelle die Steuerhandlungen, und gibt es eine Beispieldatei?","context":"Epic: Die Daten kommen „über CSV-Dateien, die regelmäßig bereitgestellt werden“, „aus einer separaten Datenquelle“. Format und Beispiel fehlen. Für FRE liegen drei Testzeilen vor.","options":["Gleiches Format wie die FRE-CSV","Anderes Format: Beispieldatei und Feldbeschreibung werden geliefert (bitte Ablageort nennen)","Steht noch nicht fest (bitte Termin nennen)"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage. Ohne Beispieldatei gibt es für die Steuerbox kein prüfbares Szenario.","raci":{"FB":"R","ARCH":"A","MW":"C","DEV":"C"},"ref":"FS-02","dependsOn":[]},{"id":"new-2b","group":"uc4","topic":"new-2","title":"Weg ins Backend","question":"Auf welchem Weg kommen die Steuerbox-Daten ins Backend?","context":"FRE heute: Die Middleware liest die CSV und sendet je Steuerhandlung einen Aufruf mit Zeitpunkt, Gruppe, Stufe und Status. Das Backend liest keine CSV und hat keinen Zeitplan.","options":["Wie FRE: über die Middleware und denselben Aufruf","Eigene Schnittstelle für Steuerbox-Daten","Anderer Weg (bitte nennen)"],"proposal":0,"reason":"Der Weg läuft bereits; das Backend bleibt bis auf das Feld Steuereinrichtung gleich. Eine eigene Schnittstelle kann die Deployment-Konfiguration ändern; dann ist das Plattform-Team einzubinden.","raci":{"ARCH":"A","MW":"R","DEV":"C","FB":"I","PLAT":"C"},"ref":"FS-02","dependsOn":["new-2a"]},{"id":"new-2c","group":"uc4","topic":"new-2","title":"Takt","question":"Wie schnell nach einer Steuerhandlung der Steuerbox muss sie in der Anwendung sichtbar sein?","context":"Epic: „regelmäßig bereitgestellt“, ohne Takt. Für FRE nennt das Epic eine „tägliche Abholung“.","options":["Täglich, wie bei FRE","Mit festem Verzug (bitte Minuten oder Stunden nennen)"],"proposal":0,"reason":"Der FRE-Weg läuft schon so. Die Systemführung bestätigt, ob die Quelle das liefern kann.","raci":{"FB":"AR","MW":"C","PO":"C"},"ref":"FS-02","dependsOn":[]},{"id":"N-FS06","group":"uc4","topic":null,"title":"Wo wird der Takt geprüft?","question":"An welcher Stelle wird geprüft, dass die Daten im vereinbarten Takt ankommen?","context":"Die Middleware liegt nicht im Repository, das Backend hat keinen Zeitplan (FS-06, Nicht nachweisbar).","options":["In der Middleware; im Backend gibt es dazu keinen Test","Das Backend meldet, wenn länger als ein Tag kein Eintrag ankommt"],"proposal":0,"reason":"Die Middleware steuert den Takt; nichts Neues zu bauen. Eine Meldung im Backend braucht Überwachung auf der Plattform; dann ist das Plattform-Team einzubinden.","raci":{"ARCH":"A","MW":"R","DEV":"I","PLAT":"C"},"ref":"FS-06","dependsOn":[]},{"id":"new-4","group":"uc4","topic":null,"title":"Steuereinrichtung im Datensatz","question":"Wie erfährt das Backend, ob eine Steuerhandlung von einer FRE oder einer Steuerbox stammt?","context":"Heute hat ein Eintrag kein Feld dafür.","options":["Neues Feld „Steuereinrichtung“ im Aufruf; die Middleware setzt es je Quelle; bestehende Einträge gelten als FRE","Ableitung aus dem Namen der Steuergruppe","Getrennte Schnittstellen je Quelle"],"proposal":0,"reason":"Funktioniert auch, wenn FRE- und Steuerbox-Gruppen gleich heißen (new-5a).","raci":{"ARCH":"A","DEV":"R","MW":"C"},"ref":"FS-02, FS-03","dependsOn":["new-2b"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-5a","group":"uc4","topic":"new-5","title":"Namen","question":"Können Steuergruppen der Steuerbox denselben Namen haben wie Steuergruppen der FRE?","context":"Der Entwurf zeigt „Nord“ für beide. Stand: Die Steuergruppen der Steuerbox und ihre Benennung stehen noch nicht fest.","options":["Nein, die Namen überschneiden sich nie","Ja, gleiche Namen sind möglich","Steht noch nicht fest (bitte Termin nennen)"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage.","raci":{"FB":"AR","ARCH":"I"},"ref":"FS-02","dependsOn":[],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-5b","group":"uc4","topic":"new-5","title":"Zuordnung einer Adresse","question":"Wie wird eine Adresse einer Steuergruppe der Steuerbox zugeordnet?","context":"Heute (FRE): eine Steuergruppe je PLZ, Ort und Ortsteil, von Hand importiert aus einer Excel-Liste. Stand: Die Steuergruppen der Steuerbox und ihre Benennung stehen noch nicht fest.","options":["Wie bei FRE: Liste PLZ / Ort / Ortsteil → Steuergruppe, ergänzt um die Steuereinrichtung","Eigene Liste oder Datenquelle für Steuerboxen (bitte nennen)","Über die Adresse ist keine Zuordnung möglich","Steht noch nicht fest (bitte Termin nennen)"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage. Von der Antwort hängen die Auswahl der Steuereinrichtung und das Feld Straße ab (Use Case 1).","raci":{"FB":"R","ARCH":"A","DEV":"C"},"ref":"FS-01, FS-02","dependsOn":[],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-5c","group":"uc4","topic":"new-5","title":"Wiederholungsbefehl bei gleichen Namen","question":"Heute wird ein Eintrag nicht gespeichert, wenn der neueste Eintrag derselben Gruppe schon dieselbe Stufe hat. Soll dieser Vergleich die Steuereinrichtung einbeziehen?","context":"Der Vergleich betrachtet heute nur Gruppe und Stufe.","options":["Ja: Vergleich über Gruppe, Steuereinrichtung und Stufe","Nein: unverändert über Gruppe und Stufe"],"proposal":0,"reason":"Sonst geht eine Steuerbox-Steuerhandlung verloren, wenn eine gleichnamige FRE-Gruppe zuletzt dieselbe Stufe hatte.","raci":{"ARCH":"A","DEV":"R","MW":"C"},"ref":"FS-02, FS-06","dependsOn":["new-5a","new-4"],"mootWhen":{"id":"new-1","eq":"1","reason":"entfällt bei Entwurf B"}},{"id":"new-13a","group":"uc4","topic":"new-13","title":"Abbildungsregel der Middleware","question":"Nach welcher Regel bildet die Middleware aus einer CSV-Zeile die Werte Gruppe, Stufe und Status?","context":"Testdaten: „FRE Region S.“, „100%“. Beispiel im Epic: „Süd“, 100, „freigegeben“. Die Regel dazwischen steht in keiner Quelle; die Abbildung im Epic (ein Anhang) liegt nicht vor.","options":["Die Regel ist dokumentiert (bitte Ablageort nennen)","Die Regel steht nur im Code der Middleware; ein Auszug wird geliefert","Die Regel ist nicht bekannt"],"proposal":null,"reason":"Kein Vorschlag: Faktenfrage. Dieselbe Regel wird für die Steuerbox gebraucht.","raci":{"MW":"R","ARCH":"A","FB":"C","DEV":"I"},"ref":"FS-01, FS-02, FS-06","dependsOn":[]},{"id":"new-13b","group":"uc4","topic":"new-13","title":"Gleiche Schreibweise der Gruppennamen","question":"Wer stellt sicher, dass ein Gruppenname in den gelieferten Daten genauso geschrieben ist wie in der Adressliste?","context":"Die Anwendung findet die Zeilen einer Steuergruppe nur bei genau gleicher Schreibweise. Die Adressliste wird von Hand aus Excel importiert, die Namen der Steuerhandlungen bildet die Middleware.","options":["Eine führende Liste der Steuergruppen; Middleware und Adressliste übernehmen deren Schreibweise","Technischer Schlüssel je Steuergruppe statt des Namens","Wie heute: Abgleich von Hand"],"proposal":0,"reason":"Kein Umbau der Schnittstelle nötig. Bitte in der Anmerkung nennen, wer die führende Liste pflegt.","raci":{"ARCH":"A","FB":"R","MW":"C"},"ref":"FS-01, FS-02, FS-06","dependsOn":[]}],"comparison":{"heading":"Die zwei Entwürfe","caption":"Gegenüberstellung der beiden Konzepte aus Leitfrage new-1.","cards":[{"title":"Entwurf A · über die Adresse","summary":"Suche über PLZ, Ort und Ortsteil; Übersicht aller Steuerhandlungen je Steuergruppe.","bullets":["Filterleiste: PLZ, Ort, Ortsteil, Zeitraum, Steuergruppe sowie Checkboxen Steuerbox / FRE","Tabelle zeigt Steuerhandlungen aller Steuergruppen (Datum, Uhrzeit, Steuergruppe, Einrichtung, Status, Leistung, Grund)"]},{"title":"Entwurf B · über die Kennung der Anlage","summary":"Direktabruf über die individuelle SR-ID der Anlage mit Exportfunktion.","bullets":["Eingabe: Zeitraum (Von / Bis) und SR-ID der eigenen Anlage","Tabelle zeigt Steuerhandlungen der eigenen Anlage plus Aktion „Herunterladen“"]}]},"outOfScope":["SR-ID-Konzept (Entwurf B): eigener Use Case mit SR-ID-Eingabe, „Herunterladen“, Leerzustand und „Zu den FAQ“. Hängt an Frage new-1.","Segmentierter Balken für die Leistungsstufen (100 - 60 - 30 - 0): als Idee erledigt, „in einer V2 oder V3“.","Einträge eines Tages je Steuergruppe zusammenfassen: vom Design ausgeschlossen.","Farbunterschied zwischen 100 % und 30 % abgeregelt: als Idee erledigt.","Sortierung durch den Nutzer: als Idee erledigt; der Entwurf zeigt keine.","Trennung des Epics in FRE und Steuerbox (Kommentar im Epic): Planung, kein Verhalten."],"sources":["Epic: Zielsetzung, Teil 1 (FRE), Teil 2 (Steuerbox), Stakeholder.","Entwurfsdatei: Entwurf A, im Epic verlinkt; Entwurf B, SR-ID; Kommentare beider Entwürfe.","Wiki-Seite zu den Filteroptionen.","Testdaten der FRE-Abholung (drei Zeilen, keine Steuerbox-Zeile).","Die heutige Anwendung (Frontend und Backend), für alles mit dem Stand „gebaut“."]}}</script>
 <script type="application/json" id="saved">{}</script>
 <script>
 (function(){
@@ -156,158 +229,158 @@ var LANG=CTX.lang==='de'?'de':'en';
 
 var T={
  de:{
-  roleLabel:'Ansicht', allRoles:'Gesamt (alle Rollen)', allRolesLower:'alle Rollen',
-  interviewLabel:'Interview-Modus (Antworten für das Team erfassen)', interviewRoleLabel:'Fragen filtern nach',
-  interviewerNamePh:'Ihr Name (Interviewer / Moderator)',
-  interviewHint:'Das Dropdown filtert nur die Fragen. Antworten schließen Fragen direkt unter Ihrem Namen.',
-  facilitatorNameHint:'Hinweis: Bitte links Ihren Namen eintragen, damit Antworten im Interview-Modus als geklärt zählen.',
+  roleLabel:'Ihre Rolle', nameLabel:'Ihr Name', namePh:'Name (optional)',
+  allRoles:'Alle Rollen', allRolesLower:'alle Rollen',
+  facToggle:'Moderator-Modus', facActive:'Moderator-Modus aktiv',
+  interviewRoleLabel:'Fragen filtern nach',
+  interviewerNamePh:'Name des Moderators / Interviewers',
+  interviewHint:'Die Rollenauswahl filtert nur. Jede erfasste Antwort schließt die Frage direkt unter Ihrem Namen.',
+  facilitatorNameHint:'Bitte links den Namen des Moderators eintragen, damit Antworten im Moderator-Modus als geklärt zählen.',
   clarifiedByLabel:'Geklärt durch',
-  saveBtn:'Mit Antworten speichern', copyCodeBtn:'Antwort-Code kopieren', exportJsonBtn:'Als JSON exportieren', resetFormBtn:'Formular leeren', emailBtn:'Per E-Mail senden',
-  codeHint:'Antwort-Code kopiert: einfach in E-Mail, Teams oder Slack einfügen (kein Anhang nötig).',
-  roleHint:'Hinweis: Bitte links Ihre Rolle wählen, damit Ihre Entscheidungen eindeutig zugeordnet werden.',
-  staleCleared:function(n){return n+' Entwurfsantwort(en) wurden verworfen, weil sich die Optionen dieser Frage seit dem letzten Öffnen geändert haben.'},
-  savedDraft:function(hh){return 'Zwischenstand in diesem Browser gesichert, '+hh+' Uhr. Zum Weitergeben: „Mit Antworten speichern“.'},
-  noStorage:'Dieser Browser sichert keinen Zwischenstand. Bitte „Mit Antworten speichern“ nutzen.',
-  savedFile:function(fn){return 'Datei „'+fn+'“ erzeugt und gespeichert.'},
-  exportedJson:function(fn){return 'JSON-Datei „'+fn+'“ exportiert.'},
+  copyReplyBtn:'Antwort kopieren', saveBtn:'Als HTML-Datei speichern', resetFormBtn:'Zurücksetzen', emailBtn:'In E-Mail öffnen',
+  copyHint:'Antwort inkl. Code kopiert: einfach in E-Mail, Teams oder Slack einfügen.',
+  copyFail:'Zwischenablage blockiert — bitte die Textvorschau unten manuell markieren und kopieren.',
+  roleHint:'Tipp: Wählen Sie links Ihre Rolle, damit Ihre Entscheidungen eindeutig zugeordnet werden.',
+  staleCleared:function(n){return n+' Entwurfsantwort(en) wurden verworfen, weil sich die Optionen seit dem letzten Öffnen geändert haben.'},
+  savedDraft:function(hh){return 'Zwischenstand im Browser gesichert ('+hh+' Uhr). Zum Zurücksenden oben „Antwort kopieren“ oder „Als HTML-Datei speichern“ wählen.'},
+  noStorage:'Dieser Browser sichert keinen Zwischenstand. Bitte am Ende „Antwort kopieren“ oder „Als HTML-Datei speichern“ nutzen.',
+  savedFile:function(fn){return 'Datei „'+fn+'“ mit allen Antworten gespeichert.'},
   formCleared:'Formular wurde geleert.',
   loadedSaved:function(n){return 'Diese Datei enthält gespeicherte Antworten'+(n?' von '+n:'')+'.'},
-  navOverview:'Überblick', navUseCases:'Use Cases', navClarify:'Klärung',
-  navQuestions:'Offene Fragen', navRaci:'Zuständigkeiten', navAnswers:'Antworten', navSources:'Abgrenzung und Quellen',
-  navCountHint:function(r){return 'Zahlen: offene Teilfragen, '+r+'.'},
+  navOverview:'Überblick', navQuestions:'Offene Fragen', navRaci:'Zuständigkeiten', navAnswers:'Prüfen & Senden', navSources:'Abgrenzung & Quellen',
+  navCountHint:function(r){return 'Zähler: offene Fragen ('+r+').'},
   srcBasis:'Grundlage', srcVersion:'Version', srcDate:'Stand',
-  kpis:{uc:'Use Cases',sc:'Szenarien',built:'davon gebaut',tp:'Themen',open:'offen',sub:'offene Teilfragen von',norec:'davon ohne Vorschlag'},
-  numbersTitle:'Woher die Zahlen kommen',
-  numbersBody:function(specOpen,specNn,tpCount,qCount,recCount,norecCount){
-   return 'Das Dokument nennt '+specOpen+' offene Stellen'+(specNn?' und '+specNn+' nicht nachweisbare Aussagen':'')+'. Diese Seite führt dieselben Punkte als '+tpCount+' Themen. Kein Thema ist neu.</p><p>Ein Thema mit mehreren Fragen ist in Teilfragen zerlegt, damit jede mit einer Auswahl beantwortet ist: zusammen '+qCount+'. Für '+recCount+' davon liegt ein begründeter Vorschlag vor, der sich in einem Schritt übernehmen lässt. <a href="#fragen" data-norec="1">'+norecCount+' Teilfragen haben keinen Vorschlag</a>, weil nur die zuständige Stelle die Antwort kennt.';
-  },
-  whoDecides:'Wer entscheidet',
-  whoDecidesHint:'Jede Rolle hat eine Farbe. Gefüllt: Die Rolle entscheidet. Rahmen: Die Rolle liefert die Antwort. Ein Klick zeigt die Fragen der Rolle.',
+  progressTitle:'Klärungsstand',
+  progressSummary:function(done,live,open,facts){return done+' von '+live+' aktiven Fragen geklärt · '+open+' offen · '+facts+' '+(facts===1?'Faktenfrage':'Faktenfragen')},
+  shareTitle:'Verteilung der Entscheidungen (A) nach Rolle',
+  keyDecisionBanner:function(id,title,n){return 'Zuerst klären: <a href="#fragen:'+h(id)+'">'+h(title)+'</a> — entscheidet, ob '+n+' Folgefrage'+(n===1?'':'n')+' nötig '+(n===1?'ist':'sind')+'.'},
+  whoDecides:'Rolle wählen & starten',
+  whoDecidesHint:'Klicken Sie auf Ihre Rolle, um direkt zu Ihren offenen Fragen zu springen.',
   decides:'entscheidet', supplies:'liefert', open:'offen',
-  useCases:'Use Cases', scenario:'Szenario', scenarios:'Szenarien', topics:'Themen',
-  answeredOf:function(d,t){return d+' von '+t+' Teilfragen beantwortet. Offen nach Rolle:'},
-  coreQuestions:'Grundsatzfragen', allQuestionsOverview:'Offene Fragen im Überblick',
-  howToTitle:'So nutzen Sie diese Seite',
-  howTo:['Die Seite zeigt zuerst alles. Links unter „Ansicht“ lässt sich eine Rolle wählen; dann stehen deren Fragen vorn.','Je Frage eine Antwort wählen oder unter „Sonstiges“ eine eigene eintragen. Ein Vorschlag ist markiert und begründet; er ist keine Vorgabe.','Zum Schluss „Mit Antworten speichern“ wählen. Das erzeugt eine Kopie dieser Datei mit den Antworten, zum Zurückschicken.'],
+  allQuestionsOverview:'Alle Fragen im Überblick',
+  allQuestionsHint:'Farbiger Punkt = entscheidet (A), offener Kreis = liefert Antwort (R).',
+  howToTitle:'So funktioniert die Klärung',
+  howTo:['Links Ihre Rolle und Ihren Namen wählen (oder unten direkt auf eine Rolle klicken).','Je Frage eine Option wählen, „Rücksprache nötig“ markieren oder eine Anmerkung schreiben. Vorschläge lassen sich je Rolle in einem Schritt übernehmen.','Zum Schluss links auf „Antwort kopieren“ klicken und den Text per E-Mail, Teams oder Slack zurücksenden (oder als HTML-Datei speichern).'],
   colId:'Nr.', colQ:'Frage', colDecider:'Entscheidet', colSupplier:'Antwort liefert', colState:'Stand',
-  colAnswer:'Antwort', colNote:'Anmerkung',
-  colInit:'Ausgangslage', colAct:'Aktion', colExp:'Erwartetes Ergebnis',
-  standBuilt:'gebaut', standNew:'neu', standCond:'neu, unter Vorbehalt',
-  ucCrumb:'Use Case', ucActor:'Akteur', ucSource:'Quelle', ucRef:'Referenz', ucGoal:'Ziel', ucScenarios:'Szenarien',
-  ucOpenFor:function(r){return 'Fragen an: '+r}, ucOpenAll:'Offene Punkte zu diesem Use Case',
-  ucEmpty:'Zu diesem Use Case gibt es keine Frage für diese Rolle.', ucOthers:'Klären andere',
-  qTitle:'Offene Fragen', qLead:'Jede Frage hat feste Antworten und „Sonstiges“. Der farbige Rand zeigt die Rolle, die entscheidet.',
-  filterAll:'Alle', filterOpen:'Nur offene', filterNorec:'Nur ohne Vorschlag', filterIncC:'+ Konsultiert (C)',
-  acceptRecs:'Vorschläge für die gezeigten offenen Fragen übernehmen',
-  pickRoleFirst:'Bitte wählen Sie zuerst links oder oben eine Rolle, damit Sie nur Vorschläge übernehmen, die diese Rolle entscheidet.',
-  noRecAlert:'Für die gezeigten offenen Fragen gibt es keinen Vorschlag.',
-  acceptConfirm:function(n){return 'Für '+n+' offene Fragen den markierten Vorschlag als Antwort eintragen? Jede Antwort lässt sich danach ändern.'},
+  colAnswer:'Auswahl / Status', colNote:'Anmerkung',
+  qTitle:'Offene Fragen', qLead:'Wählen Sie je Frage eine Antwort. Die linke Farblinie zeigt die entscheidende Rolle.',
+  nonDeciderNotice:function(who){return 'Entscheidet: '+who+'. Ihre Auswahl wird als Vorschlag vorgemerkt; Anmerkungen werden immer mitgesendet.'},
+  filterAll:'Alle', filterOpen:'Nur offene', filterNorec:'Ohne Vorschlag', filterIncC:'+ Konsultiert (C)',
+  acceptRecs:function(n){return n?(n+' '+(n===1?'Vorschlag':'Vorschläge')+' übernehmen'):'Vorschläge übernehmen'},
+  pickRoleFirst:'Bitte wählen Sie zuerst Ihre Rolle, damit nur Vorschläge Ihrer Entscheidungsrolle übernommen werden.',
+  noRecAlert:'Für die gezeigten offenen Fragen gibt es keinen offenen Vorschlag für diese Rolle.',
+  acceptConfirm:function(n){return 'Für '+n+' offene Frage(n) den markierten Vorschlag eintragen? Jede Auswahl bleibt danach änderbar.'},
   noMatch:'Keine Frage für diese Auswahl.',
-  stDone:'beantwortet', stOpen:'offen', stMoot:'entfällt', stReassign:'neu zuordnen',
-  proposal:'Vorschlag', proposalPrefix:'Vorschlag ',
-  other:'Sonstiges:', otherPh:'eigene Antwort', notePh:'Anmerkung (freiwillig)',
+  stDone:'beantwortet', stOpen:'offen', stDefer:'Rücksprache nötig', stMoot:'entfällt', stReassign:'neu zuordnen', stComment:'Anmerkung',
+  factLabel:'Faktenfrage', proposal:'Vorschlag', proposalPrefix:'Vorschlag ',
+  other:'Sonstiges:', otherPh:'eigene Antwort', deferLabel:'Rücksprache nötig (klären wir im Gespräch)',
+  notePh:'Anmerkung oder Begründung (wird immer mitgesendet)',
   reassign:'Nicht meine Entscheidung →', reassignUnsure:'Unklar / siehe Anmerkung',
   reassignTxt:function(who){return 'Nicht meine Entscheidung → Vorschlag: '+(who||'Unklar')},
   reassignR:'Kann Antwort nicht liefern →',
   reassignRTxt:function(who){return 'Kann Antwort nicht liefern → Vorschlag: '+(who||'Unklar')},
   recordedFor:'Erfasst für',
-  refLabel:'Betrifft', depLabel:'Hängt ab von', clearAns:'Antwort löschen',
-  tpState:function(d,t){return d+' von '+t+' Teilfragen erledigt'},
-  raciTitle:'Zuständigkeiten', raciLead:'Wer entscheidet welche Frage, und wer liefert die Antwort dazu?',
-  raciLegend:'<b>A</b> entscheidet (genau eine Rolle je Frage) · <b>R</b> liefert die Antwort oder arbeitet sie aus · <b>C</b> wird vorher gefragt · <b>I</b> wird informiert',
-  rolesTitle:'Rollen', colRole:'Rolle', colWho:'Wer das ist', colJob:'Aufgabe bei der Klärung',
+  refLabel:'Betrifft', depLabel:'Hängt ab von', clearAns:'Auswahl löschen',
+  tpState:function(d,t){return d+' von '+t+' geklärt'},
+  raciTitle:'Zuständigkeiten (RACI)', raciLead:'Wer entscheidet welche Frage, und wer liefert die fachliche Antwort?',
+  raciLegend:'<b>A</b> entscheidet (genau eine Rolle je Frage) · <b>R</b> liefert die Antwort · <b>C</b> wird vorab gehört · <b>I</b> wird informiert',
+  rolesTitle:'Rollen', colRole:'Rolle', colWho:'Wer', colJob:'Aufgabe in der Klärung',
   consultWhenLabel:'Einbinden bei',
   principlesTitle:'Entscheidungsprinzipien (Rangfolge)',
   constraintsTitle:'Rahmenbedingungen des Teams',
   defaultRuleLabel:'Standardregel bei Unsicherheit',
-  missingTitle:'Fehlende Unterlagen', colDoc:'Unterlage', colCanSupply:'Kann liefern', colWhy:'Wozu',
-  ansTitle:'Antworten', ansLead:'Alle bisher gegebenen Antworten. Der Zwischenstand liegt nur in diesem Browser. Zum Weitergeben die Datei mit Antworten speichern oder den Text kopieren.',
-  namePh:'Ihr Name und Bereich', copyText:'Text kopieren', copyJson:'JSON für AI-Bot kopieren', copied:'Kopiert', resetAll:'Formular leeren',
-  resetConfirm:'Alle Antworten und Eingaben in diesem Formular zurücksetzen?',
-  noAnswers:'Noch keine Antwort.', asText:'Als Text',
-  sumHeader:'Antworten auf offene Fragen', sumBasis:'Grundlage', sumBy:'Beantwortet von', sumNoName:'(kein Name)', sumAnswer:'Antwort', sumNote:'Anmerkung', sumStillOpen:'Noch offen',
-  codeLabel:'Antwort-Code (für merge-answers.mjs)',
-  srcTitle:'Abgrenzung und Quellen',
-  srcLead:function(f,v){return 'Diese Seite ist eine Lesefassung von <span class="mono">'+f+'</span>, Version '+v+'. Verbindlich ist das Dokument. Die Aufteilung, die Antwortoptionen und die Zuständigkeiten sind Vorschläge und keine Anforderungen.'},
-  outTitle:'Nicht Teil dieser Ausbaustufe', srcListTitle:'Quellen', linksTitle:'Verknüpfte Ressourcen', glossaryTitle:'Begriffe',
+  ansTitle:'Prüfen & Senden', ansLead:'Prüfen Sie Ihre Eingaben und senden Sie sie mit „Antwort kopieren“ per E-Mail/Chat zurück oder speichern Sie eine HTML-Kopie.',
+  copyText:'Antwort kopieren', copied:'Kopiert', resetAll:'Formular leeren',
+  resetConfirm:'Alle Antworten und Anmerkungen in diesem Browser zurücksetzen?',
+  noAnswers:'Noch keine Eingaben vorhanden.', asText:'Vorschau der Antwort-Nachricht',
+  sumHeader:'Antworten auf offene Fragen', sumBasis:'Grundlage', sumBy:'Von', sumNoName:'(kein Name)', sumAnswer:'Antwort', sumNote:'Anmerkung', sumStillOpen:'Noch offen',
+  codeLabel:'Antwort-Code (bitte mitkopieren)',
+  truncNote:'\n... (gekürzt — bitte vollständige Nachricht aus der Seite kopieren)',
+  srcTitle:'Abgrenzung & Quellen',
+  srcLead:function(f,v){return 'Lesefassung von '+f+' (Version '+v+'). Verbindlich bleibt das Quelldokument; Optionen, Vorschläge und RACI-Zuordnungen sind Diskussionsvorschläge.'},
+  numbersTitle:'Zählung & Struktur',
+  numbersBody:function(specOpen,specNn,tpCount,qCount,recCount,norecCount){
+   return 'Das Quelldokument nennt '+specOpen+' offene Punkte'+(specNn?' und '+specNn+' nicht prüfbare Aussagen':'')+'. Diese Seite bündelt sie in '+tpCount+' Themen ohne neue Anforderungen hinzuzufügen.</p><p>Mehrteilige Themen sind in '+qCount+' geschlossene Teilfragen aufgeteilt: '+recCount+' enthalten einen begründeten Vorschlag, '+norecCount+' sind Faktenfragen ohne Vorfestlegung.';
+  },
+  outTitle:'Nicht Teil dieses Umfangs', srcListTitle:'Quellen', linksTitle:'Verknüpfte Ressourcen',
   otherTxt:'Sonstiges: ',
   mootTag:'entfällt'
  },
  en:{
-  roleLabel:'View', allRoles:'All (all roles)', allRolesLower:'all roles',
-  interviewLabel:'Interviewer mode (record answers for the team)', interviewRoleLabel:'Filter questions by',
-  interviewerNamePh:'Your name (interviewer / facilitator)',
-  interviewHint:'Dropdown filters questions only. Recorded answers resolve directly under your name.',
-  facilitatorNameHint:'Tip: Enter your name on the left so answers in Interviewer mode count as resolved.',
+  roleLabel:'Your role', nameLabel:'Your name', namePh:'Name (optional)',
+  allRoles:'All roles', allRolesLower:'all roles',
+  facToggle:'Facilitator mode', facActive:'Facilitator mode active',
+  interviewRoleLabel:'Filter questions by',
+  interviewerNamePh:'Facilitator / interviewer name',
+  interviewHint:'Role selector filters questions only. Recorded answers resolve directly under your name.',
+  facilitatorNameHint:'Enter your facilitator name on the left so answers in Facilitator mode count as resolved.',
   clarifiedByLabel:'Clarified by',
-  saveBtn:'Save with answers', copyCodeBtn:'Copy answer code', exportJsonBtn:'Export JSON', resetFormBtn:'Clear form', emailBtn:'Send via email',
-  codeHint:'Answer code copied: paste it into an email, Teams, or Slack reply (no file attachment needed).',
+  copyReplyBtn:'Copy reply', saveBtn:'Save HTML copy', resetFormBtn:'Clear form', emailBtn:'Open in email',
+  copyHint:'Reply + answer code copied — paste it into an email, Teams, or Slack message.',
+  copyFail:'Clipboard blocked — please select and copy the message preview below.',
   roleHint:'Tip: Select your role on the left so your decisions are attributed accurately.',
   staleCleared:function(n){return n+' draft answer(s) were cleared because the question options changed since your last visit.'},
-  savedDraft:function(hh){return 'Draft saved in this browser at '+hh+'. To send back: click "Save with answers".'},
-  noStorage:'This browser blocks local storage. Please use "Save with answers".',
-  savedFile:function(fn){return 'File "'+fn+'" saved with all embedded answers.'},
-  exportedJson:function(fn){return 'Exported JSON file "'+fn+'".'},
+  savedDraft:function(hh){return 'Draft saved in this browser ('+hh+'). When done, click "Copy reply" or "Save HTML copy".'},
+  noStorage:'This browser blocks local storage. Please use "Copy reply" or "Save HTML copy".',
+  savedFile:function(fn){return 'Saved "'+fn+'" with all recorded inputs.'},
   formCleared:'Form cleared.',
   loadedSaved:function(n){return 'This file contains saved answers'+(n?' from '+n:'')+'.'},
-  navOverview:'Overview', navUseCases:'Use Cases', navClarify:'Clarification',
-  navQuestions:'Open Questions', navRaci:'Responsibilities', navAnswers:'Answers', navSources:'Scope & Sources',
-  navCountHint:function(r){return 'Counts: open items, '+r+'.'},
+  navOverview:'Overview', navQuestions:'Open Questions', navRaci:'Responsibilities', navAnswers:'Review & Send', navSources:'Scope & Sources',
+  navCountHint:function(r){return 'Counts: open items ('+r+').'},
   srcBasis:'Source', srcVersion:'Version', srcDate:'Updated',
-  kpis:{uc:'Use Cases',sc:'Scenarios',built:'built',tp:'Topics',open:'open',sub:'open items of',norec:'without proposal'},
-  numbersTitle:'Where the numbers come from',
-  numbersBody:function(specOpen,specNn,tpCount,qCount,recCount,norecCount){
-   return 'The specification lists '+specOpen+' open points'+(specNn?' and '+specNn+' unprovable statements':'')+'. This page tracks them as '+tpCount+' topics — nothing added.</p><p>Topics with multiple decisions are split into '+qCount+' closed sub-questions. '+recCount+' carry a reasoned proposal you can accept in one click. <a href="#fragen" data-norec="1">'+norecCount+' questions have no proposal</a> because only the owning party knows the fact.';
-  },
-  whoDecides:'Who decides',
-  whoDecidesHint:'Each party has one color. Filled: decides (A). Border: supplies the answer (R). Click a role to filter its questions.',
+  progressTitle:'Clarification progress',
+  progressSummary:function(done,live,open,facts){return done+' of '+live+' active questions answered · '+open+' open · '+facts+' '+(facts===1?'fact question':'fact questions')},
+  shareTitle:'Decision share (A) by role',
+  keyDecisionBanner:function(id,title,n){return 'Decide first: <a href="#fragen:'+h(id)+'">'+h(title)+'</a> — determines whether '+n+' follow-up question'+(n===1?' applies':'s apply')+'.'},
+  whoDecides:'Pick your role to start',
+  whoDecidesHint:'Click your role to jump straight to your open questions.',
   decides:'decides', supplies:'supplies', open:'open',
-  useCases:'Use Cases', scenario:'scenario', scenarios:'scenarios', topics:'topics',
-  answeredOf:function(d,t){return d+' of '+t+' items answered. Open by role:'},
-  coreQuestions:'Core / Keystone Questions', allQuestionsOverview:'Open Questions Overview',
-  howToTitle:'How to use this page',
-  howTo:['Everything is shown by default. Pick your role on the left (or click a role above) to focus on your decisions.','Select an option for each question, or choose "Other" and type your answer. Proposals are suggestions, not requirements.','Click "Save with answers" to save a self-contained copy of this file and send it back.'],
+  allQuestionsOverview:'All questions at a glance',
+  allQuestionsHint:'Filled dot = decides (A), hollow ring = supplies answer (R).',
+  howToTitle:'How this works',
+  howTo:['Pick your role and enter your name on the left (or click your role card below).','Select an option for each question, mark "Needs discussion", or leave a note. Deciders can accept proposals in one click.','Click "Copy reply" on the left and paste into email, Teams, or Slack (or save an HTML copy).'],
   colId:'ID', colQ:'Question', colDecider:'Decides', colSupplier:'Supplies answer', colState:'Status',
-  colAnswer:'Answer', colNote:'Note',
-  colInit:'Given', colAct:'When', colExp:'Then',
-  standBuilt:'built', standNew:'new', standCond:'new (conditional)',
-  ucCrumb:'Use Case', ucActor:'Actor', ucSource:'Source', ucRef:'Reference', ucGoal:'Goal', ucScenarios:'Scenarios',
-  ucOpenFor:function(r){return 'Questions for: '+r}, ucOpenAll:'Open points for this use case',
-  ucEmpty:'No questions for this role in this use case.', ucOthers:'Handled by others',
-  qTitle:'Open Questions', qLead:'Each question offers closed options plus "Other". The left border color shows who decides.',
-  filterAll:'All', filterOpen:'Open only', filterNorec:'No proposal only', filterIncC:'+ Consulted (C)',
-  acceptRecs:'Accept proposals for shown open questions',
+  colAnswer:'Selection / Status', colNote:'Note',
+  qTitle:'Open Questions', qLead:'Pick an option for each question. The left accent bar marks the deciding role.',
+  nonDeciderNotice:function(who){return 'Decided by '+who+'. Selecting an option shares a suggestion; notes are always included in your reply.'},
+  filterAll:'All', filterOpen:'Open only', filterNorec:'Facts / no proposal', filterIncC:'+ Consulted (C)',
+  acceptRecs:function(n){return n?('Accept '+n+' '+(n===1?'proposal':'proposals')):'Accept proposals'},
   pickRoleFirst:'Please select your role first so you only accept proposals that your role decides.',
-  noRecAlert:'No proposals available for the currently shown open questions.',
-  acceptConfirm:function(n){return 'Apply the proposed option to '+n+' open questions? You can still edit any answer afterward.'},
+  noRecAlert:'No open proposals are available for the current filter and role.',
+  acceptConfirm:function(n){return 'Apply the recommended option to '+n+' open question(s)? You can still edit any choice afterward.'},
   noMatch:'No questions match this filter.',
-  stDone:'answered', stOpen:'open', stMoot:'not applicable', stReassign:'reassign',
-  proposal:'Proposal', proposalPrefix:'Proposal ',
-  other:'Other:', otherPh:'your answer', notePh:'Note (optional)',
+  stDone:'answered', stOpen:'open', stDefer:'needs discussion', stMoot:'not applicable', stReassign:'reassign', stComment:'comment',
+  factLabel:'Fact question', proposal:'Recommended', proposalPrefix:'Recommended ',
+  other:'Other:', otherPh:'your answer', deferLabel:'Needs discussion (let us align live)',
+  notePh:'Optional note or context (always sent with your reply)',
   reassign:'Not my decision →', reassignUnsure:'Unsure / see note',
   reassignTxt:function(who){return 'Not my decision → suggest: '+(who||'Unsure')},
   reassignR:'Cannot supply answer →',
   reassignRTxt:function(who){return 'Cannot supply answer → suggest: '+(who||'Unsure')},
   recordedFor:'Recorded for',
-  refLabel:'Affects', depLabel:'Depends on', clearAns:'Clear answer',
-  tpState:function(d,t){return d+' of '+t+' sub-questions resolved'},
-  raciTitle:'Responsibilities (RACI)', raciLead:'Who decides each question, and who supplies the answer?',
+  refLabel:'Ref', depLabel:'Depends on', clearAns:'Clear selection',
+  tpState:function(d,t){return d+' of '+t+' resolved'},
+  raciTitle:'Responsibilities (RACI)', raciLead:'Who decides each question, and who supplies the underlying answer?',
   raciLegend:'<b>A</b> decides (exactly one per question) · <b>R</b> supplies the answer · <b>C</b> consulted beforehand · <b>I</b> informed',
   rolesTitle:'Roles', colRole:'Role', colWho:'Who', colJob:'Responsibility during clarification',
   consultWhenLabel:'Consult when',
   principlesTitle:'Decision Principles (Priority Order)',
   constraintsTitle:'Team Environment Constraints',
   defaultRuleLabel:'Default / Burden-of-Proof Rule',
-  missingTitle:'Missing Documents', colDoc:'Document', colCanSupply:'Owner', colWhy:'Needed for',
-  ansTitle:'Answers', ansLead:'All answers given so far (stored as a draft in this browser). Save a copy of this file or copy the text/JSON summary to send back.',
-  namePh:'Your name and role', copyText:'Copy text', copyJson:'Copy JSON for AI', copied:'Copied', resetAll:'Clear form',
-  resetConfirm:'Clear all answers and form inputs in this browser?',
-  noAnswers:'No answers yet.', asText:'Plain-text summary',
-  sumHeader:'Answers to Open Questions', sumBasis:'Source', sumBy:'Answered by', sumNoName:'(no name)', sumAnswer:'Answer', sumNote:'Note', sumStillOpen:'Still open',
-  codeLabel:'Answer code (for merge-answers.mjs)',
+  ansTitle:'Review & Send', ansLead:'Review everything you entered below, then click "Copy reply" to paste into email/chat or save an HTML copy.',
+  copyText:'Copy reply', copied:'Copied', resetAll:'Clear form',
+  resetConfirm:'Clear all answers and notes saved in this browser?',
+  noAnswers:'Nothing entered yet.', asText:'Message preview',
+  sumHeader:'Answers to Open Questions', sumBasis:'Source', sumBy:'From', sumNoName:'(no name)', sumAnswer:'Answer', sumNote:'Note', sumStillOpen:'Still open',
+  codeLabel:'Answer code (please keep attached)',
+  truncNote:'\n... (truncated — please copy the full message from the page)',
   srcTitle:'Scope & Sources',
-  srcLead:function(f,v){return 'Reading version of <span class="mono">'+f+'</span> (version '+v+'). The source document remains authoritative; groupings, options, and RACI assignments are proposals.'},
-  outTitle:'Out of Scope', srcListTitle:'Sources', linksTitle:'Linked Resources', glossaryTitle:'Glossary',
+  srcLead:function(f,v){return 'Reading version of '+f+' (version '+v+'). The source document remains authoritative; groupings, options, and RACI assignments are proposals.'},
+  numbersTitle:'How the counts map to the source',
+  numbersBody:function(specOpen,specNn,tpCount,qCount,recCount,norecCount){
+   return 'The specification lists '+specOpen+' open points'+(specNn?' and '+specNn+' unprovable statements':'')+'. This page tracks them as '+tpCount+' topics with no invented requirements.</p><p>Multi-part topics are split into '+qCount+' closed questions: '+recCount+' carry a reasoned proposal and '+norecCount+' are fact questions with no preset recommendation.';
+  },
+  outTitle:'Out of Scope', srcListTitle:'Sources', linksTitle:'Linked Resources',
   otherTxt:'Other: ',
   mootTag:'moot'
  }
@@ -316,23 +389,20 @@ var T={
 /* ---------- Normalize Context & Spec ---------- */
 var P={}, ORDER=[];
 (CTX.parties||[]).forEach(function(p){
- P[p.id]={k:p.name,s:p.short||p.name,c:p.color,role:p.role,job:p.job,contact:p.contact||'',consultWhen:p.consultWhen||'',isPlatform:!!p.isPlatform};
+ P[p.id]={k:p.name,s:p.short||p.name,c:p.color,role:p.role||'',job:p.job||'',contact:p.contact||'',consultWhen:p.consultWhen||'',isPlatform:!!p.isPlatform};
  ORDER.push(p.id);
 });
-var KS=SPEC.keystone||null;
 var GROUPS=(SPEC.groups||[]).slice();
-var UC=GROUPS.filter(function(g){return Array.isArray(g.scenarios)&&g.scenarios.length>0});
 var TP=SPEC.topics||{};
-var BRANCH_IDS={};
-if(KS&&KS.id){BRANCH_IDS[KS.id]=true}
+var BRANCH_TARGETS={};
 var Q=(SPEC.questions||[]).map(function(q){
  var mw=q.mootWhen||null;
  if(mw){
   var arr=Array.isArray(mw)?mw:[mw];
-  arr.forEach(function(r){if(r&&r.id){BRANCH_IDS[r.id]=true}});
+  arr.forEach(function(r){if(r&&r.id){BRANCH_TARGETS[r.id]=(BRANCH_TARGETS[r.id]||0)+1}});
  }
  return {
-  id:q.id, tp:q.topic||null, uc:q.group, a:!!q.keystoneDependent, mootWhen:mw,
+  id:q.id, tp:q.topic||null, uc:q.group, mootWhen:mw,
   t:q.title, q:q.question, ctx:q.context||'', details:q.details||null,
   o:q.options||[], rec:(q.proposal===undefined?null:q.proposal), why:q.reason||'',
   r:q.raci||{}, fs:q.ref||'', dep:(q.dependsOn&&q.dependsOn.length?q.dependsOn:null),
@@ -351,41 +421,52 @@ var SPEC_DATE=(SPEC.spec&&SPEC.spec.date)||'';
 var SPEC_OPEN=(SPEC.spec&&typeof SPEC.spec.openCount==='number')?SPEC.spec.openCount:ALLTP.length;
 var SPEC_NN=(SPEC.spec&&typeof SPEC.spec.unprovableCount==='number')?SPEC.spec.unprovableCount:0;
 
-document.getElementById('logo').textContent=SPEC.logo||'CL';
-document.getElementById('brandName').textContent=SPEC.brand||SPEC.title||'Overview';
-document.getElementById('brandSub').textContent=SPEC.subtitle||CTX.org||'';
-document.getElementById('roleLabel').textContent=T.roleLabel;
-document.getElementById('btnSave').textContent=T.saveBtn;
-document.getElementById('btnCopyCode').textContent=T.copyCodeBtn;
-var btnExp=document.getElementById('btnExportJson');if(btnExp){btnExp.textContent=T.exportJsonBtn}
-var btnRst=document.getElementById('btnReset');if(btnRst){btnRst.textContent=T.resetFormBtn}
+function setTxt(id,val){var el=document.getElementById(id);if(el){el.textContent=val}}
+setTxt('logo',SPEC.logo||'CL');
+setTxt('brandName',SPEC.brand||SPEC.title||'Overview');
+setTxt('brandSub',SPEC.subtitle||CTX.org||'');
+setTxt('roleLabel',T.roleLabel);
+setTxt('nameLabel',T.nameLabel);
+setTxt('btnCopyReply',T.copyReplyBtn);
+setTxt('btnSave',T.saveBtn);
+setTxt('btnReset',T.resetFormBtn);
+setTxt('btnFacToggle',T.facToggle);
 
-/* ---------- State & TiddlyWiki Saver UX ---------- */
+/* ---------- State & Persistence ---------- */
 function fnv1a(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 function optHash(q){return fnv1a(JSON.stringify(q.o||[]))}
 var SPEC_HASH=fnv1a(JSON.stringify(Q.map(function(q){return [q.id,q.o]})));
 var EMB={};try{EMB=JSON.parse(document.getElementById('saved').textContent||'{}')}catch(e){}
-var FILE_ID=EMB.id||'draft', KEY='clarifier:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID, LEGACY_KEY='punktlandung:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID;
-var S=EMB.S||{role:'',name:'',a:{}};
+var FILE_ID=EMB.id||'draft', KEY='clarifier:'+(SPEC.id||'spec')+':'+SPEC_VER+':'+FILE_ID;
+var S=EMB.S||{role:'',name:'',iv:false,ivBy:'',a:{}};
 var loadedSpecHash=EMB.specHash||'';
-try{var rawLoc=localStorage.getItem(KEY);if(rawLoc===null){rawLoc=localStorage.getItem(LEGACY_KEY)}var loc=JSON.parse(rawLoc||'null');if(loc&&loc.a){S=loc;loadedSpecHash=loc.specHash||''}}catch(e){}
+try{
+ var rawLoc=localStorage.getItem(KEY);
+ var loc=JSON.parse(rawLoc||'null');
+ if(loc&&loc.a){S=loc;loadedSpecHash=loc.specHash||''}
+}catch(e){}
+if(typeof location!=='undefined'&&location.search&&location.search.indexOf('facilitator=1')>=0){S.iv=true}
 if(S.role&&!P[S.role]){S.role=''}
 var droppedStale=0;
 if(S.a&&typeof S.a==='object'){
  Object.keys(S.a).forEach(function(id){
   var q=QI[id],a=S.a[id];
-  var ok=!!q&&((a&&a.o==='r')||(a&&a.oh?a.oh===optHash(q):loadedSpecHash===SPEC_HASH));
+  var keepAlways=a&&(a.o==='r'||a.o==='d'||(a.o===''&&(a.n||'').trim()!==''));
+  var ok=!!q&&(keepAlways||(a&&a.oh?a.oh===optHash(q):loadedSpecHash===SPEC_HASH));
   if(!ok){delete S.a[id];droppedStale++}
  });
 }else{S.a={}}
 if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:S.a,specHash:SPEC_HASH}))}catch(e){}}
-var F={p:S.role,open:false,norec:false,incC:false};
-var main=document.getElementById('main'),nav=document.getElementById('nav'),roleSel=document.getElementById('role');
+
+var F={p:S.role,open:false,norec:false,incC:Boolean(S.iv)};
+var main=document.getElementById('main'),nav=document.getElementById('nav'),roleSel=document.getElementById('role'),sideNameEl=document.getElementById('sideName');
 var dirty=false, fileHandle=null;
 
 function syncDirtyButtons(){
- var b1=document.getElementById('btnSave');if(b1){b1.classList.toggle('dirty',dirty)}
- var b2=main.querySelector('[data-save]');if(b2){b2.classList.toggle('dirty',dirty)}
+ var b1=document.getElementById('btnCopyReply');if(b1){b1.classList.toggle('dirty',dirty)}
+ var b2=document.getElementById('btnSave');if(b2){b2.classList.toggle('dirty',dirty)}
+ var b3=main.querySelector('[data-copy]');if(b3){b3.classList.toggle('dirty',dirty)}
+ var b4=main.querySelector('[data-save]');if(b4){b4.classList.toggle('dirty',dirty)}
 }
 function markDirty(v){dirty=!!v;syncDirtyButtons()}
 window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
@@ -397,23 +478,31 @@ function persist(){
  var msg=ok?T.savedDraft(hh):T.noStorage;
  if(S.iv){if(!(S.ivBy||'').trim()&&count(hasActivity)>0){msg+=' '+T.facilitatorNameHint}}
  else if(!S.role&&count(hasActivity)>0){msg+=' '+T.roleHint}
- document.getElementById('saveState').textContent=msg;
+ setTxt('saveState',msg);
 }
 function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:'',rk:'',role:'',by:'',via:'',fac:''}}
 function isReassign(q){return ans(q.id).o==='r'}
-function isDone(q){var a=ans(q.id);return a.o!==''&&a.o!=='r'&&(a.o!=='x'||a.t.trim()!=='')}
-function hasActivity(q){return isDone(q)||isReassign(q)}
-function mootRuleOf(q){
- if(q.mootWhen){
-  var rules=Array.isArray(q.mootWhen)?q.mootWhen:[q.mootWhen];
-  for(var i=0;i<rules.length;i++){
-   var r=rules[i],v=ans(r.id).o;
-   if(r.eq!==undefined&&v===String(r.eq)){return r.reason||(KS&&KS.mootStatus)||T.stMoot}
-   if(r.neq!==undefined&&v!==''&&v!==String(r.neq)){return r.reason||(KS&&KS.mootStatus)||T.stMoot}
-  }
+function isDefer(q){return ans(q.id).o==='d'}
+function isDone(q){var a=ans(q.id);return a.o!==''&&a.o!=='r'&&a.o!=='d'&&(a.o!=='x'||a.t.trim()!=='')}
+function hasNoteOnly(q){var a=ans(q.id);return a.o===''&&a.n.trim()!==''}
+function hasActivity(q){return isDone(q)||isReassign(q)||isDefer(q)||hasNoteOnly(q)}
+
+function mootRuleOf(q,seen){
+ seen=seen||{};
+ if(seen[q.id]){return ''}
+ seen[q.id]=true;
+ if(!q.mootWhen){return ''}
+ var rules=Array.isArray(q.mootWhen)?q.mootWhen:[q.mootWhen];
+ for(var i=0;i<rules.length;i++){
+  var r=rules[i],pq=QI[r.id];
+  if(!pq){continue}
+  if(mootRuleOf(pq,Object.assign({},seen))){continue}
+  if(!isDone(pq)){continue}
+  var v=ans(r.id).o;
+  if(r.eq!==undefined&&v===String(r.eq)){return r.reason||T.stMoot}
+  if(r.neq!==undefined&&v!==''&&v!==String(r.neq)){return r.reason||T.stMoot}
  }
- if(KS&&q.a&&ans(KS.id).o===String(KS.mootOption)){return KS.mootStatus||T.stMoot}
  return '';
 }
 function isMoot(q){return Boolean(mootRuleOf(q))}
@@ -422,7 +511,14 @@ function has(q,p,letters){var v=q.r[p]||'';for(var i=0;i<letters.length;i++){if(
 function mine(q,p){return p===''||has(q,p,F.incC?'ARC':'AR')}
 function decider(q){for(var i=0;i<ORDER.length;i++){if(has(q,ORDER[i],'A')){return ORDER[i]}}return ORDER[0]}
 function names(q,l){var n=ORDER.filter(function(p){return has(q,p,l)});if(!n.length&&l==='R'){n=[decider(q)]}return n.map(function(p){return P[p].k}).join(', ')}
-function answerText(q){var a=ans(q.id);if(a.o===''){return ''}if(a.o==='r'){var tgt=a.ra&&P[a.ra]?P[a.ra].k:a.ra;return a.rk==='R'?T.reassignRTxt(tgt):T.reassignTxt(tgt)}if(a.o==='x'){return T.otherTxt+a.t}return 'ABCDE'.charAt(+a.o)+': '+q.o[+a.o]}
+function answerText(q){
+ var a=ans(q.id);
+ if(a.o===''){return a.n.trim()?'('+T.stComment+')':''}
+ if(a.o==='r'){var tgt=a.ra&&P[a.ra]?P[a.ra].k:a.ra;return a.rk==='R'?T.reassignRTxt(tgt):T.reassignTxt(tgt)}
+ if(a.o==='d'){return T.stDefer}
+ if(a.o==='x'){return T.otherTxt+a.t}
+ return 'ABCD'.charAt(+a.o)+': '+q.o[+a.o];
+}
 function count(fn){return Q.filter(fn).length}
 function roleName(){return S.role?P[S.role].k:T.allRolesLower}
 
@@ -448,46 +544,58 @@ function linkPill(l){
  return '<a class="extlink" href="'+h(url)+'" target="_blank" rel="noopener noreferrer"><span class="extkind">'+h(KIND_LABEL[k])+'</span>'+h(lbl)+' ↗</a>';
 }
 function linksHtml(arr){return (arr||[]).map(linkPill).filter(Boolean).join('')}
-function pchip(p,outline,label){var c=h(P[p].c);return '<span class="pc'+(outline?' o':'')+'" style="'+(outline?'color:'+c+';border-color:'+c:'background:'+c+';border-color:'+c)+'">'+h(label||P[p].k)+'</span>'}
+function pchip(p,outline,label){
+ var c=h(P[p].c);
+ return '<span class="pc'+(outline?' o':'')+'" style="--dc:'+c+'"><i class="pc-dot" style="background:'+c+'"></i>'+h(label||P[p].k)+'</span>';
+}
 function whoHtml(q){
  var d=decider(q),R=ORDER.filter(function(p){return has(q,p,'R')&&p!==d});
- return T.colDecider+' '+pchip(d)+(R.length?' · '+T.colSupplier+' '+R.map(function(p){return pchip(p,true)}).join(' '):'');
+ return T.colDecider+': '+pchip(d)+(R.length?' · '+T.colSupplier+': '+R.map(function(p){return pchip(p,true)}).join(', '):'');
 }
 function statusChip(q){
  var mr=mootRuleOf(q);
  if(mr){return '<span class="p ne" data-st>'+h(mr)+'</span>'}
  if(isReassign(q)){return '<span class="p warn" data-st>'+T.stReassign+'</span>'}
- return isDone(q)?'<span class="p ok" data-st>'+T.stDone+'</span>':'<span class="p warn" data-st>'+T.stOpen+'</span>';
+ if(isDefer(q)){return '<span class="p warn" data-st>'+T.stDefer+'</span>'}
+ if(isDone(q)){return '<span class="p ok" data-st>'+T.stDone+'</span>'}
+ if(hasNoteOnly(q)){return '<span class="p ne" data-st>'+T.stComment+'</span>'}
+ return '<span class="p warn" data-st>'+T.stOpen+'</span>';
 }
 function detailsHtml(d){
  if(!d||!d.items||!d.items.length){return ''}
  return '<details><summary>'+h(d.summary||'Details')+'</summary><ul>'+d.items.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ul></details>';
 }
 function qCard(q){
- var a=ans(q.id),moot=isMoot(q),k='ABCDE',s='';
- s+='<article class="q'+(moot?' moot':'')+'" data-q="'+h(q.id)+'" style="--pc:'+h(P[decider(q)].c)+'">';
- s+='<div class="qhead"><span class="sec">'+h(q.id)+'</span>'+statusChip(q)+(q.a&&KS&&KS.tag?'<span class="p ne">'+h(KS.tag)+'</span>':'')+(q.rec==null?'<span class="p no">'+(LANG==='de'?'ohne Vorschlag':'no proposal')+'</span>':'');
+ var a=ans(q.id),moot=isMoot(q),k='ABCD',s='';
+ var d=decider(q);
+ var activeRole=S.role||F.p||'';
+ s+='<article class="q'+(moot?' moot':'')+'" data-q="'+h(q.id)+'" style="--pc:'+h(P[d].c)+'">';
+ s+='<div class="qhead"><span class="sec">'+h(q.id)+'</span>'+statusChip(q)+(q.rec==null?'<span class="p ne">'+T.factLabel+'</span>':'');
  s+='<span class="who">'+whoHtml(q)+'</span></div>';
  s+='<h3>'+h(q.t)+'</h3><p class="qq">'+h(q.q)+'</p>';
  if(q.ctx||q.details){s+='<div class="ctx">'+h(q.ctx)+detailsHtml(q.details)+'</div>'}
+ if(!S.iv&&S.role&&!has(q,S.role,'A')){
+  s+='<p class="non-decider-note">'+h(T.nonDeciderNotice(P[d].k))+'</p>';
+ }
  s+='<div class="opts">';
  q.o.forEach(function(o,i){
   var on=a.o===String(i);
   s+='<label class="opt'+(on?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="'+i+'"'+(on?' checked':'')+'><span class="k">'+k.charAt(i)+'</span><span>'+h(o)+(q.rec===i?'<span class="p pri rec">'+T.proposal+'</span>':'')+'</span></label>';
  });
  var ox=a.o==='x';
- s+='<label class="opt'+(ox?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="x"'+(ox?' checked':'')+'><span>'+T.other+'</span><input type="text" data-f="t" value="'+h(a.t)+'" placeholder="'+h(T.otherPh)+'"></label>';
- var or=a.o==='r',curDec=decider(q),activeRole=S.role||F.p||'';
- var isROnly=Boolean(activeRole&&has(q,activeRole,'R')&&!has(q,activeRole,'A'));
- var excludeRole=isROnly?activeRole:curDec;
+ s+='<label class="opt alt-sep'+(ox?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="x"'+(ox?' checked':'')+'><span>'+T.other+'</span><input type="text" data-f="t" value="'+h(a.t)+'" placeholder="'+h(T.otherPh)+'"></label>';
+ var od=a.o==='d';
+ s+='<label class="opt'+(od?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="d"'+(od?' checked':'')+'><span>'+h(T.deferLabel)+'</span></label>';
+ var or=a.o==='r',isROnly=Boolean(activeRole&&has(q,activeRole,'R')&&!has(q,activeRole,'A'));
+ var excludeRole=isROnly?activeRole:d;
  var rOpts='<option value="">'+h(T.reassignUnsure)+'</option>';
  ORDER.forEach(function(p){if(!P[p].isPlatform&&p!==excludeRole){rOpts+='<option value="'+h(p)+'"'+(a.ra===p?' selected':'')+'>'+h(P[p].k)+'</option>'}});
  s+='<label class="opt reassign'+(or?' sel':'')+'"><input type="radio" name="r-'+h(q.id)+'" value="r"'+(or?' checked':'')+'><span>'+h(isROnly?T.reassignR:T.reassign)+'</span><select data-f="ra" data-rk="'+(isROnly?'R':'A')+'">'+rOpts+'</select></label>';
  s+='</div>';
- s+='<input class="note" type="text" data-f="n" value="'+h(a.n)+'" placeholder="'+h(T.notePh)+'">';
+ s+='<textarea class="note" rows="2" data-f="n" placeholder="'+h(T.notePh)+'">'+h(a.n)+'</textarea>';
  if(q.why){s+='<p class="why">'+(q.rec!=null?'<b>'+T.proposalPrefix+k.charAt(q.rec)+':</b> ':'')+h(q.why)+'</p>'}
  s+='<div class="qfoot">'+(q.fs?'<span>'+T.refLabel+': '+h(q.fs)+'</span>':'');
- if(q.dep){s+='<span>'+T.depLabel+': '+q.dep.map(function(d){return '<a href="#fragen:'+h(d)+'">'+h(d)+'</a>'}).join(', ')+'</span>'}
+ if(q.dep){s+='<span>'+T.depLabel+': '+q.dep.map(function(dep){return '<a href="#fragen:'+h(dep)+'">'+h(dep)+'</a>'}).join(', ')+'</span>'}
  if(hasActivity(q)){
   if(a.fac){
    s+='<span class="bytag">'+h(T.clarifiedByLabel)+': '+h(a.fac)+'</span>';
@@ -508,7 +616,6 @@ function tpCard(tp){
 function miniRow(q){
  return '<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q))+'</td><td>'+h(names(q,'R'))+'</td><td>'+statusChip(q)+'</td></tr>';
 }
-function standChip(c){return c==='b'?'<span class="p ok">'+T.standBuilt+'</span>':c==='n'?'<span class="p pri">'+T.standNew+'</span>':'<span class="p warn">'+T.standCond+'</span>'}
 function safeDataImg(u){var s=String(u||'').trim();return /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i.test(s)?s:''}
 function renderComparison(comp){
  if(!comp||!comp.cards||!comp.cards.length){return ''}
@@ -525,13 +632,6 @@ function renderComparison(comp){
   if(card.bullets&&card.bullets.length){
    s+='<ul class="plain">'+card.bullets.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ul>';
   }
-  (card.blocks||[]).forEach(function(b){
-   if(b.type==='bar'){
-    s+='<div class="wfb">'+(b.items||[]).map(function(it){return '<span'+(it.primary?' class="b"':'')+'>'+h(it.text)+'</span>'}).join('')+'</div>';
-   }else if(b.type==='box'){
-    s+='<div class="wft">'+(b.lines||[]).map(h).join('<br>')+'</div>';
-   }
-  });
   var cl=linksHtml(card.links);if(cl){s+='<div class="extlinks" style="margin-top:8px">'+cl+'</div>'}
   s+='</div>';
  });
@@ -542,89 +642,50 @@ function renderComparison(comp){
 /* ---------- Views ---------- */
 var V={};
 V.ueberblick=function(){
- var rows=0,built=0;UC.forEach(function(u){rows+=u.scenarios.length;u.scenarios.forEach(function(r){if(r[1]==='b'){built++}})});
- var live=Q.filter(function(q){return !isMoot(q)}),open=count(isOpen);
- var tpOpen=ALLTP.filter(function(t){return t.qs.some(isOpen)}).length;
- var norec=Q.filter(function(q){return q.rec==null}),norecOpen=norec.filter(isOpen).length;
+ var live=Q.filter(function(q){return !isMoot(q)}),open=count(isOpen),done=live.length-open;
+ var pct=live.length?Math.round(100*done/live.length):100;
+ var norecOpen=live.filter(function(q){return q.rec==null&&isOpen(q)}).length;
  var s='<h1>'+h(SPEC.title)+'</h1>';
  if(droppedStale>0){s+='<div class="banner">⚠ <span>'+h(T.staleCleared(droppedStale))+'</span></div>'}
  if(SPEC.lead){s+='<p class="lead-in">'+h(SPEC.lead)+'</p>'}
- s+='<div class="sources"><span class="src"><b>'+T.srcBasis+'</b>'+h(SPEC_FILE)+', '+T.srcVersion+' '+h(SPEC_VER)+'</span>';
- if(SPEC_DATE){s+='<span class="src"><b>'+T.srcDate+'</b>'+h(SPEC_DATE)+'</span>'}
- (SPEC.sourcesBadges||[]).forEach(function(b){s+='<span class="src"><b>'+h(b.label)+'</b>'+h(b.value)+'</span>'});
- s+=linksHtml(SPEC.links);
- s+='</div>';
- if(SPEC.anonBanner){s+='<div class="banner info">ⓘ <span>'+h(SPEC.anonBanner)+'</span></div>'}
- if(KS&&QI[KS.id]){
-  if(!isDone(QI[KS.id])){s+='<div class="banner">⚠ <span><a href="#fragen:'+h(KS.id)+'">'+h(QI[KS.id].t)+'</a> — '+h(KS.openBanner)+'</span></div>'}
-  else if(ans(KS.id).o===String(KS.mootOption)&&KS.mootBanner){s+='<div class="banner info">ⓘ <span>'+h(KS.mootBanner)+'</span></div>'}
- }
- s+='<div class="kpis">';
- if(UC.length){
-  s+='<div class="kpi"><b>'+UC.length+'</b><span>'+T.kpis.uc+'</span></div>';
-  s+='<div class="kpi"><b>'+rows+'</b><span>'+T.kpis.sc+(built?', '+built+' '+T.kpis.built:'')+'</span></div>';
- }
- s+='<div class="kpi"><b>'+ALLTP.length+'</b><span>'+T.kpis.tp+', '+tpOpen+' '+T.kpis.open+'</span></div>';
- s+='<div class="kpi"><b>'+open+'</b><span>'+T.kpis.sub+' '+live.length+'</span></div>';
- s+='<div class="kpi"><b>'+norecOpen+'</b><span>'+T.kpis.norec+'</span></div></div>';
- s+='<div class="callout"><b>'+T.numbersTitle+'</b><p>'+T.numbersBody(SPEC_OPEN,SPEC_NN,ALLTP.length,Q.length,Q.length-norec.length,norec.length)+'</p></div>';
+ s+='<div class="meta-line"><span><b>'+T.srcBasis+':</b> '+h(SPEC_FILE)+'</span><span><b>'+T.srcVersion+':</b> '+h(SPEC_VER)+'</span>'+(SPEC_DATE?'<span><b>'+T.srcDate+':</b> '+h(SPEC_DATE)+'</span>':'')+linksHtml(SPEC.links)+'</div>';
 
- s+='<h2>'+T.whoDecides+'</h2><p class="small">'+T.whoDecidesHint+'</p><div class="stack">';
+ var keyIds=Object.keys(BRANCH_TARGETS).filter(function(id){return QI[id]&&isOpen(QI[id])});
+ if(keyIds.length){
+  var topKey=keyIds[0];
+  s+='<div class="banner">⚠ <span>'+T.keyDecisionBanner(topKey,QI[topKey].t,BRANCH_TARGETS[topKey])+'</span></div>';
+ }
+
+ s+='<div class="progress-strip"><div class="progress-head"><strong>'+T.progressTitle+'</strong><span class="progress-nums">'+h(T.progressSummary(done,live.length,open,norecOpen))+'</span></div>';
+ s+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+ s+='<div class="stack-lbl">'+T.shareTitle+'</div><div class="stack">';
  ORDER.forEach(function(p){var n=count(function(q){return has(q,p,'A')});if(n){s+='<i style="width:'+(100*n/Q.length)+'%;background:'+h(P[p].c)+'" title="'+h(P[p].k)+': '+n+'"></i>'}});
- s+='</div><div class="legend">';
+ s+='</div></div>';
+
+ s+='<h2>'+T.whoDecides+'</h2><p class="small">'+T.whoDecidesHint+'</p><div class="role-grid">';
  ORDER.forEach(function(p){
   var a=count(function(q){return has(q,p,'A')}),r=count(function(q){return has(q,p,'R')&&!has(q,p,'A')}),o=count(function(q){return isOpen(q)&&has(q,p,'AR')});
-  s+='<a href="#fragen" data-p="'+h(p)+'">'+pchip(p)+' '+T.decides+' '+a+' · '+T.supplies+' '+r+(a+r?' · '+T.open+' '+o:'')+'</a>';
+  s+='<a class="role-card" href="#fragen" data-p="'+h(p)+'" style="--rc:'+h(P[p].c)+'"><b>'+h(P[p].k)+'</b><span>'+a+' '+T.decides+' · '+r+' '+T.supplies+(a+r?' · '+o+' '+T.open:'')+'</span></a>';
  });
  s+='</div>';
 
- if(UC.length){
-  s+='<h2>'+T.useCases+'</h2><div class="cards">';
-  UC.forEach(function(u){
-   var qs=Q.filter(function(q){return q.uc===u.id&&!isMoot(q)}),d=qs.filter(isDone).length,pct=qs.length?Math.round(100*d/qs.length):100;
-   var tn=ALLTP.filter(function(t){return t.qs[0].uc===u.id}).length;
-   s+='<a class="card" href="#'+h(u.id)+'"><div class="top"><span class="badge">'+h(u.badge||u.id)+'</span><span class="title">'+h(u.title)+'</span></div><div class="small">'+h(u.actor)+' · '+u.scenarios.length+' '+(u.scenarios.length===1?T.scenario:T.scenarios)+' · '+tn+' '+T.topics+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="small">'+T.answeredOf(d,qs.length)+'</div><div class="foot">';
-   ORDER.forEach(function(p){var n=qs.filter(function(q){return isOpen(q)&&decider(q)===p}).length;if(n){s+=pchip(p,false,P[p].s+' '+n)}});
-   s+='</div></a>';
-  });
-  s+='</div>';
- }
-
- var summaryQs=UC.length?Q.filter(function(q){return q.uc==='g'}):Q;
- if(summaryQs.length){
-  s+='<h2>'+(UC.length?T.coreQuestions:T.allQuestionsOverview)+'</h2><div class="panel wide"><table><tr><th style="width:110px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colSupplier+'</th><th style="width:150px">'+T.colState+'</th></tr>'+summaryQs.map(miniRow).join('')+'</table></div>';
- }
+ s+='<div class="steps-box"><h2>'+T.howToTitle+'</h2><ol>'+T.howTo.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ol></div>';
  s+=renderComparison(SPEC.comparison);
- s+='<div class="callout"><b>'+T.howToTitle+'</b><ol>'+T.howTo.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ol></div>';
+ s+='<h2>'+T.allQuestionsOverview+'</h2><p class="small">'+T.allQuestionsHint+'</p><div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colSupplier+'</th><th style="width:150px">'+T.colState+'</th></tr>'+Q.map(miniRow).join('')+'</table></div>';
  return s;
 };
-
-function ucView(u){
- var s='<div class="crumb"><a href="#ueberblick">'+T.navOverview+'</a> › '+T.ucCrumb+'</div><h1>'+h(u.badge?u.badge+' · '+u.title:u.title)+'</h1>';
- s+='<div class="meta">'+(u.actor?'<span>'+T.ucActor+': '+h(u.actor)+'</span>':'')+(u.src?'<span>'+T.ucSource+': '+h(u.src)+'</span>':'')+(u.ref?'<span>'+T.ucRef+': '+h(u.ref)+'</span>':'')+(u.links&&u.links.length?'<span class="extlinks">'+linksHtml(u.links)+'</span>':'')+'</div>';
- if(KS&&KS.mootGroups&&KS.mootGroups.indexOf(u.id)>=0&&ans(KS.id).o===String(KS.mootOption)&&KS.mootGroupBanner){
-  s+='<div class="banner info">ⓘ <span>'+h(KS.mootGroupBanner)+'</span></div>';
- }
- if(u.goal){s+='<div class="callout"><b>'+T.ucGoal+'</b><p>'+h(u.goal)+'</p></div>'}
- s+='<h2>'+T.ucScenarios+'</h2><div class="panel wide"><table><tr><th style="width:92px">'+T.colId+'</th><th>'+T.colInit+'</th><th>'+T.colAct+'</th><th>'+T.colExp+'</th><th style="width:150px">'+T.colState+'</th></tr>';
- u.scenarios.forEach(function(r){s+='<tr><td class="mono">'+h(r[0])+'</td><td>'+h(r[2])+'</td><td>'+h(r[3])+'</td><td>'+h(r[4])+'</td><td>'+standChip(r[1])+'</td></tr>'});
- s+='</table></div>';
- if(u.note){s+='<p class="small">'+h(u.note)+'</p>'}
- var qs=Q.filter(function(q){return q.uc===u.id}),m=qs.filter(function(q){return mine(q,S.role)}),o=qs.filter(function(q){return !mine(q,S.role)});
- s+='<h2>'+(S.role?T.ucOpenFor(P[S.role].k):T.ucOpenAll)+'</h2>';
- s+=m.length?topics(m).map(tpCard).join(''):'<p class="small">'+T.ucEmpty+'</p>';
- if(o.length){s+='<h2>'+T.ucOthers+'</h2><div class="panel wide"><table><tr><th style="width:120px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colSupplier+'</th><th style="width:150px">'+T.colState+'</th></tr>'+o.map(miniRow).join('')+'</table></div>'}
- return s;
-}
-UC.forEach(function(u){V[u.id]=function(){return ucView(u)}});
 
 V.fragen=function(){
  var s='<h1>'+T.qTitle+'</h1><p class="lead-in">'+T.qLead+'</p>';
  if(droppedStale>0){s+='<div class="banner">⚠ <span>'+h(T.staleCleared(droppedStale))+'</span></div>'}
  if(S.iv&&!(S.ivBy||'').trim()){s+='<div class="banner">⚠ <span>'+h(T.facilitatorNameHint)+'</span></div>'}
- s+='<div class="tools"><button class="chip'+(F.p===''?' on':'')+'" data-p="">'+T.filterAll+' ('+Q.length+')</button>';
+ s+='<div class="tools"><div class="seg" role="group"><button class="chip'+(F.p===''?' on':'')+'" data-p="">'+T.filterAll+' ('+Q.length+')</button>';
  ORDER.forEach(function(p){var n=count(function(q){return mine(q,p)});if(n){s+='<button class="chip'+(F.p===p?' on':'')+'" data-p="'+h(p)+'"><i style="background:'+h(P[p].c)+'"></i>'+h(P[p].k)+' ('+n+')</button>'}});
- s+='</div><div class="tools"><button class="chip'+(F.open?' on':'')+'" data-open>'+T.filterOpen+'</button><button class="chip'+(F.norec?' on':'')+'" data-norec>'+T.filterNorec+' ('+count(function(q){return q.rec==null})+')</button><button class="chip'+(F.incC?' on':'')+'" data-incc>'+h(T.filterIncC)+'</button><button class="btn sec2" type="button" data-recs>'+T.acceptRecs+'</button></div>';
+ s+='</div></div>';
+ var recAvail=F.p?(S.iv
+  ?Q.filter(function(q){return mine(q,F.p)&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&!F.norec}).length
+  :Q.filter(function(q){return has(q,F.p,'A')&&isOpen(q)&&!isReassign(q)&&q.rec!=null&&!F.norec}).length):0;
+ s+='<div class="tools"><button class="chip'+(F.open?' on':'')+'" data-open>'+T.filterOpen+'</button><button class="chip'+(F.norec?' on':'')+'" data-norec>'+T.filterNorec+' ('+count(function(q){return q.rec==null})+')</button><button class="chip'+(F.incC?' on':'')+'" data-incc>'+h(T.filterIncC)+'</button><button class="btn sec2" type="button" data-recs>'+T.acceptRecs(recAvail)+'</button></div>';
  var list=Q.filter(function(q){return mine(q,F.p)&&(!F.open||isOpen(q))&&(!F.norec||q.rec==null)});
  if(!list.length){s+='<p class="small">'+T.noMatch+'</p>'}
  GROUPS.forEach(function(g){
@@ -642,9 +703,9 @@ V.fragen=function(){
 V.raci=function(){
  var s='<h1>'+T.raciTitle+'</h1><p class="lead-in">'+T.raciLead+'</p>';
  if(CTX.assignmentNote){s+='<div class="banner info">ⓘ <span>'+h(CTX.assignmentNote)+'</span></div>'}
- s+='<div class="kpis">'+ORDER.map(function(p){var a=count(function(q){return has(q,p,'A')}),r=count(function(q){return has(q,p,'R')&&!has(q,p,'A')});return '<div class="kpi" style="border-top:4px solid '+h(P[p].c)+'"><b>'+a+'</b><span>'+h(P[p].k)+' '+T.decides+' · '+T.supplies+' '+r+'</span></div>'}).join('')+'</div>';
+ s+='<div class="role-grid">'+ORDER.map(function(p){var a=count(function(q){return has(q,p,'A')}),r=count(function(q){return has(q,p,'R')&&!has(q,p,'A')});return '<div class="role-card" style="--rc:'+h(P[p].c)+'"><b>'+h(P[p].k)+'</b><span>'+a+' '+T.decides+' · '+r+' '+T.supplies+'</span></div>'}).join('')+'</div>';
  s+='<p class="small">'+T.raciLegend+'</p>';
- s+='<div class="panel wide"><table class="raci"><tr><th style="width:118px">'+T.colId+'</th><th>'+T.colQ+'</th>'+ORDER.map(function(p){return '<th class="c">'+pchip(p,false,P[p].s)+'</th>'}).join('')+'<th style="width:120px">'+T.colState+'</th></tr>';
+ s+='<div class="panel wide"><table class="raci"><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th>'+ORDER.map(function(p){return '<th class="c">'+pchip(p,false,P[p].s)+'</th>'}).join('')+'<th style="width:130px">'+T.colState+'</th></tr>';
  GROUPS.forEach(function(g){
   var gqs=Q.filter(function(q){return q.uc===g.id});
   if(!gqs.length){return}
@@ -656,7 +717,6 @@ V.raci=function(){
  });
  s+='</table></div>';
  s+='<h2>'+T.rolesTitle+'</h2><div class="panel wide"><table><tr><th>'+T.colRole+'</th><th>'+T.colWho+'</th><th>'+T.colJob+'</th></tr>'+ORDER.map(function(p){return '<tr><td>'+pchip(p)+'</td><td>'+h(P[p].role)+(P[p].contact?'<div class="small">'+h(P[p].contact)+'</div>':'')+'</td><td>'+h(P[p].job)+(P[p].consultWhen?'<div class="small" style="margin-top:4px"><b>'+T.consultWhenLabel+':</b> '+h(P[p].consultWhen)+'</div>':'')+'</td></tr>'}).join('')+'</table></div>';
- if(SPEC.extraRolesNote){s+='<p class="small">'+h(SPEC.extraRolesNote)+'</p>'}
  if(CTX.principles&&CTX.principles.length){
   s+='<h2>'+T.principlesTitle+'</h2><div class="panel"><ol class="plain">'+CTX.principles.map(function(c){return '<li>'+h(c)+'</li>'}).join('')+'</ol></div>';
  }
@@ -666,9 +726,6 @@ V.raci=function(){
  if(CTX.defaultRule){
   s+='<div class="callout"><b>'+T.defaultRuleLabel+'</b><p>'+h(CTX.defaultRule)+'</p></div>';
  }
- if(SPEC.missing&&SPEC.missing.length){
-  s+='<h2>'+T.missingTitle+'</h2><div class="panel wide"><table><tr><th>'+T.colDoc+'</th><th>'+T.colCanSupply+'</th><th>'+T.colWhy+'</th></tr>'+SPEC.missing.map(function(m){return '<tr><td>'+h(m[0])+'</td><td>'+h(m[1])+'</td><td>'+h(m[2])+'</td></tr>'}).join('')+'</table></div>';
- }
  return s;
 };
 
@@ -676,10 +733,12 @@ function stampedAnswers(){
  var out={};
  Object.keys(S.a||{}).forEach(function(id){
   var a=S.a[id],q=QI[id];
-  if(!a||a.o===''||!q){return}
+  if(!a||!q){return}
+  var hasNote=(a.n||'').trim()!=='';
+  if(a.o===''&&!hasNote){return}
   var rec;
   if(a.o==='r'){rec={o:'r',ra:a.ra||'',rk:a.rk||'A',n:a.n||'',oh:a.oh||optHash(q)}}
-  else{rec={o:a.o,t:a.t||'',n:a.n||'',oh:a.oh||optHash(q)}}
+  else{rec={o:a.o||'',t:a.t||'',n:a.n||'',oh:a.oh||optHash(q)}}
   if(a.role&&(S.iv||a.role!==(S.role||''))){rec.role=a.role}
   if(a.by&&(S.iv||a.by!==(S.name||''))){rec.by=a.by}
   if(a.via){rec.via=a.via}
@@ -696,45 +755,49 @@ function ansMetaTag(a){
  if(a.via){parts.push('via '+a.via)}
  return parts.length?' ['+parts.join(' · ')+']':'';
 }
-function summaryText(){
- var d=new Date(),ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
- var whoBy=S.iv?((S.ivBy||'').trim()||T.sumNoName):(S.name||T.sumNoName);
- var t=(SPEC.title||SPEC.brand)+': '+T.sumHeader+'\n'+T.sumBasis+': '+SPEC_FILE+', '+T.srcVersion+' '+SPEC_VER+'\n'+T.sumBy+': '+whoBy+', '+ds+'\n';
- GROUPS.forEach(function(g){
-  var qs=Q.filter(function(q){return q.uc===g.id&&hasActivity(q)});if(!qs.length){return}
-  t+='\n'+(g.badge?(g.badge+' · '+g.title):g.title)+'\n';
-  qs.forEach(function(q){var a=ans(q.id);t+='- '+q.id+' '+(q.tp?tpTitle(q.tp)+': ':'')+q.t+'\n  '+T.sumAnswer+': '+answerText(q)+(isMoot(q)?' ('+T.mootTag+')':'')+ansMetaTag(a)+'\n'+(a.n?'  '+T.sumNote+': '+a.n+'\n':'')});
- });
- var open=Q.filter(isOpen);t+='\n'+T.sumStillOpen+' ('+open.length+'): '+open.map(function(q){return q.id}).join(', ')+'\n';
- if(count(hasActivity)>0){t+='\n'+T.codeLabel+':\n'+answerCode()+'\n'}
- return t;
+function utf8ToB64Url(str){
+ if(typeof TextEncoder==='function'){
+  var bytes=new TextEncoder().encode(str),bin='';
+  for(var i=0;i<bytes.length;i++){bin+=String.fromCharCode(bytes[i])}
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ }
+ var esc=encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,function(_,p){return String.fromCharCode(parseInt(p,16))});
+ return btoa(esc).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function answerCode(){
  var payload={v:1,id:SPEC.id||'spec',ver:SPEC_VER,role:S.role||'',name:S.name||'',at:new Date().toISOString(),a:stampedAnswers()};
  if(S.iv){payload.iv=true}
  if((S.ivBy||'').trim()){payload.ivBy=S.ivBy.trim()}
- var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- return 'CLR1:'+b64+':CLR';
+ return 'CLR1:'+utf8ToB64Url(JSON.stringify(payload))+':CLR';
 }
-function summaryJson(){
- return JSON.stringify({
-  format:'clarifier-answers-v1',
-  spec:SPEC_FILE,specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,version:SPEC_VER,
-  respondent:S.name||'',role:S.role||'',interviewer:(S.ivBy||'').trim(),answeredAt:new Date().toISOString(),
-  state:{role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:(S.ivBy||'').trim(),a:stampedAnswers()},
-  answers:Q.filter(hasActivity).map(function(q){var a=ans(q.id);var rec={id:q.id,topic:q.tp||q.id,ref:q.fs,decider:decider(q),optionIndex:a.o,answer:answerText(q),note:a.n||'',moot:isMoot(q),byRole:a.role||(a.fac?'':(S.role||'')),by:a.fac||a.by||S.name||'',clarifiedBy:a.fac||a.via||'',byFacilitator:Boolean(a.fac)};if(a.o==='r'){rec.reassignTo=a.ra||'';rec.reassignKind=a.rk||'A'}return rec}),
-  openIds:Q.filter(isOpen).map(function(q){return q.id})
- },null,2);
+function summaryText(){
+ var d=new Date();
+ var ds=LANG==='de'
+  ?('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()
+  :d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+ var whoBy=S.iv?((S.ivBy||'').trim()||T.sumNoName):(S.name||T.sumNoName);
+ var t=(SPEC.title||SPEC.brand)+': '+T.sumHeader+'\n'+T.sumBasis+': '+SPEC_FILE+', '+T.srcVersion+' '+SPEC_VER+'\n'+T.sumBy+': '+whoBy+', '+ds+'\n';
+ GROUPS.forEach(function(g){
+  var qs=Q.filter(function(q){return q.uc===g.id&&hasActivity(q)});if(!qs.length){return}
+  t+='\n'+(g.badge?(g.badge+' · '+g.title):g.title)+'\n';
+  qs.forEach(function(q){
+   var a=ans(q.id),atxt=answerText(q);
+   t+='- '+q.id+' '+(q.tp?tpTitle(q.tp)+': ':'')+q.t+'\n'+(atxt?'  '+T.sumAnswer+': '+atxt+(isMoot(q)?' ('+T.mootTag+')':'')+ansMetaTag(a)+'\n':'')+(a.n?'  '+T.sumNote+': '+a.n+'\n':'');
+  });
+ });
+ var open=Q.filter(isOpen);t+='\n'+T.sumStillOpen+' ('+open.length+'): '+open.map(function(q){return q.id}).join(', ')+'\n';
+ if(count(hasActivity)>0){t+='\n'+T.codeLabel+':\n'+answerCode()+'\n'}
+ return t;
 }
 
 V.antworten=function(){
  var done=Q.filter(hasActivity),s='<h1>'+T.ansTitle+'</h1><p class="lead-in">'+T.ansLead+'</p>';
- s+='<div class="tools"><input class="name" type="text" id="name" placeholder="'+h(T.namePh)+'" value="'+h(S.name)+'"><button class="btn" type="button" data-save>'+T.saveBtn+'</button><button class="btn sec2" type="button" data-copy-code>'+T.copyCodeBtn+'</button><button class="btn sec2" type="button" data-export-json>'+T.exportJsonBtn+'</button><button class="btn sec2" type="button" data-copy>'+T.copyText+'</button><button class="btn sec2" type="button" data-copy-json>'+T.copyJson+'</button><button class="btn sec2" type="button" data-mailto>'+T.emailBtn+'</button><button class="link" type="button" data-reset>'+T.resetAll+'</button></div>';
+ s+='<div class="tools"><button class="btn" type="button" data-copy>'+T.copyText+'</button><button class="btn sec2" type="button" data-save>'+T.saveBtn+'</button><button class="btn sec2" type="button" data-mailto>'+T.emailBtn+'</button><button class="link" type="button" data-reset>'+T.resetAll+'</button></div>';
  if(S.iv&&!(S.ivBy||'').trim()&&done.length){s+='<div class="banner">⚠ <span>'+h(T.facilitatorNameHint)+'</span></div>'}
  else if(!S.iv&&!S.role&&done.length){s+='<div class="banner">⚠ <span>'+h(T.roleHint)+'</span></div>'}
  if(!done.length){s+='<p class="small">'+T.noAnswers+'</p>'}
  else{
-  s+='<div class="panel wide"><table><tr><th style="width:118px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colAnswer+'</th><th>'+T.colNote+'</th></tr>';
+  s+='<div class="panel wide"><table><tr><th style="width:104px">'+T.colId+'</th><th>'+T.colQ+'</th><th>'+T.colDecider+'</th><th>'+T.colAnswer+'</th><th>'+T.colNote+'</th></tr>';
   done.forEach(function(q){var a=ans(q.id);s+='<tr><td><a class="sec" href="#fragen:'+h(q.id)+'">'+h(q.id)+'</a></td><td>'+h((q.tp?tpTitle(q.tp)+': ':'')+q.t)+'</td><td>'+pchip(decider(q),false,P[decider(q)].s)+'</td><td>'+h(answerText(q))+(isMoot(q)?' <span class="p ne">'+T.mootTag+'</span>':'')+(ansMetaTag(a)?' <span class="small">'+h(ansMetaTag(a))+'</span>':'')+'</td><td>'+h(a.n)+'</td></tr>'});
   s+='</table></div>';
  }
@@ -743,7 +806,9 @@ V.antworten=function(){
 };
 
 V.quellen=function(){
- var s='<h1>'+T.srcTitle+'</h1><p class="lead-in">'+T.srcLead(h(SPEC_FILE),h(SPEC_VER))+'</p>';
+ var norec=Q.filter(function(q){return q.rec==null});
+ var s='<h1>'+T.srcTitle+'</h1><p class="lead-in">'+h(T.srcLead(SPEC_FILE,SPEC_VER))+'</p>';
+ s+='<div class="callout"><b>'+T.numbersTitle+'</b><p>'+T.numbersBody(SPEC_OPEN,SPEC_NN,ALLTP.length,Q.length,Q.length-norec.length,norec.length)+'</p></div>';
  if(SPEC.outOfScope&&SPEC.outOfScope.length){s+='<h2>'+T.outTitle+'</h2><div class="panel"><ul class="plain">'+SPEC.outOfScope.map(function(o){return '<li>'+h(o)+'</li>'}).join('')+'</ul></div>'}
  if(SPEC.sources&&SPEC.sources.length){s+='<h2>'+T.srcListTitle+'</h2><div class="panel"><ul class="plain">'+SPEC.sources.map(function(x){return '<li>'+h(x)+'</li>'}).join('')+'</ul></div>'}
  var seenUrls={},allLinks=[];
@@ -752,7 +817,6 @@ V.quellen=function(){
  if(SPEC.comparison&&Array.isArray(SPEC.comparison.cards)){SPEC.comparison.cards.forEach(function(c){addLinks(c.links)})}
  var allLinksHtml=linksHtml(allLinks);
  if(allLinksHtml){s+='<h2>'+T.linksTitle+'</h2><div class="panel"><div class="extlinks" style="padding:10px 0">'+allLinksHtml+'</div></div>'}
- if(SPEC.glossary&&SPEC.glossary.length){s+='<h2>'+T.glossaryTitle+'</h2><div class="panel wide"><table>'+SPEC.glossary.map(function(g){return '<tr><td style="width:170px"><b>'+h(g[0])+'</b></td><td>'+h(g[1])+'</td></tr>'}).join('')+'</table></div>'}
  return s;
 };
 
@@ -760,14 +824,10 @@ V.quellen=function(){
 var cur='ueberblick';
 function renderNav(){
  function link(id,label,n,cls){return '<a href="#'+h(id)+'"'+(cur===id?' class="active"':'')+'><span>'+label+'</span>'+(n==null?'':'<span class="cnt '+(cls||'')+'">'+n+'</span>')+'</a>'}
- var s=link('ueberblick',T.navOverview);
- if(UC.length){
-  s+='<div class="group">'+T.navUseCases+'</div>';
-  UC.forEach(function(u){var n=count(function(q){return q.uc===u.id&&isOpen(q)&&mine(q,S.role)});s+=link(u.id,h((u.badge?u.badge+' ':'')+u.title),n,n?'warn':'ok')});
- }
  var my=count(function(q){return isOpen(q)&&mine(q,S.role)});
- s+='<div class="group">'+T.navClarify+'</div>'+link('fragen',T.navQuestions,my,my?'warn':'ok')+link('raci',T.navRaci)+link('antworten',T.navAnswers,count(isDone))+link('quellen',T.navSources);
- s+='<div class="small" style="margin:10px 8px 0">'+h(T.navCountHint(roleName()))+'</div>';
+ var act=count(hasActivity);
+ var s=link('ueberblick',T.navOverview)+link('fragen',T.navQuestions,my,my?'warn':'ok')+link('raci',T.navRaci)+link('antworten',T.navAnswers,act)+link('quellen',T.navSources);
+ s+='<div class="nav-hint">'+h(T.navCountHint(roleName()))+'</div>';
  nav.innerHTML=s;
 }
 function render(focus){
@@ -777,7 +837,8 @@ function render(focus){
  if(focus){var el=main.querySelector('[data-q="'+focus+'"]');if(el){el.scrollIntoView({block:'start'});return}}
 }
 function route(target){
- var hsh=(typeof target==='string'?target:(location.hash||'#ueberblick').slice(1)).split(':'),id=hsh[0],focus=hsh[1];
+ var raw=(typeof target==='string'?target:(location.hash||'#ueberblick').slice(1));
+ var hsh=raw.split(':'),id=hsh[0],focus=hsh[1];
  if(!V[id]){id='ueberblick'}
  if(id==='fragen'&&focus&&QI[focus]){F.p='';F.open=false;F.norec=false}
  cur=id;render(focus);if(!focus){window.scrollTo(0,0)}
@@ -785,14 +846,14 @@ function route(target){
 function refreshCard(card,q){
  card.classList.toggle('moot',isMoot(q));
  var st=card.querySelector('[data-st]');if(st){st.outerHTML=statusChip(q)}
- card.querySelectorAll('.opt').forEach(function(l){var r=l.querySelector('input[type=radio]');l.classList.toggle('sel',r.checked)});
- var tp=card.closest('.tp');if(tp){tp.querySelector('[data-tpst]').textContent=tpState(tp.getAttribute('data-tp'))}
+ card.querySelectorAll('.opt').forEach(function(l){var r=l.querySelector('input[type=radio]');if(r){l.classList.toggle('sel',r.checked)}});
+ var tp=card.closest('.tp');if(tp){var ts=tp.querySelector('[data-tpst]');if(ts){ts.textContent=tpState(tp.getAttribute('data-tp'))}}
 }
 function setAns(id,patch){
  var a=ans(id);
  for(var k in patch){a[k]=patch[k]}
  if(QI[id]){a.oh=optHash(QI[id])}
- if(patch.o!==undefined||patch.t!==undefined||patch.ra!==undefined){
+ if(patch.o!==undefined||patch.t!==undefined||patch.ra!==undefined||patch.n!==undefined){
   if(S.iv){
    var fac=(S.ivBy||'').trim();
    a.fac=fac;a.via=fac;a.by=fac;
@@ -804,14 +865,37 @@ function setAns(id,patch){
  S.a[id]=a;markDirty(true);persist();
 }
 function keepScroll(){var y=window.scrollY;render();window.scrollTo(0,y)}
-function copyStr(str,btn){
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(str).then(function(){btn.textContent=T.copied},function(){fallbackCopy(str,btn)});return}
- fallbackCopy(str,btn);
+
+function flashCopied(btn){
+ if(!btn)return;
+ var orig=btn._orig||btn.textContent;
+ btn._orig=orig;
+ btn.textContent=T.copied;
+ clearTimeout(btn._tm);
+ btn._tm=setTimeout(function(){btn.textContent=orig},2200);
 }
-function fallbackCopy(str,btn){
+function fallbackCopy(str,btn,onOk,onFail){
  var ta=document.createElement('textarea');ta.value=str;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
- try{document.execCommand('copy');btn.textContent=T.copied}catch(e){}
+ var ok=false;try{ok=Boolean(document.execCommand('copy'))}catch(e){ok=false}
  ta.remove();
+ if(ok){flashCopied(btn);if(onOk){onOk()}}
+ else if(onFail){onFail()}
+}
+function copyStr(str,btn,onOk,onFail){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(str).then(
+   function(){flashCopied(btn);if(onOk){onOk()}},
+   function(){fallbackCopy(str,btn,onOk,onFail)}
+  );
+  return;
+ }
+ fallbackCopy(str,btn,onOk,onFail);
+}
+function handleCopyReply(btn){
+ copyStr(summaryText(),btn,
+  function(){markDirty(false);setTxt('saveState',T.copyHint)},
+  function(){setTxt('saveState',T.copyFail);var ta=document.getElementById('sum');if(ta){ta.focus();ta.select()}}
+ );
 }
 
 main.addEventListener('change',function(ev){
@@ -821,7 +905,7 @@ main.addEventListener('change',function(ev){
   var rdo=card.querySelector('input[value="r"]');if(rdo){rdo.checked=true}
   var rk=ev.target.getAttribute('data-rk')||'A';
   setAns(id,{o:'r',ra:ev.target.value,rk:rk});
-  if(BRANCH_IDS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
+  if(BRANCH_TARGETS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
   return;
  }
  if(ev.target.type!=='radio'){return}
@@ -832,19 +916,23 @@ main.addEventListener('change',function(ev){
  }else{
   setAns(id,{o:ev.target.value,ra:'',rk:''});
  }
- if(BRANCH_IDS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
+ if(BRANCH_TARGETS[id]){keepScroll()}else{refreshCard(card,QI[id]);renderNav()}
 });
 main.addEventListener('input',function(ev){
- if(ev.target.id==='name'){S.name=ev.target.value;markDirty(true);persist();return}
  var card=ev.target.closest('.q'),f=ev.target.getAttribute('data-f');if(!card||!f||f==='ra'){return}
  var id=card.getAttribute('data-q'),patch={};patch[f]=ev.target.value;
- if(f==='t'&&ev.target.value!==''){patch.o='x';patch.ra='';patch.rk='';card.querySelector('input[value="x"]').checked=true}
+ if(f==='t'&&ev.target.value!==''){patch.o='x';patch.ra='';patch.rk='';var rx=card.querySelector('input[value="x"]');if(rx){rx.checked=true}}
  setAns(id,patch);refreshCard(card,QI[id]);renderNav();
 });
 main.addEventListener('click',function(ev){
  var t=ev.target.closest?ev.target.closest('button'):null;if(!t){return}
  if(t.hasAttribute('data-clear')){delete S.a[t.closest('.q').getAttribute('data-q')];markDirty(true);persist();keepScroll();return}
- if(t.hasAttribute('data-p')){F.p=t.getAttribute('data-p');render();return}
+ if(t.hasAttribute('data-p')){
+  var nextP=t.getAttribute('data-p');
+  F.p=nextP;
+  if(nextP&&!S.iv&&!S.role){S.role=nextP;roleSel.value=nextP;persist()}
+  render();return;
+ }
  if(t.hasAttribute('data-open')){F.open=!F.open;render();return}
  if(t.hasAttribute('data-norec')){F.norec=!F.norec;render();return}
  if(t.hasAttribute('data-incc')){F.incC=!F.incC;render();return}
@@ -863,26 +951,28 @@ main.addEventListener('click',function(ev){
   return;
  }
  if(t.hasAttribute('data-save')){saveHtml();return}
- if(t.hasAttribute('data-copy-code')){copyStr(answerCode(),t);document.getElementById('saveState').textContent=T.codeHint;return}
- if(t.hasAttribute('data-export-json')){exportJson();return}
- if(t.hasAttribute('data-copy')){var ta=document.getElementById('sum');ta.value=summaryText();copyStr(ta.value,t);return}
- if(t.hasAttribute('data-copy-json')){copyStr(summaryJson(),t);return}
+ if(t.hasAttribute('data-copy')){handleCopyReply(t);return}
  if(t.hasAttribute('data-mailto')){
   var subj=encodeURIComponent((SPEC.brand||SPEC.title)+' - '+T.sumHeader);
   var full=summaryText(),sep='\n'+T.codeLabel+':',pos=full.lastIndexOf(sep);
   var head=pos>=0?full.slice(0,pos).trimEnd():full.trimEnd();
   var footer=count(hasActivity)>0?'\n\n'+T.codeLabel+':\n'+answerCode():'';
-  if(head.length+footer.length>1750){head=head.slice(0,Math.max(0,1700-footer.length))+'\n... (summary truncated)'}
+  if(head.length+footer.length>1750){head=head.slice(0,Math.max(0,1700-footer.length))+T.truncNote}
   window.location.href='mailto:?subject='+subj+'&body='+encodeURIComponent(head+footer);
   return;
  }
  if(t.hasAttribute('data-reset')){resetForm();return}
 });
+
 async function saveHtml(){
  var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
  var clone=document.documentElement.cloneNode(true);
- ['#main','#nav','#role','#saveState'].forEach(function(sel){clone.querySelector(sel).innerHTML=''});
+ ['#main','#nav','#role','#saveState'].forEach(function(sel){var el=clone.querySelector(sel);if(el){el.innerHTML=''}});
  clone.querySelectorAll('.dirty').forEach(function(el){el.classList.remove('dirty')});
+ var cSideName=clone.querySelector('#sideName');if(cSideName){cSideName.value='';cSideName.removeAttribute('value')}
+ var cIvName=clone.querySelector('#interviewerName');if(cIvName){cIvName.value='';cIvName.removeAttribute('value')}
+ var cIvBox=clone.querySelector('#interviewBox');if(cIvBox){cIvBox.hidden=true}
+ var cCopyBtn=clone.querySelector('#btnCopyReply');if(cCopyBtn){cCopyBtn.textContent=T.copyReplyBtn}
  clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:stampedAnswers()}}).replace(/</g,'\\u003c');
  var htmlOut='<!doctype html>\n'+clone.outerHTML;
  var who=((S.iv?(S.ivBy||''):S.name)||(S.role?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
@@ -897,7 +987,7 @@ async function saveHtml(){
    await w.write(htmlOut);
    await w.close();
    markDirty(false);
-   document.getElementById('saveState').textContent=T.savedFile(fileHandle.name||filename);
+   setTxt('saveState',T.savedFile(fileHandle.name||filename));
    return;
   }catch(err){
    if(err&&err.name==='AbortError'){return}
@@ -907,76 +997,75 @@ async function saveHtml(){
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
  markDirty(false);
- document.getElementById('saveState').textContent=T.savedFile(filename);
+ setTxt('saveState',T.savedFile(filename));
 }
-function exportJson(){
- var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
- var who=((S.iv?(S.ivBy||''):S.name)||(S.role?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
- var prefix=(SPEC.id||'open-points').toLowerCase().replace(/[^a-z0-9-]+/g,'-');
- var filename=prefix+'-'+who+'-'+ds+'.json';
- var blob=new Blob([summaryJson()],{type:'application/json;charset=utf-8'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
- document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
- document.getElementById('saveState').textContent=T.exportedJson(filename);
-}
+
 function resetForm(){
  if(!confirm(T.resetConfirm)){return}
  S={role:'',name:'',iv:false,ivBy:'',a:{}};
  F={p:'',open:false,norec:false,incC:false};
  droppedStale=0;
  roleSel.value='';
+ if(sideNameEl){sideNameEl.value=''}
  try{
-  if(localStorage.removeItem){localStorage.removeItem(KEY);localStorage.removeItem(LEGACY_KEY)}
+  if(localStorage.removeItem){localStorage.removeItem(KEY)}
   else{localStorage.setItem(KEY,'')}
  }catch(e){}
  markDirty(false);
  syncInterviewUi();
- document.getElementById('saveState').textContent=T.formCleared;
+ setTxt('saveState',T.formCleared);
  render();
 }
-document.getElementById('btnSave').addEventListener('click',saveHtml);
-document.getElementById('btnCopyCode').addEventListener('click',function(){copyStr(answerCode(),this);document.getElementById('saveState').textContent=T.codeHint});
-if(btnExp){btnExp.addEventListener('click',exportJson)}
+
+var btnCopyReply=document.getElementById('btnCopyReply');
+if(btnCopyReply){btnCopyReply.addEventListener('click',function(){handleCopyReply(this)})}
+var btnSave=document.getElementById('btnSave');
+if(btnSave){btnSave.addEventListener('click',saveHtml)}
+var btnRst=document.getElementById('btnReset');
 if(btnRst){btnRst.addEventListener('click',resetForm)}
+
 roleSel.innerHTML='<option value="">'+h(T.allRoles)+'</option>'+ORDER.map(function(p){return '<option value="'+h(p)+'"'+(S.role===p?' selected':'')+'>'+h(P[p].k)+'</option>'}).join('');
-var ivChk=document.getElementById('interviewMode'),ivBox=document.getElementById('interviewBox'),ivByEl=document.getElementById('interviewerName'),ivHintEl=document.getElementById('interviewHint'),ivLblEl=document.getElementById('interviewLabel');
-if(ivLblEl){ivLblEl.textContent=T.interviewLabel}
+if(sideNameEl){
+ sideNameEl.placeholder=T.namePh;
+ sideNameEl.value=S.name||'';
+ sideNameEl.addEventListener('input',function(){S.name=sideNameEl.value;markDirty(true);persist()});
+}
+
+var btnFac=document.getElementById('btnFacToggle'),ivBox=document.getElementById('interviewBox'),ivByEl=document.getElementById('interviewerName'),ivHintEl=document.getElementById('interviewHint');
 if(ivByEl){ivByEl.placeholder=T.interviewerNamePh}
 if(ivHintEl){ivHintEl.textContent=T.interviewHint}
 function syncInterviewUi(){
- var lbl=document.getElementById('roleLabel');if(lbl){lbl.textContent=S.iv?T.interviewRoleLabel:T.roleLabel}
- if(ivChk){ivChk.checked=!!S.iv}
+ setTxt('roleLabel',S.iv?T.interviewRoleLabel:T.roleLabel);
+ setTxt('btnFacToggle',S.iv?T.facActive:T.facToggle);
  if(ivBox){ivBox.hidden=!S.iv}
  if(ivByEl){ivByEl.value=S.ivBy||''}
 }
-if(ivChk){
- ivChk.addEventListener('change',function(){
-  S.iv=!!ivChk.checked;
+if(btnFac){
+ btnFac.addEventListener('click',function(){
+  S.iv=!S.iv;
   if(S.iv){F.incC=true}
   syncInterviewUi();persist();render();
  });
 }
 if(ivByEl){
- ivByEl.addEventListener('input',function(){
-  S.ivBy=ivByEl.value;
-  markDirty(true);persist();
- });
+ ivByEl.addEventListener('input',function(){S.ivBy=ivByEl.value;markDirty(true);persist()});
  ivByEl.addEventListener('change',function(){render()});
 }
 roleSel.addEventListener('change',function(){
  S.role=roleSel.value;F.p=S.role;
  persist();render();
 });
+
 document.addEventListener('click',function(ev){
  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;if(!a){return}
  ev.preventDefault();var target=a.getAttribute('href').slice(1);
  if(a.hasAttribute('data-p')){var p=a.getAttribute('data-p');S.role=p;roleSel.value=p;F.p=p;F.open=false;F.norec=false;persist()}
  if(a.hasAttribute('data-norec')){F.p='';F.open=false;F.norec=true}
- try{history.pushState(null,'','#'+target)}catch(e){}
+ try{location.hash='#'+target}catch(e){}
  route(target);
 });
-window.addEventListener('popstate',function(){route()});
-if(EMB.at){document.getElementById('saveState').textContent=T.loadedSaved(S.iv?(S.ivBy||S.name):S.name)}
+window.addEventListener('hashchange',function(){route()});
+if(EMB.at){setTxt('saveState',T.loadedSaved(S.iv?(S.ivBy||S.name):S.name))}
 syncInterviewUi();
 route();
 })();

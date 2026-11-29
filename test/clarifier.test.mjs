@@ -96,19 +96,48 @@ describe('validatePayload invariants', () => {
   it('enforces schema rules: hex colors, non-empty string options, valid RACI letters, and non-negative openCount', () => {
     const badColor = structuredClone(baseCtx);
     badColor.parties[0].color = '#fff" onload="alert(1)';
-    assert.ok(validatePayload({ context: badColor, spec: baseSpec }, 'color').errs.some((e) => e.includes('hex')));
+    assert.ok(validatePayload({ context: badColor, spec: baseSpec }, 'color').errs.some((e) => e.includes('pattern')));
 
     const badOpt = structuredClone(baseSpec);
     badOpt.questions[0].options = [123, 'Valid'];
-    assert.ok(validatePayload({ context: baseCtx, spec: badOpt }, 'opt').errs.some((e) => e.includes('non-empty strings')));
+    assert.ok(validatePayload({ context: baseCtx, spec: badOpt }, 'opt').errs.some((e) => e.includes('expected type string')));
 
     const badRaci = structuredClone(baseSpec);
     badRaci.questions[0].raci = { PO: 'AZ', PLAT: 'C' };
-    assert.ok(validatePayload({ context: baseCtx, spec: badRaci }, 'raci').errs.some((e) => e.includes('invalid RACI')));
+    assert.ok(validatePayload({ context: baseCtx, spec: badRaci }, 'raci').errs.some((e) => e.includes('pattern')));
 
     const badCount = structuredClone(baseSpec);
     badCount.spec.openCount = -1;
-    assert.ok(validatePayload({ context: baseCtx, spec: badCount }, 'count').errs.some((e) => e.includes('non-negative integer')));
+    assert.ok(validatePayload({ context: baseCtx, spec: badCount }, 'count').errs.some((e) => e.includes('minimum 0')));
+  });
+
+  it('accepts "Option A (sync)" without --draft, rejects duplicate group IDs, mootWhen cycles, and out-of-range mootWhen indices', () => {
+    const realOpt = structuredClone(baseSpec);
+    realOpt.questions[0].options = ['Option A (sync)', 'Option B (async)'];
+    assert.deepEqual(validatePayload({ context: baseCtx, spec: realOpt }, 'opt-a').errs, []);
+
+    const dupGrp = structuredClone(baseSpec);
+    dupGrp.groups.push({ id: 'g', title: 'Duplicate' });
+    assert.ok(validatePayload({ context: baseCtx, spec: dupGrp }, 'dup-grp').errs.some((e) => e.includes('duplicate group id')));
+
+    const badIdx = structuredClone(baseSpec);
+    badIdx.questions.push({
+      id: 'Q-2', group: 'g', title: 'Follow-up', question: 'Which?',
+      options: ['One', 'Two'], proposal: null, raci: { PO: 'A' },
+      mootWhen: { id: 'Q-1', eq: '5', reason: 'out of range' }
+    });
+    badIdx.spec.openCount = 2;
+    assert.ok(validatePayload({ context: baseCtx, spec: badIdx }, 'bad-idx').errs.some((e) => e.includes('out of range')));
+
+    const cyc = structuredClone(baseSpec);
+    cyc.questions[0].mootWhen = { id: 'Q-2', eq: '0' };
+    cyc.questions.push({
+      id: 'Q-2', group: 'g', title: 'Loop', question: 'Loop?',
+      options: ['One', 'Two'], proposal: null, raci: { PO: 'A' },
+      mootWhen: { id: 'Q-1', eq: '0' }
+    });
+    cyc.spec.openCount = 2;
+    assert.ok(validatePayload({ context: baseCtx, spec: cyc }, 'cycle').errs.some((e) => e.includes('cycle')));
   });
 
   it('accepts valid decision-governance fields (principles, defaultRule, consultWhen) and rejects invalid values', () => {
@@ -135,12 +164,23 @@ describe('validatePayload invariants', () => {
     assert.ok(validatePayload({ context: badConsult, spec: baseSpec }, 'cw').errs.some((e) => e.includes('consultWhen')));
   });
 
-  it('validates a standalone HTML file outside repository root', () => {
+  it('validates a standalone HTML file outside repository root and exits 1 with usage when called with 0 args outside repo', () => {
     const out = execFileSync('node', [
       path.join(ROOT, 'scripts', 'validate.mjs'),
       path.join(ROOT, 'examples', 'generic-plan', 'open-points.html')
     ], { cwd: os.tmpdir(), encoding: 'utf8' });
     assert.ok(out.includes('OK: validated'));
+
+    let exitCode = 0;
+    let errTxt = '';
+    try {
+      execFileSync('node', [path.join(ROOT, 'scripts', 'validate.mjs')], { cwd: os.tmpdir(), stdio: 'pipe' });
+    } catch (e) {
+      exitCode = e.status;
+      errTxt = String(e.stderr);
+    }
+    assert.equal(exitCode, 1);
+    assert.ok(errTxt.includes('Usage: clarifier validate'));
   });
 });
 
@@ -331,14 +371,14 @@ describe('merge-answers.mjs', () => {
         rebuiltHtml
       ], { cwd: ROOT });
 
-      const staleCode = 'PKL1:' + Buffer.from(JSON.stringify({
+      const staleCode = 'CLR1:' + Buffer.from(JSON.stringify({
         v: 1,
         id: 'enterprise-sso-login',
         ver: '0.1.0',
         role: 'BIZ',
         name: 'Bea Business',
         a: { 'SC-3': { o: '0', t: '', n: '', oh: oldHash } }
-      }), 'utf8').toString('base64url');
+      }), 'utf8').toString('base64url') + ':CLR';
 
       let exitCode = 0;
       try {
@@ -357,14 +397,14 @@ describe('merge-answers.mjs', () => {
   });
 
   it('refuses answer codes from a different spec with non-zero exit', () => {
-    const ssoCode = 'PKL1:' + Buffer.from(JSON.stringify({
+    const ssoCode = 'CLR1:' + Buffer.from(JSON.stringify({
       v: 1,
       id: 'enterprise-sso-login',
       ver: '0.1.0',
       role: 'BIZ',
       name: 'Bea Business',
       a: { 'SC-3': { o: '0', t: '', n: '' } }
-    }), 'utf8').toString('base64url');
+    }), 'utf8').toString('base64url') + ':CLR';
 
     let exitCode = 0;
     let stderr = '';
@@ -383,7 +423,7 @@ describe('merge-answers.mjs', () => {
     assert.ok(stderr.includes('Spec mismatch'));
   });
 
-  it('merges PKL1 paste-back codes from email replies and applies mootWhen when decider votes', () => {
+  it('merges CLR1 paste-back codes from email replies and applies mootWhen when decider votes', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-merge-'));
     try {
       const f1 = path.join(tmpDir, 'arch.html');
@@ -398,10 +438,10 @@ describe('merge-answers.mjs', () => {
       assert.equal(res.moot[0].id, 'OQ-2');
       assert.equal(res.summary.conflicts, 0);
 
-      const pklPayload = { v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Alice', a: { 'OQ-4': { o: '0', t: '', n: 'German Excel' } } };
-      const pklToken = 'PKL1:' + Buffer.from(JSON.stringify(pklPayload), 'utf8').toString('base64url');
+      const clrPayload = { v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Alice', a: { 'OQ-4': { o: '0', t: '', n: 'German Excel' } } };
+      const clrToken = 'CLR1:' + Buffer.from(JSON.stringify(clrPayload), 'utf8').toString('base64url') + ':CLR';
       const replyTxt = path.join(tmpDir, 'email-reply.txt');
-      fs.writeFileSync(replyTxt, `Hi team, here are my answers:\n\n${pklToken}\n\nThanks!`);
+      fs.writeFileSync(replyTxt, `Hi team, here are my answers:\n\n${clrToken}\n\nThanks!`);
 
       const mergedCode = JSON.parse(execFileSync('node', [
         path.join(ROOT, 'scripts', 'merge-answers.mjs'),
@@ -440,16 +480,16 @@ describe('merge-answers.mjs', () => {
     }
   });
 
-  it('embeds PKL1 answer code in summaryText and mailto bodies', () => {
+  it('embeds CLR1 answer code in summaryText and mailto bodies', () => {
     assert.ok(genericHtml.includes('T.codeLabel'));
     assert.ok(genericHtml.includes('answerCode()'));
   });
 
-  it('handles 76-col line-wrapped PKL1 codes and rejects corrupt tokens cleanly', () => {
+  it('handles 76-col line-wrapped CLR1 codes and rejects corrupt tokens cleanly', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-wrap-'));
     try {
-      const pklPayload = { v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Alice', a: { 'OQ-4': { o: '0', t: '', n: 'Wrapped reply' } } };
-      const rawCode = 'PKL1:' + Buffer.from(JSON.stringify(pklPayload), 'utf8').toString('base64url') + ':PKL';
+      const clrPayload = { v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Alice', a: { 'OQ-4': { o: '0', t: '', n: 'Wrapped reply' } } };
+      const rawCode = 'CLR1:' + Buffer.from(JSON.stringify(clrPayload), 'utf8').toString('base64url') + ':CLR';
       const wrapped = rawCode.match(/.{1,76}/g).map((line) => `> ${line}`).join('\n');
       const replyPath = path.join(tmpDir, 'wrapped.txt');
       fs.writeFileSync(replyPath, `Forwarded reply:\n\n${wrapped}\n\nBest,\nAlice`);
@@ -470,20 +510,20 @@ describe('merge-answers.mjs', () => {
           path.join(ROOT, 'scripts', 'merge-answers.mjs'),
           path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
           '--code',
-          'PKL1:!!!not-valid-base64:PKL'
+          'CLR1:!!!not-valid-base64:CLR'
         ], { encoding: 'utf8', stdio: 'pipe' });
       } catch (err) {
         badExit = err.status;
         badErr = String(err.stderr);
       }
       assert.equal(badExit, 1);
-      assert.ok(badErr.includes('Invalid or truncated CLR1/PKL1'));
+      assert.ok(badErr.includes('Invalid or truncated CLR1'));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 
-  it('runs template JS end-to-end: blocks bulk-accept without role, applies PO proposals + mootWhen, and exports valid PKL1 code', () => {
+  it('runs template JS end-to-end: blocks bulk-accept without role, applies PO proposals + mootWhen, and copies valid CLR1 reply', () => {
     const specData = extractJsonIsland(ssoHtml, 'spec-data');
     const savedData = extractJsonIsland(ssoHtml, 'saved');
     const scripts = [...ssoHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
@@ -503,7 +543,7 @@ describe('merge-answers.mjs', () => {
         querySelectorAll: () => []
       };
     };
-    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
+    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'), btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
 
     const alerts = [];
     let copied = '';
@@ -511,13 +551,12 @@ describe('merge-answers.mjs', () => {
     const docListeners = {};
     const context = {
       JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
-      encodeURIComponent, decodeURIComponent, unescape, escape,
+      encodeURIComponent, decodeURIComponent, escape,
       btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
       setTimeout, clearTimeout,
       alert: (m) => alerts.push(m),
       confirm: () => true,
-      location: { hash: '#fragen' },
-      history: { pushState: () => {} },
+      location: { hash: '#fragen', search: '' },
       localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
       navigator: { clipboard: { writeText: (s) => { copied = s; return Promise.resolve(); } } },
       window: null,
@@ -540,26 +579,27 @@ describe('merge-answers.mjs', () => {
     assert.equal(alerts.length, 1);
     assert.ok(alerts[0].includes('select your role'));
 
-    // 2. Select PO role, click Accept Proposals -> only PO's SC-1 is answered, and copied PKL1 carries role='PO'
+    // 2. Select PO role, click Accept Proposals -> only PO's SC-1 is answered, and copied reply contains CLR1:...:CLR
     els.role.value = 'PO';
     listeners['role:change'].forEach((fn) => fn({ target: els.role }));
     listeners['main:click'].forEach((fn) => fn({ target: makeBtn('data-recs') }));
-    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
+    listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
 
     // Switching back to All roles confirms SC-2 renders dimmed as moot
     els.role.value = '';
     listeners['role:change'].forEach((fn) => fn({ target: els.role }));
     assert.ok(els.main.innerHTML.includes('class="q moot" data-q="SC-2"'));
 
-    // 3. Copied CLR1:...:CLR resolves SC-1 and mutes SC-2 in merge-answers.mjs
-    assert.ok(copied.startsWith('CLR1:') && copied.endsWith(':CLR'));
+    // 3. Copied reply embeds CLR1:...:CLR and resolves SC-1 + mutes SC-2 in merge-answers.mjs
+    const codeMatch = copied.match(/CLR1:[A-Za-z0-9_-]+:CLR/);
+    assert.ok(codeMatch, 'expected CLR1:...:CLR token in copied reply');
 
     const merged = JSON.parse(execFileSync('node', [
       path.join(ROOT, 'scripts', 'merge-answers.mjs'),
       '--json',
       path.join(ROOT, 'examples', 'speckit-sso', 'open-points.html'),
       '--code',
-      copied
+      codeMatch[0]
     ], { encoding: 'utf8' }));
     assert.equal(merged.summary.resolved, 1);
     assert.equal(merged.resolved[0].id, 'SC-1');
@@ -658,7 +698,7 @@ describe('merge-answers.mjs', () => {
   it('resolves latest reply from the same decider via timestamp while flagging distinct decider conflicts', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-latest-'));
     try {
-      const encode = (obj) => 'PKL1:' + Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url') + ':PKL';
+      const encode = (obj) => 'CLR1:' + Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url') + ':CLR';
       const first = encode({ v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Alice', at: '2026-11-26T10:00:00.000Z', a: { 'OQ-4': { o: '0', t: '', n: 'Initial choice' } } });
       const second = encode({ v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Alice', at: '2026-11-26T11:00:00.000Z', a: { 'OQ-4': { o: '1', t: '', n: 'Corrected choice' } } });
 
@@ -741,16 +781,15 @@ describe('merge-answers.mjs', () => {
       querySelector: () => null,
       querySelectorAll: () => []
     });
-    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
+    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'), btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
     const context = {
       JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
-      encodeURIComponent, decodeURIComponent, unescape, escape,
+      encodeURIComponent, decodeURIComponent, escape,
       btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
       setTimeout, clearTimeout,
       alert: () => {},
       confirm: () => true,
-      location: { hash: '#ueberblick' },
-      history: { pushState: () => {} },
+      location: { hash: '#ueberblick', search: '' },
       localStorage: { getItem: () => null, setItem: () => {} },
       navigator: { clipboard: { writeText: () => Promise.resolve() } },
       window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
@@ -770,7 +809,7 @@ describe('merge-answers.mjs', () => {
     assert.ok(els.main.innerHTML.includes('target="_blank" rel="noopener noreferrer"'));
 
     // Check question footer on #fragen and Linked Resources on #quellen
-    const hashSpy = { hash: '#fragen' };
+    const hashSpy = { hash: '#fragen', search: '' };
     context.location = hashSpy;
     vm.runInNewContext(appScript, context);
     assert.ok(els.main.innerHTML.includes('>GitHub<') && els.main.innerHTML.includes('PR #42'));
@@ -778,7 +817,7 @@ describe('merge-answers.mjs', () => {
     assert.ok(els.main.innerHTML.includes('>Azure DevOps<') && els.main.innerHTML.includes('WI #77'));
     assert.ok(!els.main.innerHTML.includes('javascript:alert(1)'));
 
-    context.location = { hash: '#quellen' };
+    context.location = { hash: '#quellen', search: '' };
     vm.runInNewContext(appScript, context);
     assert.ok(els.main.innerHTML.includes('Linked Resources'));
     assert.ok(els.main.innerHTML.includes('PR #42') && els.main.innerHTML.includes('Architecture Decision'));
@@ -849,19 +888,18 @@ describe('merge-answers.mjs', () => {
       querySelector: () => null,
       querySelectorAll: () => []
     });
-    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
+    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'), btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
     const listeners = {};
-    els.btnCopyCode.addEventListener = (ev, fn) => { (listeners[`btnCopyCode:${ev}`] ||= []).push(fn); };
+    els.btnCopyReply.addEventListener = (ev, fn) => { (listeners[`btnCopyReply:${ev}`] ||= []).push(fn); };
     let copied = '';
     const context = {
       JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
-      encodeURIComponent, decodeURIComponent, unescape, escape,
+      encodeURIComponent, decodeURIComponent, escape,
       btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
       setTimeout, clearTimeout,
       alert: () => {},
       confirm: () => true,
-      location: { hash: '#ueberblick' },
-      history: { pushState: () => {} },
+      location: { hash: '#ueberblick', search: '' },
       localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
       navigator: { clipboard: { writeText: (s) => { copied = s; return Promise.resolve(); } } },
       window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
@@ -876,8 +914,10 @@ describe('merge-answers.mjs', () => {
 
     vm.runInNewContext(appScript, context);
     assert.ok(els.main.innerHTML.includes('1 draft answer(s) were cleared'));
-    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
-    const decoded = JSON.parse(Buffer.from(copied.replace(/^(?:CLR1|PKL1):|:(?:CLR|PKL)$/g, ''), 'base64url').toString('utf8'));
+    listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
+    const token = copied.match(/CLR1:([A-Za-z0-9_-]+):CLR/);
+    assert.ok(token);
+    const decoded = JSON.parse(Buffer.from(token[1], 'base64url').toString('utf8'));
     assert.ok(decoded.a['OQ-1'], 'valid hashed answer survives');
     assert.equal(decoded.a['OQ-2'], undefined, 'stale option answer is discarded');
 
@@ -1045,18 +1085,17 @@ describe('merge-answers.mjs', () => {
       querySelector: () => null,
       querySelectorAll: () => []
     });
-    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
+    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'), btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
     let copied = '';
     const storage = new Map();
     const vmCtx = {
       JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
-      encodeURIComponent, decodeURIComponent, unescape, escape,
+      encodeURIComponent, decodeURIComponent, escape,
       btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
       setTimeout, clearTimeout,
       alert: () => {},
       confirm: () => true,
-      location: { hash: '#fragen' },
-      history: { pushState: () => {} },
+      location: { hash: '#fragen', search: '' },
       localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
       navigator: { clipboard: { writeText: (s) => { copied = s; return Promise.resolve(); } } },
       window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
@@ -1098,12 +1137,14 @@ describe('merge-answers.mjs', () => {
     const recBtn = { closest: (sel) => (sel === 'button' ? recBtn : null), hasAttribute: (a) => a === 'data-recs', getAttribute: () => null };
     listeners['main:click'].forEach((fn) => fn({ target: recBtn }));
 
-    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
-    const decoded = JSON.parse(Buffer.from(copied.replace(/^(?:CLR1|PKL1):|:(?:CLR|PKL)$/g, ''), 'base64url').toString('utf8'));
+    listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
+    const token = copied.match(/CLR1:([A-Za-z0-9_-]+):CLR/);
+    assert.ok(token);
+    const decoded = JSON.parse(Buffer.from(token[1], 'base64url').toString('utf8'));
     assert.deepEqual(decoded.a['OQ-2'], { o: 'r', ra: 'ARCH', rk: 'A', n: '', oh: decoded.a['OQ-2'].oh });
 
     // Reassignment requests stay open in merge-answers.mjs (never resolve or mute) + emit warnings
-    const encode = (obj) => 'PKL1:' + Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url') + ':PKL';
+    const encode = (obj) => 'CLR1:' + Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url') + ':CLR';
     const ksReassign = encode({
       v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'ARCH', name: 'Eva Architect',
       at: '2026-11-26T10:00:00.000Z',
@@ -1164,8 +1205,9 @@ describe('merge-answers.mjs', () => {
     });
     const els = {
       logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
-      btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'),
-      role: makeEl('role'), interviewMode: makeEl('interviewMode'), interviewLabel: makeEl('interviewLabel'),
+      nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'),
+      btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'),
+      saveState: makeEl('saveState'), role: makeEl('role'),
       interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), interviewHint: makeEl('interviewHint'),
       nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
     };
@@ -1173,13 +1215,12 @@ describe('merge-answers.mjs', () => {
     const storage = new Map();
     const vmCtx = {
       JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
-      encodeURIComponent, decodeURIComponent, unescape, escape,
+      encodeURIComponent, decodeURIComponent, escape,
       btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
       setTimeout, clearTimeout,
       alert: () => {},
       confirm: () => true,
-      location: { hash: '#fragen' },
-      history: { pushState: () => {} },
+      location: { hash: '#fragen', search: '' },
       localStorage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
       navigator: { clipboard: { writeText: (s) => { copied = s; return Promise.resolve(); } } },
       window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
@@ -1202,24 +1243,24 @@ describe('merge-answers.mjs', () => {
       closest: () => null
     });
 
-    // Enable Interviewer mode -> turns on + Consulted (C) filter and prompts for facilitator name
-    els.interviewMode.checked = true;
-    listeners['interviewMode:change'].forEach((fn) => fn());
+    // Enable Facilitator mode via subtle footer toggle -> turns on + Consulted (C) filter and prompts for facilitator name
+    listeners['btnFacToggle:click'].forEach((fn) => fn());
     assert.equal(els.interviewBox.hidden, false);
     assert.ok(els.main.innerHTML.includes('+ Consulted (C)'));
-    assert.ok(els.main.innerHTML.includes('Enter your name on the left'));
+    assert.ok(els.main.innerHTML.includes('Enter your facilitator name on the left'));
 
     // Anonymous facilitator (empty name) even while filtered to ARCH does NOT grant decider/facilitator authority
     els.role.value = 'ARCH';
-    listeners['role:change'].forEach((fn) => fn());
+    listeners['role:change'].forEach((fn) => fn({ target: els.role }));
     listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
-    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
+    listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
+    const anonToken = copied.match(/CLR1:[A-Za-z0-9_-]+:CLR/)[0];
     const anonMerged = JSON.parse(execFileSync('node', [
       path.join(ROOT, 'scripts', 'merge-answers.mjs'),
       '--json',
       path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
       '--code',
-      copied
+      anonToken
     ], { encoding: 'utf8' }));
     assert.equal(anonMerged.summary.resolved, 0);
     assert.equal(anonMerged.summary.suggested, 1);
@@ -1228,7 +1269,7 @@ describe('merge-answers.mjs', () => {
     els.interviewerName.value = 'User XY';
     listeners['interviewerName:input'].forEach((fn) => fn());
     listeners['interviewerName:change'].forEach((fn) => fn());
-    assert.ok(!els.main.innerHTML.includes('Enter your name on the left'));
+    assert.ok(!els.main.innerHTML.includes('Enter your facilitator name on the left'));
 
     // Filter stays pure: answer OQ-1 (A=ARCH), flag OQ-2 (R-only -> BIZ), AND answer OQ-3 (A=BIZ) without switching filter
     listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
@@ -1249,8 +1290,8 @@ describe('merge-answers.mjs', () => {
     assert.equal(els.interviewerName.value, 'User XY');
     listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '1', closest: (s) => (s === '.q' ? makeCard('OQ-4') : null) } }));
 
-    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
-    const facCode = copied;
+    listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
+    const facCode = copied.match(/CLR1:[A-Za-z0-9_-]+:CLR/)[0];
     const merged = JSON.parse(execFileSync('node', [
       path.join(ROOT, 'scripts', 'merge-answers.mjs'),
       '--json',
@@ -1314,103 +1355,7 @@ describe('merge-answers.mjs', () => {
     assert.equal(mootMerged.moot[0].id, 'OQ-2');
   });
 
-  it('builds and publishes ultra-short Atlassian Cloud comments via env vars (dry-run & mock fetch)', async () => {
-    const { parseAtlassianTarget, buildPublishPlan, formatDecisionLine, publishToAtlassian } = await import('../scripts/atlassian.mjs');
-
-    assert.deepEqual(
-      parseAtlassianTarget('https://acme.atlassian.net/browse/PAY-42'),
-      { kind: 'jira', siteOrigin: 'https://acme.atlassian.net', issueKey: 'PAY-42', url: 'https://acme.atlassian.net/browse/PAY-42' }
-    );
-    assert.deepEqual(
-      parseAtlassianTarget('https://acme.atlassian.net/wiki/spaces/ENG/pages/123456/ADR'),
-      { kind: 'confluence', siteOrigin: 'https://acme.atlassian.net', pageId: '123456', url: 'https://acme.atlassian.net/wiki/spaces/ENG/pages/123456/ADR' }
-    );
-    assert.equal(parseAtlassianTarget('https://www.figma.com/design/abc'), null);
-
-    const spec = {
-      id: 'checkout',
-      links: [{ label: 'ADR Page', url: 'https://acme.atlassian.net/wiki/spaces/ENG/pages/123456/ADR' }],
-      questions: [{
-        id: 'OQ-1',
-        group: 'core',
-        links: [{ label: 'PAY-42', url: 'https://acme.atlassian.net/browse/PAY-42' }]
-      }]
-    };
-    const resolved = [{ id: 'OQ-1', by: 'Bea Business', answer: 'A: Sync export' }];
-    assert.equal(formatDecisionLine('3.0.0', resolved[0]), 'clarifier v3.0.0: decided by Bea Business that: OQ-1 -> A: Sync export');
-
-    const plan = buildPublishPlan(spec, resolved, '3.0.0');
-    assert.equal(plan.length, 2);
-
-    const calls = [];
-    const mockFetch = async (url, init) => {
-      calls.push({ url, init: { ...init, body: JSON.parse(init.body) } });
-      return { ok: true, status: 201 };
-    };
-    await assert.rejects(
-      () => publishToAtlassian(plan, { email: '', apiToken: '', fetchImpl: mockFetch }),
-      /ATLASSIAN_EMAIL/
-    );
-
-    const res = await publishToAtlassian(plan, { email: 'bot@acme.com', apiToken: 'tok-secret', fetchImpl: mockFetch });
-    assert.equal(res.posted.length, 2);
-    assert.equal(calls[0].url, 'https://acme.atlassian.net/wiki/api/v2/footer-comments');
-    assert.equal(calls[0].init.body.pageId, '123456');
-    assert.ok(calls[0].init.body.body.value.includes('clarifier v3.0.0: decided by Bea Business that: OQ-1 -&gt; A: Sync export'));
-    assert.equal(calls[1].url, 'https://acme.atlassian.net/rest/api/3/issue/PAY-42/comment');
-    assert.equal(calls[1].init.body.body.content[0].content[0].text, 'clarifier v3.0.0: decided by Bea Business that: OQ-1 -> A: Sync export');
-    assert.ok(calls[1].init.headers.Authorization.startsWith('Basic '));
-
-    // CLI checks: init-case --atlassian + merge-answers --publish-atlassian --dry-run
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-atlassian-cli-'));
-    try {
-      const mdPath = path.join(tmpDir, 'plan.md');
-      const outDir = path.join(tmpDir, 'out');
-      fs.writeFileSync(mdPath, '# Checkout\n\n## References\n- [PAY-42](https://acme.atlassian.net/browse/PAY-42)\n\n## Open Questions\n- OQ-1: Sync or async export?\n');
-
-      let missingEnvExit = 0;
-      try {
-        execFileSync('node', [path.join(ROOT, 'scripts', 'init-case.mjs'), mdPath, '--out-dir', outDir, '--atlassian'], {
-          env: { ...process.env, ATLASSIAN_EMAIL: '', ATLASSIAN_API_TOKEN: '' },
-          stdio: 'pipe'
-        });
-      } catch (err) {
-        missingEnvExit = err.status;
-      }
-      assert.equal(missingEnvExit, 1);
-
-      execFileSync('node', [path.join(ROOT, 'scripts', 'init-case.mjs'), mdPath, '--out-dir', outDir, '--atlassian'], {
-        env: { ...process.env, ATLASSIAN_EMAIL: 'dev@acme.com', ATLASSIAN_API_TOKEN: 'secret-token' },
-        encoding: 'utf8'
-      });
-      const builtSpec = JSON.parse(fs.readFileSync(path.join(outDir, 'spec.json'), 'utf8'));
-      const builtCtx = JSON.parse(fs.readFileSync(path.join(outDir, 'context.json'), 'utf8'));
-      builtSpec.questions[0].options = ['Sync export', 'Async export'];
-      builtSpec.questions[0].reason = 'Keep response under 500ms.';
-      builtSpec.questions[0].raci = { ARCH: 'A' };
-      fs.writeFileSync(path.join(outDir, 'spec.json'), JSON.stringify(builtSpec, null, 2));
-      assert.ok(!JSON.stringify({ builtSpec, builtCtx }).includes('secret-token'));
-      assert.ok(!JSON.stringify({ builtSpec, builtCtx }).includes('dev@acme.com'));
-
-      const builtHtmlPath = path.join(outDir, 'open-points.html');
-      execFileSync('node', [path.join(ROOT, 'scripts', 'build.mjs'), path.join(outDir, 'context.json'), path.join(outDir, 'spec.json'), '-o', builtHtmlPath]);
-      const pkl = 'PKL1:' + Buffer.from(JSON.stringify({
-        v: 1, id: 'checkout', ver: '0.1.0', role: 'ARCH', name: 'Eva', at: '2026-11-28T12:00:00.000Z',
-        a: { 'OQ-1': { o: '0', t: '', n: '' } }
-      }), 'utf8').toString('base64url') + ':PKL';
-      const { spawnSync } = await import('node:child_process');
-      const resDry = spawnSync('node', [path.join(ROOT, 'scripts', 'merge-answers.mjs'), builtHtmlPath, '--code', pkl, '--publish-atlassian', '--dry-run'], { encoding: 'utf8' });
-      assert.equal(resDry.status, 0);
-      assert.ok(resDry.stderr.includes('[Jira PAY-42]'));
-      assert.ok(resDry.stderr.includes('decided by Eva that: OQ-1 -> A: Sync export'));
-      assert.ok(resDry.stderr.includes('Dry run only'));
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-
-  it('stamps interviewer name (clarified by XY), exports downloadable .json merged by merge-answers, and resets cleanly via Clear form', async () => {
-    const { formatDecisionLine } = await import('../scripts/atlassian.mjs');
+  it('preserves note-only Consulted (C) comments, "Needs discussion" (o=d), sidebar name, Clear form reset, and --code input listing', () => {
     const html = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
     const specData = structuredClone(extractJsonIsland(html, 'spec-data'));
     const savedData = extractJsonIsland(html, 'saved');
@@ -1433,26 +1378,22 @@ describe('merge-answers.mjs', () => {
     });
     const els = {
       logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
-      btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), btnExportJson: makeEl('btnExportJson'), btnReset: makeEl('btnReset'),
-      saveState: makeEl('saveState'), role: makeEl('role'), interviewMode: makeEl('interviewMode'), interviewLabel: makeEl('interviewLabel'),
+      nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'),
+      btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnFacToggle: makeEl('btnFacToggle'),
+      saveState: makeEl('saveState'), role: makeEl('role'),
       interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), interviewHint: makeEl('interviewHint'),
       nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
     };
     let copied = '';
-    const blobs = [];
-    let lastDownload = '';
     const storage = new Map();
     const vmCtx = {
       JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
-      encodeURIComponent, decodeURIComponent, unescape, escape,
+      encodeURIComponent, decodeURIComponent, escape,
       btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
       setTimeout, clearTimeout,
-      Blob: class { constructor(parts) { this.text = parts.join(''); blobs.push(this.text); } },
-      URL: { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} },
       alert: () => {},
       confirm: () => true,
-      location: { hash: '#fragen' },
-      history: { pushState: () => {} },
+      location: { hash: '#fragen', search: '' },
       localStorage: {
         getItem: (k) => storage.get(k) ?? null,
         setItem: (k, v) => storage.set(k, String(v)),
@@ -1463,20 +1404,21 @@ describe('merge-answers.mjs', () => {
       document: {
         getElementById: (id) => els[id] || makeEl(id),
         addEventListener: () => {},
-        createElement: () => {
-          const el = { style: {}, select: () => {}, remove: () => {}, setAttribute: () => {}, click: () => { lastDownload = el.download || ''; } };
-          return el;
-        },
+        createElement: () => ({ style: {}, select: () => {}, remove: () => {}, setAttribute: () => {} }),
         body: { appendChild: () => {} },
         documentElement: { cloneNode: () => ({ querySelector: () => ({ innerHTML: '', textContent: '' }), querySelectorAll: () => [], outerHTML: '' }) }
       }
     };
 
     vm.runInNewContext(appScript, vmCtx);
-    els.interviewMode.checked = true;
-    listeners['interviewMode:change'].forEach((fn) => fn());
-    els.interviewerName.value = 'User XY';
-    listeners['interviewerName:input'].forEach((fn) => fn());
+    assert.ok(!html.includes('btnExportJson'), 'JSON export button removed from stakeholder UI');
+    assert.ok(!html.includes('merge-answers.mjs'), 'internal script name not leaked to stakeholder copy');
+
+    // Select PO role + enter name in sidebar
+    els.role.value = 'PO';
+    listeners['role:change'].forEach((fn) => fn());
+    els.sideName.value = 'Paula PO';
+    listeners['sideName:input'].forEach((fn) => fn());
 
     const makeCard = (qid) => ({
       getAttribute: (a) => (a === 'data-q' ? qid : null),
@@ -1486,89 +1428,129 @@ describe('merge-answers.mjs', () => {
       closest: () => null
     });
 
-    // Bulk-accept proposals in Facilitator mode while filtered to ARCH (answers OQ-1 & OQ-2 proposals), then switch to BIZ & answer OQ-3
-    els.role.value = 'ARCH';
-    listeners['role:change'].forEach((fn) => fn());
-    listeners['main:click'].forEach((fn) => fn({
+    // Note-only comment on OQ-1 (without picking a radio option!) + Needs discussion (o='d') on OQ-3
+    listeners['main:input'].forEach((fn) => fn({
       target: {
-        closest: () => ({ hasAttribute: (a) => a === 'data-recs' })
+        value: 'Depends on EU gateway timeout.',
+        getAttribute: (a) => (a === 'data-f' ? 'n' : null),
+        closest: (s) => (s === '.q' ? makeCard('OQ-1') : null)
       }
     }));
+    listeners['main:change'].forEach((fn) => fn({
+      target: { type: 'radio', value: 'd', closest: (s) => (s === '.q' ? makeCard('OQ-3') : null) }
+    }));
 
-    els.role.value = 'BIZ';
-    listeners['role:change'].forEach((fn) => fn());
-    assert.equal(els.interviewerName.value, 'User XY');
-    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-3') : null) } }));
+    listeners['btnCopyReply:click'].forEach((fn) => fn.call(els.btnCopyReply, {}));
+    const replyCode = copied.match(/CLR1:[A-Za-z0-9_-]+:CLR/)[0];
 
-    // Export JSON + merge .json export back via merge-answers.mjs
-    listeners['btnExportJson:click'].forEach((fn) => fn());
-    assert.equal(blobs.length, 1);
-    assert.ok(lastDownload.endsWith('.json'));
-    const exportedObj = JSON.parse(blobs[0]);
-    assert.equal(exportedObj.format, 'clarifier-answers-v1');
-    assert.equal(exportedObj.interviewer, 'User XY');
-    assert.equal(exportedObj.state.iv, true);
-    assert.equal(exportedObj.answers[0].byFacilitator, true);
-
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cl-json-export-'));
-    try {
-      const jsonPath = path.join(tmpDir, 'answers.json');
-      fs.writeFileSync(jsonPath, blobs[0]);
-      const mergedFromJson = JSON.parse(execFileSync('node', [
-        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
-        '--json',
-        path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
-        jsonPath
-      ], { encoding: 'utf8' }));
-      assert.equal(mergedFromJson.summary.resolved, 3);
-      assert.equal(mergedFromJson.resolved[0].byFacilitator, true);
-      assert.equal(mergedFromJson.resolved[0].clarifiedBy, 'User XY');
-      assert.equal(
-        formatDecisionLine('3.2.0', mergedFromJson.resolved[0]),
-        'clarifier v3.2.0: clarified by User XY that: OQ-1 -> A: Synchronous HTTP download directly from the Order History page'
-      );
-
-      // Mismatched specId in .json is refused cleanly
-      const badJsonPath = path.join(tmpDir, 'wrong.json');
-      fs.writeFileSync(badJsonPath, JSON.stringify({ ...exportedObj, specId: 'other-spec' }));
-      let badExit = 0;
-      try {
-        execFileSync('node', [path.join(ROOT, 'scripts', 'merge-answers.mjs'), path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), badJsonPath], { stdio: 'pipe' });
-      } catch (e) {
-        badExit = e.status;
-      }
-      assert.equal(badExit, 1);
-
-      // CLI --clarified-by fallback stamps direct stakeholder replies as decided by <Name> (clarified by <XY>)
-      const plainCode = 'CLR1:' + Buffer.from(JSON.stringify({
-        v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Bea', at: '2026-11-29T10:00:00.000Z',
-        a: { 'OQ-4': { o: '0', t: '', n: '' } }
-      }), 'utf8').toString('base64url') + ':CLR';
-      const cliFallback = JSON.parse(execFileSync('node', [
-        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
-        '--json',
-        '--clarified-by', 'Moderator Z',
-        path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
-        '--code', plainCode
-      ], { encoding: 'utf8' }));
-      assert.equal(cliFallback.resolved[0].byFacilitator, false);
-      assert.equal(cliFallback.resolved[0].clarifiedBy, 'Moderator Z');
-      assert.equal(
-        formatDecisionLine('3.2.0', cliFallback.resolved[0]),
-        'clarifier v3.2.0: decided by Bea (clarified by Moderator Z) that: OQ-4 -> A: UTF-8 with BOM and semicolon (;) — standard for German/EU Excel'
-      );
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+    const merged = JSON.parse(execFileSync('node', [
+      path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+      '--json',
+      path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+      '--code',
+      replyCode
+    ], { encoding: 'utf8' }));
+    assert.ok(merged.mergedFiles.includes('code#1'));
+    assert.equal(merged.summary.comments, 1);
+    assert.equal(merged.comments[0].id, 'OQ-1');
+    assert.equal(merged.comments[0].comments[0].note, 'Depends on EU gateway timeout.');
+    assert.equal(merged.comments[0].comments[0].by, 'Paula PO');
+    assert.equal(merged.summary.deferred, 1);
+    assert.equal(merged.deferred[0].id, 'OQ-3');
+    assert.equal(merged.summary.open, 4);
 
     // Clear form resets state, inputs, and localStorage
     listeners['btnReset:click'].forEach((fn) => fn());
     assert.equal(els.role.value, '');
-    assert.equal(els.interviewerName.value, '');
+    assert.equal(els.sideName.value, '');
     assert.equal(storage.size, 0);
-    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
-    const clearedPayload = JSON.parse(Buffer.from(copied.replace(/^CLR1:|:CLR$/g, ''), 'base64url').toString('utf8'));
-    assert.deepEqual(clearedPayload.a, {});
+  });
+
+  it('prevents chained mootWhen when intermediate branch question is itself mooted', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cl-chain-'));
+    try {
+      const ctx = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'context.json'), 'utf8'));
+      const chainSpec = {
+        id: 'chain-test',
+        title: 'Chain Test',
+        spec: { file: 'plan.md', version: '0.1.0', openCount: 3, unprovableCount: 0 },
+        groups: [{ id: 'g', title: 'Core' }],
+        questions: [
+          { id: 'Q-1', group: 'g', title: 'Root', question: 'Root?', options: ['Skip B', 'Keep B'], proposal: null, raci: { PO: 'A' } },
+          { id: 'Q-2', group: 'g', title: 'Mid', question: 'Mid?', options: ['Skip C', 'Keep C'], proposal: null, raci: { PO: 'A' }, mootWhen: { id: 'Q-1', eq: '0', reason: 'skipped by Q-1' } },
+          { id: 'Q-3', group: 'g', title: 'Leaf', question: 'Leaf?', options: ['One', 'Two'], proposal: null, raci: { PO: 'A' }, mootWhen: { id: 'Q-2', eq: '0', reason: 'skipped by Q-2' } }
+        ]
+      };
+      const ctxP = path.join(tmpDir, 'ctx.json');
+      const specP = path.join(tmpDir, 'spec.json');
+      const htmlP = path.join(tmpDir, 'out.html');
+      fs.writeFileSync(ctxP, JSON.stringify(ctx));
+      fs.writeFileSync(specP, JSON.stringify(chainSpec));
+      execFileSync('node', [path.join(ROOT, 'scripts', 'build.mjs'), ctxP, specP, '-o', htmlP]);
+
+      const code = 'CLR1:' + Buffer.from(JSON.stringify({
+        v: 1, id: 'chain-test', ver: '0.1.0', role: 'PO', name: 'Paul',
+        a: { 'Q-1': { o: '0', t: '', n: '' }, 'Q-2': { o: '0', t: '', n: '' } }
+      }), 'utf8').toString('base64url') + ':CLR';
+
+      const merged = JSON.parse(execFileSync('node', [path.join(ROOT, 'scripts', 'merge-answers.mjs'), '--json', htmlP, '--code', code], { encoding: 'utf8' }));
+      assert.equal(merged.summary.moot, 1);
+      assert.equal(merged.moot[0].id, 'Q-2');
+      assert.equal(merged.summary.open, 1);
+      assert.equal(merged.open[0].id, 'Q-3', 'Q-3 must stay open when Q-2 is mooted by Q-1');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('handles init-case --context custom roles, German headings, umlaut slugs, [x] skip, links inside [NEEDS CLARIFICATION], and build image traversal check', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cl-fixes-'));
+    try {
+      const ctxP = path.join(tmpDir, 'custom-ctx.json');
+      fs.writeFileSync(ctxP, JSON.stringify({
+        lang: 'de',
+        parties: [
+          { id: 'INFRA', name: 'Infra', color: '#555', isPlatform: true },
+          { id: 'LEGAL', name: 'Rechtsabteilung', color: '#7b3fb5' },
+          { id: 'OPS', name: 'Betrieb', color: '#0e7c86' }
+        ]
+      }));
+      const mdP = path.join(tmpDir, 'plan.md');
+      fs.writeFileSync(mdP, [
+        '# Überprüfung API-Gateway',
+        '',
+        '- [NEEDS CLARIFICATION: Welche Rate-Limits gelten laut [API Spec](https://example.com/api)?]',
+        '',
+        '## Offene Fragen',
+        '- [x] Bereits geklärtes Item ignorieren',
+        '- [ ] Wie lange werden Logs gespeichert?'
+      ].join('\n'));
+      const outDir = path.join(tmpDir, 'case');
+      execFileSync('node', [path.join(ROOT, 'scripts', 'init-case.mjs'), mdP, '--context', ctxP, '--lang', 'de', '--out-dir', outDir]);
+      const spec = JSON.parse(fs.readFileSync(path.join(outDir, 'spec.json'), 'utf8'));
+      assert.equal(spec.id, 'ueberpruefung-api-gateway');
+      assert.equal(spec.questions.length, 2);
+      assert.deepEqual(spec.questions[0].raci, { LEGAL: 'A', OPS: 'C' });
+      assert.deepEqual(spec.questions[0].links, [{ label: 'API Spec', url: 'https://example.com/api' }]);
+      assert.equal(spec.questions[1].question, 'Wie lange werden Logs gespeichert?');
+
+      // Reject ../ traversal in comparison image path
+      spec.comparison = {
+        heading: 'Preview',
+        cards: [{ title: 'Card', image: { src: '../../../etc/passwd.png' } }]
+      };
+      const badSpecP = path.join(outDir, 'bad-spec.json');
+      fs.writeFileSync(badSpecP, JSON.stringify(spec));
+      let travExit = 0;
+      try {
+        execFileSync('node', [path.join(ROOT, 'scripts', 'build.mjs'), ctxP, badSpecP, '-o', path.join(tmpDir, 'fail.html')], { cwd: outDir, stdio: 'pipe' });
+      } catch (e) {
+        travExit = e.status;
+      }
+      assert.equal(travExit, 1);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
 

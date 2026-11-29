@@ -11,10 +11,10 @@ Use this repository to turn open points in any `plan.md`, GitHub Spec Kit `spec.
   `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>]`
 - Compile & validate offline HTML:
   `node scripts/build.mjs <context.json> <spec.json> -o <open-points.html>`
-- Validate repo sync & all HTMLs:
+- Validate repo sync & all examples:
   `node scripts/validate.mjs`
-- Merge returned stakeholder copies into a Copilot prompt:
-  `node scripts/merge-answers.mjs --copilot-prompt returned-*.html`
+- Merge returned stakeholder copies or `CLR1:` reply codes into a Copilot prompt:
+  `node scripts/merge-answers.mjs --copilot-prompt <open-points.html> [returned-*.html|replies.txt] [--code "CLR1:..."]`
 
 ## Non-Negotiable Rules
 1. **Topic budget:** Number of unique topics (`topic || id`) must be `<= openCount + unprovableCount` of the source spec.

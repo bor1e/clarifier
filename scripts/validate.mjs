@@ -35,7 +35,9 @@ function validateAgainstSchema(val, schema, rootSchema, dataPath, errs) {
       return;
     }
     validateAgainstSchema(val, target, rootSchema, dataPath, errs);
-    return;
+    const { $ref: _ignored, ...sibling } = schema;
+    if (Object.keys(sibling).length === 0) return;
+    schema = sibling;
   }
 
   if (schema.oneOf) {
@@ -137,25 +139,22 @@ function validateAgainstSchema(val, schema, rootSchema, dataPath, errs) {
 }
 
 function isPlaceholderText(s) {
-  return /replace with concrete choice|Review with AI\/team|^Option [A-D]\s*\(/i.test(String(s || ''));
+  return /replace with concrete choice|Review with AI\/team/i.test(String(s || ''));
+}
+
+function checkBlankString(val, msg, errs) {
+  if (typeof val === 'string' && val.length > 0 && !val.trim()) {
+    errs.push(msg);
+  }
 }
 
 function validateLinks(links, ctxLabel, errs) {
-  if (links === undefined) return;
-  if (!Array.isArray(links)) {
-    errs.push(`${ctxLabel}: links must be an array`);
-    return;
-  }
+  if (!Array.isArray(links)) return;
   links.forEach((link, idx) => {
     const loc = `${ctxLabel}.links[${idx}]`;
     if (!link || typeof link !== 'object') return;
-    if (typeof link.label !== 'string' || !link.label.trim()) {
-      errs.push(`${loc}: label must be a non-empty string`);
-    }
-    if (typeof link.url !== 'string') {
-      errs.push(`${loc}: url must be a string`);
-      return;
-    }
+    checkBlankString(link.label, `${loc}: label must not be blank`, errs);
+    if (typeof link.url !== 'string') return;
     try {
       const parsed = new URL(link.url);
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
@@ -165,6 +164,33 @@ function validateLinks(links, ctxLabel, errs) {
       errs.push(`${loc}: invalid URL "${link.url}"`);
     }
   });
+}
+
+function detectMootCycles(questions, errs, label) {
+  const adj = new Map();
+  for (const q of questions) {
+    if (!q?.id || !q.mootWhen) continue;
+    const rules = Array.isArray(q.mootWhen) ? q.mootWhen : [q.mootWhen];
+    const parents = rules.map((r) => r?.id).filter(Boolean);
+    if (parents.length) adj.set(q.id, parents);
+  }
+  const state = new Map(); // 1 = visiting, 2 = visited
+  function visit(id, trail) {
+    const st = state.get(id);
+    if (st === 1) {
+      errs.push(`${label}: mootWhen cycle detected (${[...trail, id].join(' -> ')})`);
+      return;
+    }
+    if (st === 2) return;
+    state.set(id, 1);
+    for (const parentId of adj.get(id) || []) {
+      visit(parentId, [...trail, id]);
+    }
+    state.set(id, 2);
+  }
+  for (const id of adj.keys()) {
+    visit(id, []);
+  }
 }
 
 export function validatePayload(payload, label = 'spec-data', opts = {}) {
@@ -185,99 +211,78 @@ export function validatePayload(payload, label = 'spec-data', opts = {}) {
   validateAgainstSchema(ctx, CONTEXT_SCHEMA, CONTEXT_SCHEMA, `${label}: context`, errs);
   validateAgainstSchema(spec, SPEC_SCHEMA, SPEC_SCHEMA, `${label}: spec`, errs);
 
-  if (ctx.lang !== undefined && ctx.lang !== 'de' && ctx.lang !== 'en') {
-    errs.push(`${label}: context.lang must be "de" or "en", found "${ctx.lang}"`);
+  if (Array.isArray(ctx.principles)) {
+    ctx.principles.forEach((x, idx) => checkBlankString(x, `${label}: context.principles[${idx}] must not be blank`, errs));
   }
-
-  if (ctx.principles !== undefined) {
-    if (!Array.isArray(ctx.principles) || ctx.principles.some((x) => typeof x !== 'string' || !x.trim())) {
-      errs.push(`${label}: context.principles must be an array of non-empty strings`);
-    }
-  }
-
-  if (ctx.defaultRule !== undefined) {
-    if (typeof ctx.defaultRule !== 'string' || !ctx.defaultRule.trim()) {
-      errs.push(`${label}: context.defaultRule must be a non-empty string`);
-    }
-  }
+  checkBlankString(ctx.defaultRule, `${label}: context.defaultRule must not be blank`, errs);
 
   if (!Array.isArray(ctx.parties) || ctx.parties.length === 0) {
-    errs.push(`${label}: context.parties must be a non-empty array`);
     return { errs, stats: null };
   }
 
   const partyMap = new Map();
   for (const p of ctx.parties) {
     if (!p || typeof p.id !== 'string' || !p.id.trim()) {
-      errs.push(`${label}: party missing id`);
+      checkBlankString(p?.id, `${label}: party id must not be blank`, errs);
       continue;
     }
     if (partyMap.has(p.id)) {
       errs.push(`${label}: duplicate party id "${p.id}"`);
     }
     partyMap.set(p.id, p);
-    for (const field of ['name', 'color', 'role', 'job']) {
-      if (typeof p[field] !== 'string' || !p[field].trim()) {
-        errs.push(`${label}: party "${p.id}" missing "${field}"`);
-      }
-    }
-    if (typeof p.color === 'string' && !/^#[0-9a-fA-F]{3,8}$/.test(p.color)) {
-      errs.push(`${label}: party "${p.id}" color must be hex (#rgb..#rrggbbaa), found "${p.color}"`);
-    }
-    if (p.consultWhen !== undefined && (typeof p.consultWhen !== 'string' || !p.consultWhen.trim())) {
-      errs.push(`${label}: party "${p.id}" consultWhen must be a non-empty string`);
-    }
-    if (p.contact !== undefined && (typeof p.contact !== 'string' || !p.contact.trim())) {
-      errs.push(`${label}: party "${p.id}" contact must be a non-empty string`);
+    for (const field of ['name', 'role', 'job', 'consultWhen', 'contact']) {
+      checkBlankString(p[field], `${label}: party "${p.id}" ${field} must not be blank`, errs);
     }
   }
 
-  if (!Array.isArray(spec.groups) || spec.groups.length === 0) {
-    errs.push(`${label}: spec.groups must be a non-empty array`);
+  const groupIds = new Set();
+  for (const g of Array.isArray(spec.groups) ? spec.groups : []) {
+    if (!g || typeof g.id !== 'string' || !g.id.trim()) {
+      checkBlankString(g?.id, `${label}: group id must not be blank`, errs);
+      continue;
+    }
+    if (groupIds.has(g.id)) {
+      errs.push(`${label}: duplicate group id "${g.id}"`);
+    }
+    groupIds.add(g.id);
+    checkBlankString(g.title, `${label}: group "${g.id}" title must not be blank`, errs);
   }
-  const groupIds = new Set((spec.groups || []).map((g) => g?.id).filter(Boolean));
 
   if (!Array.isArray(spec.questions) || spec.questions.length === 0) {
-    errs.push(`${label}: spec.questions must be a non-empty array`);
     return { errs, stats: null };
   }
 
-  const seenQ = new Set();
+  const questionsById = new Map();
   const topicIds = new Set();
   let proposalCount = 0;
   let factCount = 0;
 
   for (const q of spec.questions) {
     if (!q || typeof q.id !== 'string' || !q.id.trim()) {
-      errs.push(`${label}: question missing valid id`);
+      checkBlankString(q?.id, `${label}: question id must not be blank`, errs);
       continue;
     }
-    if (seenQ.has(q.id)) {
+    if (questionsById.has(q.id)) {
       errs.push(`${label}: duplicate question id "${q.id}"`);
     }
-    seenQ.add(q.id);
+    questionsById.set(q.id, q);
     topicIds.add(q.topic || q.id);
 
-    if (typeof q.title !== 'string' || !q.title.trim()) {
-      errs.push(`${label}: question "${q.id}" missing title`);
-    }
-    if (typeof q.question !== 'string' || !q.question.trim()) {
-      errs.push(`${label}: question "${q.id}" missing question text`);
-    }
-    if (!groupIds.has(q.group)) {
+    checkBlankString(q.title, `${label}: question "${q.id}" title must not be blank`, errs);
+    checkBlankString(q.question, `${label}: question "${q.id}" question must not be blank`, errs);
+
+    if (typeof q.group === 'string' && q.group.trim() && !groupIds.has(q.group)) {
       errs.push(`${label}: question "${q.id}" references unknown group "${q.group}"`);
     }
-    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4) {
-      errs.push(`${label}: question "${q.id}" must have 2..4 options`);
-    } else if (q.options.some((o) => typeof o !== 'string' || !o.trim())) {
-      errs.push(`${label}: question "${q.id}" options must all be non-empty strings`);
-    } else if (!allowDraft && (q.options.some(isPlaceholderText) || isPlaceholderText(q.reason) || isPlaceholderText(q.title))) {
-      errs.push(`${label}: question "${q.id}" contains draft placeholder text — fill concrete choices or pass --draft to preview`);
+
+    if (Array.isArray(q.options)) {
+      q.options.forEach((o, oi) => checkBlankString(o, `${label}: question "${q.id}" option[${oi}] must not be blank`, errs));
+      if (!allowDraft && (q.options.some(isPlaceholderText) || isPlaceholderText(q.reason) || isPlaceholderText(q.title))) {
+        errs.push(`${label}: question "${q.id}" contains draft placeholder text — fill concrete choices or pass --draft to preview`);
+      }
     }
 
-    if (!q.raci || typeof q.raci !== 'object') {
-      errs.push(`${label}: question "${q.id}" missing raci map`);
-    } else {
+    if (q.raci && typeof q.raci === 'object' && !Array.isArray(q.raci)) {
       let deciders = 0;
       for (const [pid, role] of Object.entries(q.raci)) {
         const party = partyMap.get(pid);
@@ -285,10 +290,7 @@ export function validatePayload(payload, label = 'spec-data', opts = {}) {
           errs.push(`${label}: question "${q.id}" references unknown party "${pid}"`);
           continue;
         }
-        if (typeof role !== 'string' || !/^[ARCI]+$/.test(role)) {
-          errs.push(`${label}: question "${q.id}" has invalid RACI value "${role}" for "${pid}" (must match /^[ARCI]+$/)`);
-          continue;
-        }
+        if (typeof role !== 'string' || !/^[ARCI]+$/.test(role)) continue;
         if (role.includes('A')) deciders++;
         if (party.isPlatform && (role.includes('A') || role.includes('R'))) {
           errs.push(`${label}: platform party "${pid}" must not have A or R on "${q.id}"`);
@@ -301,7 +303,7 @@ export function validatePayload(payload, label = 'spec-data', opts = {}) {
 
     if (q.proposal !== null && q.proposal !== undefined) {
       proposalCount++;
-      if (!Number.isInteger(q.proposal) || q.proposal < 0 || q.proposal >= (q.options?.length || 0)) {
+      if (Number.isInteger(q.proposal) && Array.isArray(q.options) && q.proposal >= q.options.length) {
         errs.push(`${label}: question "${q.id}" has out-of-range proposal=${q.proposal}`);
       }
       if (typeof q.reason !== 'string' || !q.reason.trim()) {
@@ -313,46 +315,46 @@ export function validatePayload(payload, label = 'spec-data', opts = {}) {
   }
 
   for (const q of spec.questions) {
+    if (!q || typeof q.id !== 'string') continue;
     for (const depId of q.dependsOn || []) {
-      if (!seenQ.has(depId)) {
+      if (!questionsById.has(depId)) {
         errs.push(`${label}: question "${q.id}" depends on unknown question "${depId}"`);
       }
     }
     if (q.mootWhen !== undefined && q.mootWhen !== null) {
       const rules = Array.isArray(q.mootWhen) ? q.mootWhen : [q.mootWhen];
-      if (!rules.length) {
-        errs.push(`${label}: question "${q.id}" mootWhen array must not be empty`);
-      }
       for (const rule of rules) {
-        if (!rule || typeof rule !== 'object' || typeof rule.id !== 'string' || !seenQ.has(rule.id)) {
-          errs.push(`${label}: question "${q.id}" mootWhen references unknown question "${rule?.id}"`);
-        } else if (rule.eq === undefined && rule.neq === undefined) {
-          errs.push(`${label}: question "${q.id}" mootWhen rule for "${rule.id}" needs eq or neq`);
+        if (!rule || typeof rule !== 'object' || typeof rule.id !== 'string') continue;
+        const targetQ = questionsById.get(rule.id);
+        if (!targetQ) {
+          errs.push(`${label}: question "${q.id}" mootWhen references unknown question "${rule.id}"`);
+          continue;
+        }
+        for (const condKey of ['eq', 'neq']) {
+          if (rule[condKey] !== undefined && /^\d+$/.test(String(rule[condKey]))) {
+            const idx = Number(rule[condKey]);
+            if (Array.isArray(targetQ.options) && (idx < 0 || idx >= targetQ.options.length)) {
+              errs.push(`${label}: question "${q.id}" mootWhen.${condKey}="${rule[condKey]}" is out of range for "${rule.id}"`);
+            }
+          }
         }
       }
     }
   }
-
-  if (spec.keystone?.id && !seenQ.has(spec.keystone.id)) {
-    errs.push(`${label}: keystone "${spec.keystone.id}" not found in spec.questions`);
-  }
+  detectMootCycles(spec.questions, errs, label);
 
   validateLinks(spec.links, `${label}: spec`, errs);
   for (const g of spec.groups || []) {
-    if (g && typeof g === 'object') {
-      validateLinks(g.links, `${label}: group "${g.id || '?'}"`, errs);
-    }
+    if (g && typeof g === 'object') validateLinks(g.links, `${label}: group "${g.id || '?'}"`, errs);
   }
   for (const q of spec.questions) {
-    if (q && typeof q === 'object') {
-      validateLinks(q.links, `${label}: question "${q.id || '?'}"`, errs);
-    }
+    if (q && typeof q === 'object') validateLinks(q.links, `${label}: question "${q.id || '?'}"`, errs);
   }
   if (spec.comparison && Array.isArray(spec.comparison.cards)) {
     spec.comparison.cards.forEach((card, ci) => {
       if (!card || typeof card !== 'object') return;
       validateLinks(card.links, `${label}: comparison.cards[${ci}]`, errs);
-      if (card.image !== undefined && card.image !== null && typeof card.image === 'object') {
+      if (card.image && typeof card.image === 'object') {
         if (typeof card.image.src !== 'string' || !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i.test(card.image.src.trim())) {
           errs.push(`${label}: comparison.cards[${ci}].image.src must be an inlined data:image/...;base64,... URI (or a local image file inlined via build.mjs)`);
         }
@@ -362,12 +364,6 @@ export function validatePayload(payload, label = 'spec-data', opts = {}) {
 
   const openCount = spec.spec?.openCount;
   const unprovableCount = spec.spec?.unprovableCount || 0;
-  if (openCount !== undefined && (!Number.isInteger(openCount) || openCount < 0)) {
-    errs.push(`${label}: spec.openCount must be a non-negative integer`);
-  }
-  if (spec.spec?.unprovableCount !== undefined && (!Number.isInteger(spec.spec.unprovableCount) || spec.spec.unprovableCount < 0)) {
-    errs.push(`${label}: spec.unprovableCount must be a non-negative integer`);
-  }
   if (Number.isInteger(openCount) && openCount >= 0 && topicIds.size > openCount + unprovableCount) {
     errs.push(`${label}: topic count ${topicIds.size} exceeds spec limit ${openCount + unprovableCount}`);
   }
@@ -391,112 +387,129 @@ export function extractJsonIsland(html, id) {
   return JSON.parse(m[1]);
 }
 
+function validateRepoSelf(root, errors) {
+  const versionPath = path.join(root, 'VERSION');
+  const skillPath = path.join(root, 'skills', 'open-points-overview', 'SKILL.md');
+  const requiredFiles = [
+    'README.md',
+    'CHANGELOG.md',
+    'IDEAS.md',
+    'LICENSE',
+    'AGENTS.md',
+    'CLAUDE.md',
+    'package.json',
+    'extension.yml',
+    'config-template.yml',
+    'commands/speckit.clarifier.page.md',
+    'commands/speckit.clarifier.merge.md',
+    'template/overview.html'
+  ];
+  const schemaFiles = ['schema/context.schema.json', 'schema/spec.schema.json'];
+
+  let version = '';
+  if (!fs.existsSync(versionPath)) {
+    errors.push('Missing VERSION file');
+  } else {
+    version = fs.readFileSync(versionPath, 'utf8').trim();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) {
+      errors.push(`VERSION must be SemVer (x.y.z), found "${version}"`);
+    }
+  }
+
+  if (!fs.existsSync(skillPath)) {
+    errors.push('Missing skills/open-points-overview/SKILL.md');
+  } else {
+    const skill = fs.readFileSync(skillPath, 'utf8');
+    const fm = skill.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fm) {
+      errors.push('SKILL.md missing YAML frontmatter');
+    } else {
+      const vm = fm[1].match(/^version:\s*(.+)$/m);
+      const skillVersion = vm ? vm[1].trim().replace(/^['"]|['"]$/g, '') : '';
+      if (!skillVersion) {
+        errors.push('SKILL.md frontmatter missing version');
+      } else if (version && skillVersion !== version) {
+        errors.push(`Version mismatch: VERSION is "${version}" but SKILL.md has "${skillVersion}"`);
+      }
+    }
+  }
+
+  for (const rel of requiredFiles) {
+    if (!fs.existsSync(path.join(root, rel))) {
+      errors.push(`Missing ${rel}`);
+    }
+  }
+
+  const pkgPath = path.join(root, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+      if (version && pkg.version !== version) {
+        errors.push(`Version mismatch: VERSION is "${version}" but package.json has "${pkg.version}"`);
+      }
+    } catch (err) {
+      errors.push(`Invalid JSON in package.json: ${err.message}`);
+    }
+  }
+
+  const extPath = path.join(root, 'extension.yml');
+  if (fs.existsSync(extPath)) {
+    const extYml = fs.readFileSync(extPath, 'utf8');
+    if (!/^schema_version:\s*["']?1\.0["']?\s*$/m.test(extYml)) {
+      errors.push('extension.yml must declare schema_version: "1.0"');
+    }
+    if (!/^\s*id:\s*["']?clarifier["']?\s*$/m.test(extYml)) {
+      errors.push('extension.yml must declare extension.id: "clarifier"');
+    }
+    const extVerMatch = extYml.match(/^\s*version:\s*["']?(\d+\.\d+\.\d+)["']?\s*$/m);
+    if (!extVerMatch) {
+      errors.push('extension.yml missing extension.version');
+    } else if (version && extVerMatch[1] !== version) {
+      errors.push(`Version mismatch: VERSION is "${version}" but extension.yml has "${extVerMatch[1]}"`);
+    }
+    if (!/after_clarify:[\s\S]*?command:\s*["']?speckit\.clarifier\.page["']?/m.test(extYml)) {
+      errors.push('extension.yml must define hooks.after_clarify -> speckit.clarifier.page');
+    }
+    for (const m of extYml.matchAll(/^\s*(?:file|template):\s*["']?([^\s"']+)["']?\s*$/gm)) {
+      if (!fs.existsSync(path.join(root, m[1]))) {
+        errors.push(`extension.yml references missing file "${m[1]}"`);
+      }
+    }
+  }
+
+  for (const rel of schemaFiles) {
+    const p = path.join(root, rel);
+    if (!fs.existsSync(p)) {
+      errors.push(`Missing ${rel}`);
+    } else {
+      try {
+        JSON.parse(fs.readFileSync(p, 'utf8'));
+      } catch (err) {
+        errors.push(`Invalid JSON in ${rel}: ${err.message}`);
+      }
+    }
+  }
+
+  return version;
+}
+
 function runCli() {
   const root = process.cwd();
   const errors = [];
   const targets = process.argv.slice(2);
   let version = '';
 
+  const isClarifierRepo =
+    fs.existsSync(path.join(root, 'VERSION')) &&
+    fs.existsSync(path.join(root, 'template', 'overview.html')) &&
+    fs.existsSync(path.join(root, 'schema', 'spec.schema.json'));
+
   if (targets.length === 0) {
-    const versionPath = path.join(root, 'VERSION');
-    const skillPath = path.join(root, 'skills', 'open-points-overview', 'SKILL.md');
-    const requiredFiles = [
-      'README.md',
-      'CHANGELOG.md',
-      'LICENSE',
-      'AGENTS.md',
-      'CLAUDE.md',
-      'package.json',
-      'extension.yml',
-      'config-template.yml',
-      'commands/speckit.clarifier.page.md',
-      'commands/speckit.clarifier.merge.md',
-      'template/overview.html'
-    ];
-    const schemaFiles = ['schema/context.schema.json', 'schema/spec.schema.json'];
-
-    if (!fs.existsSync(versionPath)) {
-      errors.push('Missing VERSION file');
-    } else {
-      version = fs.readFileSync(versionPath, 'utf8').trim();
-      if (!/^\d+\.\d+\.\d+$/.test(version)) {
-        errors.push(`VERSION must be SemVer (x.y.z), found "${version}"`);
-      }
+    if (!isClarifierRepo) {
+      console.error('Usage: clarifier validate <file.html ...>');
+      process.exit(1);
     }
-
-    if (!fs.existsSync(skillPath)) {
-      errors.push('Missing skills/open-points-overview/SKILL.md');
-    } else {
-      const skill = fs.readFileSync(skillPath, 'utf8');
-      const fm = skill.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      if (!fm) {
-        errors.push('SKILL.md missing YAML frontmatter');
-      } else {
-        const vm = fm[1].match(/^version:\s*(.+)$/m);
-        const skillVersion = vm ? vm[1].trim().replace(/^['"]|['"]$/g, '') : '';
-        if (!skillVersion) {
-          errors.push('SKILL.md frontmatter missing version');
-        } else if (version && skillVersion !== version) {
-          errors.push(`Version mismatch: VERSION is "${version}" but SKILL.md has "${skillVersion}"`);
-        }
-      }
-    }
-
-    for (const rel of requiredFiles) {
-      if (!fs.existsSync(path.join(root, rel))) {
-        errors.push(`Missing ${rel}`);
-      }
-    }
-
-    const pkgPath = path.join(root, 'package.json');
-    if (fs.existsSync(pkgPath)) {
-      try {
-        const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-        if (version && pkg.version !== version) {
-          errors.push(`Version mismatch: VERSION is "${version}" but package.json has "${pkg.version}"`);
-        }
-      } catch (err) {
-        errors.push(`Invalid JSON in package.json: ${err.message}`);
-      }
-    }
-
-    const extPath = path.join(root, 'extension.yml');
-    if (fs.existsSync(extPath)) {
-      const extYml = fs.readFileSync(extPath, 'utf8');
-      if (!/^schema_version:\s*["']?1\.0["']?\s*$/m.test(extYml)) {
-        errors.push('extension.yml must declare schema_version: "1.0"');
-      }
-      if (!/^\s*id:\s*["']?clarifier["']?\s*$/m.test(extYml)) {
-        errors.push('extension.yml must declare extension.id: "clarifier"');
-      }
-      const extVerMatch = extYml.match(/^\s*version:\s*["']?(\d+\.\d+\.\d+)["']?\s*$/m);
-      if (!extVerMatch) {
-        errors.push('extension.yml missing extension.version');
-      } else if (version && extVerMatch[1] !== version) {
-        errors.push(`Version mismatch: VERSION is "${version}" but extension.yml has "${extVerMatch[1]}"`);
-      }
-      if (!/after_clarify:[\s\S]*?command:\s*["']?speckit\.clarifier\.page["']?/m.test(extYml)) {
-        errors.push('extension.yml must define hooks.after_clarify -> speckit.clarifier.page');
-      }
-      for (const m of extYml.matchAll(/^\s*(?:file|template):\s*["']?([^\s"']+)["']?\s*$/gm)) {
-        if (!fs.existsSync(path.join(root, m[1]))) {
-          errors.push(`extension.yml references missing file "${m[1]}"`);
-        }
-      }
-    }
-
-    for (const rel of schemaFiles) {
-      const p = path.join(root, rel);
-      if (!fs.existsSync(p)) {
-        errors.push(`Missing ${rel}`);
-      } else {
-        try {
-          JSON.parse(fs.readFileSync(p, 'utf8'));
-        } catch (err) {
-          errors.push(`Invalid JSON in ${rel}: ${err.message}`);
-        }
-      }
-    }
+    version = validateRepoSelf(root, errors);
   }
 
   const htmlFiles = targets.length > 0 ? targets : [

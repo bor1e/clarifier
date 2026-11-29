@@ -13,21 +13,15 @@
     "openCount": 5,
     "unprovableCount": 0
   },
-  "sourcesBadges": [
-    { "label": "Workflow", "value": "GitHub Spec Kit" },
-    { "label": "Team Context", "value": "Reused (generic-plan)" }
-  ],
-  "keystone": {
-    "id": "SC-1",
-    "mootOption": "0",
-    "tag": "SAML path",
-    "mootStatus": "not needed for OIDC-only",
-    "openBanner": "Decide protocol scope first (OIDC vs. SAML 2.0): choosing OIDC-only removes SAML metadata and certificate rotation questions.",
-    "mootBanner": "OIDC-only selected: SAML-specific metadata/certificate questions are greyed out."
-  },
   "groups": [
-    { "id": "proto", "title": "Protocol & Metadata" },
-    { "id": "prov", "title": "Provisioning & Sessions" }
+    {
+      "id": "proto",
+      "title": "Protocol & Metadata"
+    },
+    {
+      "id": "prov",
+      "title": "Provisioning & Sessions"
+    }
   ],
   "topics": {},
   "questions": [
@@ -45,7 +39,12 @@
       ],
       "proposal": 0,
       "reason": "OIDC covers major enterprise IdPs with far simpler token validation and zero XML signature complexity for v1.",
-      "raci": { "PO": "A", "ARCH": "R", "BIZ": "C", "PLAT": "C" },
+      "raci": {
+        "PO": "A",
+        "ARCH": "R",
+        "BIZ": "C",
+        "PLAT": "C"
+      },
       "ref": "NEEDS CLARIFICATION #1",
       "dependsOn": []
     },
@@ -53,7 +52,11 @@
       "id": "SC-2",
       "group": "proto",
       "topic": null,
-      "mootWhen": { "id": "SC-1", "eq": "0", "reason": "not needed for OIDC-only" },
+      "mootWhen": {
+        "id": "SC-1",
+        "eq": "0",
+        "reason": "not needed for OIDC-only"
+      },
       "title": "SAML metadata & certificate rotation",
       "question": "How do target enterprise tenants distribute SAML IdP metadata and rotate signing certificates?",
       "context": "spec.md [NEEDS CLARIFICATION #2]. Fact question: depends on enterprise customer IdP operations.",
@@ -63,9 +66,15 @@
       ],
       "proposal": null,
       "reason": "No proposal: fact question — Business/Customer Success knows what target enterprise IT departments actually provide.",
-      "raci": { "BIZ": "AR", "ARCH": "C", "PO": "I" },
+      "raci": {
+        "BIZ": "AR",
+        "ARCH": "C",
+        "PO": "I"
+      },
       "ref": "NEEDS CLARIFICATION #2",
-      "dependsOn": ["SC-1"]
+      "dependsOn": [
+        "SC-1"
+      ]
     },
     {
       "id": "SC-3",
@@ -80,7 +89,11 @@
       ],
       "proposal": 1,
       "reason": "Pre-invited accounts avoid surprise seat billing and match conservative enterprise access policies; JIT can follow in v2.",
-      "raci": { "BIZ": "A", "PO": "R", "ARCH": "C" },
+      "raci": {
+        "BIZ": "A",
+        "PO": "R",
+        "ARCH": "C"
+      },
       "ref": "NEEDS CLARIFICATION #3",
       "dependsOn": []
     },
@@ -88,7 +101,11 @@
       "id": "SC-4",
       "group": "prov",
       "topic": null,
-      "mootWhen": { "id": "SC-3", "eq": "1", "reason": "not needed without JIT" },
+      "mootWhen": {
+        "id": "SC-3",
+        "eq": "1",
+        "reason": "not needed without JIT"
+      },
       "title": "Default role for JIT-provisioned users",
       "question": "If JIT provisioning is enabled, which role should newly created users receive by default?",
       "context": "spec.md [NEEDS CLARIFICATION #4]. Only applies if JIT provisioning (SC-3) is enabled.",
@@ -99,9 +116,15 @@
       ],
       "proposal": 0,
       "reason": "Least privilege prevents accidental write/admin access on first login.",
-      "raci": { "BIZ": "A", "PO": "C", "ARCH": "I" },
+      "raci": {
+        "BIZ": "A",
+        "PO": "C",
+        "ARCH": "I"
+      },
       "ref": "NEEDS CLARIFICATION #4",
-      "dependsOn": ["SC-3"]
+      "dependsOn": [
+        "SC-3"
+      ]
     },
     {
       "id": "SC-5",
@@ -116,7 +139,11 @@
       ],
       "proposal": 0,
       "reason": "8-hour fixed session is simple, predictable, and avoids back-channel logout complexity in v1.",
-      "raci": { "ARCH": "A", "BIZ": "C", "PO": "C" },
+      "raci": {
+        "ARCH": "A",
+        "BIZ": "C",
+        "PO": "C"
+      },
       "ref": "NEEDS CLARIFICATION #5",
       "dependsOn": []
     }

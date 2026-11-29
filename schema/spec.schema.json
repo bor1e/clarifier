@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/bor1e/clarifier/schema/spec.schema.json",
   "title": "Clarifier Feature Spec",
-  "description": "Open points, options, reasoned proposals, RACI assignments, and optional use-case scenarios extracted from a plan.md or feature specification.",
+  "description": "Open points, options, reasoned proposals, RACI assignments, and declarative mootWhen branching extracted from a plan.md or feature specification.",
   "type": "object",
   "required": ["id", "title", "spec", "groups", "questions"],
   "properties": {
@@ -25,37 +25,9 @@
       },
       "additionalProperties": false
     },
-    "sourcesBadges": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["label", "value"],
-        "properties": {
-          "label": { "type": "string" },
-          "value": { "type": "string" }
-        },
-        "additionalProperties": false
-      }
-    },
     "links": {
       "type": "array",
       "items": { "$ref": "#/$defs/linkItem" }
-    },
-    "anonBanner": { "type": "string" },
-    "keystone": {
-      "type": "object",
-      "required": ["id", "mootOption", "openBanner"],
-      "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "mootOption": { "type": "string" },
-        "tag": { "type": "string" },
-        "mootStatus": { "type": "string" },
-        "openBanner": { "type": "string" },
-        "mootBanner": { "type": "string" },
-        "mootGroups": { "type": "array", "items": { "type": "string" } },
-        "mootGroupBanner": { "type": "string" }
-      },
-      "additionalProperties": false
     },
     "groups": {
       "type": "array",
@@ -67,21 +39,7 @@
           "id": { "type": "string", "minLength": 1 },
           "badge": { "type": "string" },
           "title": { "type": "string", "minLength": 1 },
-          "actor": { "type": "string" },
-          "ref": { "type": "string" },
-          "goal": { "type": "string" },
-          "src": { "type": "string" },
-          "note": { "type": "string" },
-          "links": { "type": "array", "items": { "$ref": "#/$defs/linkItem" } },
-          "scenarios": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "minItems": 5,
-              "maxItems": 5,
-              "items": { "type": "string" }
-            }
-          }
+          "links": { "type": "array", "items": { "$ref": "#/$defs/linkItem" } }
         },
         "additionalProperties": false
       }
@@ -100,7 +58,6 @@
           "id": { "type": "string", "minLength": 1 },
           "group": { "type": "string", "minLength": 1 },
           "topic": { "type": ["string", "null"] },
-          "keystoneDependent": { "type": "boolean" },
           "mootWhen": {
             "oneOf": [
               { "$ref": "#/$defs/mootRule" },
@@ -172,10 +129,6 @@
               "links": {
                 "type": "array",
                 "items": { "$ref": "#/$defs/linkItem" }
-              },
-              "blocks": {
-                "type": "array",
-                "items": { "$ref": "#/$defs/wireframeBlock" }
               }
             },
             "additionalProperties": false
@@ -184,16 +137,6 @@
       },
       "additionalProperties": false
     },
-    "extraRolesNote": { "type": "string" },
-    "missing": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "minItems": 3,
-        "maxItems": 3,
-        "items": { "type": "string" }
-      }
-    },
     "outOfScope": {
       "type": "array",
       "items": { "type": "string" }
@@ -201,15 +144,6 @@
     "sources": {
       "type": "array",
       "items": { "type": "string" }
-    },
-    "glossary": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "items": { "type": "string" }
-      }
     }
   },
   "$defs": {
@@ -222,42 +156,6 @@
         "caption": { "type": "string" }
       },
       "additionalProperties": false
-    },
-    "wireframeBlock": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": ["type", "items"],
-          "properties": {
-            "type": { "type": "string", "enum": ["bar"] },
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["text"],
-                "properties": {
-                  "text": { "type": "string" },
-                  "primary": { "type": "boolean" }
-                },
-                "additionalProperties": false
-              }
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": ["type", "lines"],
-          "properties": {
-            "type": { "type": "string", "enum": ["box"] },
-            "lines": {
-              "type": "array",
-              "items": { "type": "string" }
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
     },
     "linkItem": {
       "type": "object",

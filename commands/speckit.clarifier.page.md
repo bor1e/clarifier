@@ -16,7 +16,7 @@ Triggered automatically after `/speckit.clarify` (via `hooks.after_clarify`) or 
 
 Inspect the target `spec.md` for:
 - `[NEEDS CLARIFICATION: ...]` markers
-- Unresolved `## Open Questions` / `### Edge Cases` bullets
+- Unresolved `## Open Questions` / `## Offene Fragen` / `### Edge Cases` bullets
 - Statements that cannot be tested without a business, product, or architecture decision
 
 If **zero** open points remain, tell the user `spec.md` has no remaining open points and is ready for `/speckit.plan`. Stop here.
@@ -50,14 +50,15 @@ Update `<feature-dir>/clarifications/spec.json` strictly following `schema/spec.
 
 ### 5. Compile & Validate Offline HTML
 
+`build.mjs` validates all schema and RACI invariants automatically:
+
 ```bash
 node scripts/build.mjs <context.json> <feature-dir>/clarifications/spec.json -o <feature-dir>/clarifications/open-points.html
-node scripts/validate.mjs <feature-dir>/clarifications/open-points.html
 ```
 
 ### 6. Hand Off to Stakeholders
 
 Report the generated `open-points.html` path and remind the user:
-- Host on SharePoint / Teams Files / Intranet (test in your tenant first) or share directly; send a clean copy to each respondent.
-- Stakeholders can either **Save with answers** (`.html`) or click **Copy answer code** (`CLR1:...:CLR`) if `.html` attachments are blocked.
+- Host on your Intranet/Teams (or send a clean copy per respondent; note that SharePoint Online often forces downloads and corporate mail gateways may block `.html` attachments).
+- Stakeholders can click **Copy reply** (readable summary + `CLR1:...:CLR` code for email/Teams/Slack) or **Save HTML copy** (`.html`).
 - Once replies return, run `/speckit.clarifier.merge <replies...>` before `/speckit.plan`.

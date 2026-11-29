@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "clarifier"
   name: "Clarifier — Multiplayer /clarify"
-  version: "3.2.0"
+  version: "4.0.0"
   description: "Turn open points from spec.md into one offline HTML page with RACI ownership for non-Git stakeholders, and merge replies back."
   category: "process"
   effect: "read-write"
@@ -26,7 +26,7 @@ provides:
       description: "Generate an offline RACI open-points HTML page from spec.md for non-Git stakeholders"
     - name: "speckit.clarifier.merge"
       file: "commands/speckit.clarifier.merge.md"
-      description: "Merge returned stakeholder HTML files or CLR1:/PKL1: codes back into spec.md"
+      description: "Merge returned stakeholder HTML files or CLR1: reply codes back into spec.md"
   config:
     - name: "clarifier-config.yml"
       template: "config-template.yml"

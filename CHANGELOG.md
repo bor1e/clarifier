@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 4.0.0 (2026-11-29)
+
+Major simplification of Clarifier's schema, CLI, and stakeholder HTML UI/UX for higher human acceptance (all cut/deferred features archived in `IDEAS.md`):
+
+- **Breaking cuts (`IDEAS.md`):**
+  - Removed `scripts/atlassian.mjs` (`--publish-atlassian`, `--atlassian`, TTY auto-prompt) from core due to SSRF/credential-host risk and out-of-scope coupling.
+  - Removed browser `Export JSON`, `Copy JSON for AI`, and `.json` merge ingestion (`merge-answers.mjs --json` remains on the CLI).
+  - Removed legacy `PKL1:`/`:PKL` codec and `punktlandung:` `localStorage` key (standardized on `CLR1:...:CLR` and `clarifier:`).
+  - Unified conditional branching on `mootWhen` (removed `keystone`, `keystoneDependent`, `mootGroups`) and removed single-project CMS fields (`wireframeBlock`, `scenarios`, `missing`, `glossary`, `anonBanner`, `extraRolesNote`, `sourcesBadges`).
+- **Editorial Decision Sheet UI/UX & bug fixes (`template/overview.html`):**
+  - Redesigned layout with calm gallery palette, 3-size typographic scale, sentence-case navigation, sidebar **Your name** field, `36px` flex-wrapped `#role` selector, automatic **Decide first** banner, labeled **Decision share (A) by role**, **How this works** near the top, neutral `Fact question` pills, and two clear stakeholder return actions (**Copy reply** + **Save HTML copy**, with **Facilitator mode** tucked into the footer).
+  - Fixed silent loss of note-only Consulted (`C`) comments (`stampedAnswers()`), added **Needs discussion** (`o: 'd'`), switched routing from `history.pushState` to `location.hash`, verified clipboard success before clearing `dirty`, and removed internal CLI script leaks from user-facing text.
+- **Backend & schema hardening (`schema/*.json`, `scripts/*.mjs`):**
+  - Made `role` and `job` optional in `context.schema.json`; tightened `validate.mjs` (removed ~110 redundant checks, fixed `$ref` siblings and `"Option A (...)"` false positives, added duplicate group ID, `mootWhen` bounds, and cycle checks, and separated repo self-checks from external `clarifier validate`).
+  - Fixed `init-case.mjs` (`--context` role assignment, German headings, `[x]` skip, fenced code skip, links inside `[NEEDS CLARIFICATION]`, umlaut slugs), `build.mjs` image path traversal guard + localized `<noscript>`, and `merge-answers.mjs` topological `mootWhen` evaluation + `deferred` / `comments` buckets.
+
 ## 3.2.0 (2026-11-29)
 
 Single-name Facilitator / Interviewer model across UI, merge engine, and Atlassian comments:

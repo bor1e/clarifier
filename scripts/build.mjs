@@ -48,12 +48,21 @@ const IMAGE_MIME = {
   '.svg': 'image/svg+xml'
 };
 
+function isInsideDir(targetPath, baseDir) {
+  const rel = path.relative(baseDir, targetPath);
+  return rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
 if (spec.comparison && Array.isArray(spec.comparison.cards)) {
   for (const card of spec.comparison.cards) {
     const rawSrc = typeof card?.image?.src === 'string' ? card.image.src.trim() : '';
     if (!rawSrc) continue;
     if (/^(?:data:|https?:|javascript:)/i.test(rawSrc)) continue;
     const imgPath = path.resolve(specDir, rawSrc);
+    if (!isInsideDir(imgPath, specDir) && !isInsideDir(imgPath, root)) {
+      console.error(`ERROR: comparison image path "${rawSrc}" escapes the project directory.`);
+      process.exit(1);
+    }
     const ext = path.extname(imgPath).toLowerCase();
     const mime = IMAGE_MIME[ext];
     if (!mime) {
@@ -82,12 +91,16 @@ if (isDraft) {
 
 const lang = context.lang === 'de' ? 'de' : 'en';
 const pageTitle = `${spec.brand || spec.title || 'Open Points'} · ${lang === 'de' ? 'Übersicht der offenen Punkte' : 'Open Points Overview'}`;
+const noscriptText = lang === 'de'
+  ? 'Für diese interaktive Übersicht muss JavaScript aktiviert sein. Wenn die Vorschau (z. B. in Outlook oder SharePoint) Skripte blockiert, laden Sie die Datei herunter und öffnen Sie sie im Browser.'
+  : 'JavaScript is required to view this interactive overview. If your email or SharePoint preview blocks scripts, download this file and open it in a web browser.';
 const escapedJson = JSON.stringify(payload).replace(/</g, '\\u003c');
 const escapedTitle = pageTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 let html = fs.readFileSync(templatePath, 'utf8');
 html = html.replace('__LANG__', lang);
 html = html.replace('__TITLE__', escapedTitle);
+html = html.replace('__NOSCRIPT__', noscriptText);
 html = html.replace('__SPEC_DATA__', escapedJson);
 
 const outPath = path.resolve(root, outArg);

@@ -8,14 +8,12 @@ let ctxArg = '';
 let outDirArg = '';
 let lang = 'en';
 let force = false;
-let checkAtlassian = false;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--context' || args[i] === '-c') ctxArg = args[++i] || '';
   else if (args[i] === '--out-dir' || args[i] === '-d') outDirArg = args[++i] || '';
   else if (args[i] === '--lang' || args[i] === '-l') lang = args[++i] === 'de' ? 'de' : 'en';
   else if (args[i] === '--force' || args[i] === '-f') force = true;
-  else if (args[i] === '--atlassian') checkAtlassian = true;
   else if (!inputArg) inputArg = args[i];
   else {
     console.error(`Unexpected argument: ${args[i]}`);
@@ -24,22 +22,8 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!inputArg) {
-  console.error('Usage: node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--lang en|de] [--force] [--atlassian]');
+  console.error('Usage: node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--lang en|de] [--force]');
   process.exit(1);
-}
-
-if (checkAtlassian) {
-  const email = (process.env.ATLASSIAN_EMAIL || '').trim();
-  const token = (process.env.ATLASSIAN_API_TOKEN || '').trim();
-  if (!email || !token) {
-    console.error([
-      'ERROR: --atlassian requires ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN to be set in your environment.',
-      'Set them in your shell or a gitignored .env (never store credentials in context.json, spec.json, or HTML):',
-      '  export ATLASSIAN_EMAIL="you@company.com"',
-      '  export ATLASSIAN_API_TOKEN="your-atlassian-api-token"'
-    ].join('\n'));
-    process.exit(1);
-  }
 }
 
 const root = process.cwd();
@@ -48,9 +32,20 @@ const md = fs.readFileSync(inPath, 'utf8');
 const outDir = outDirArg ? path.resolve(root, outDirArg) : path.dirname(inPath);
 fs.mkdirSync(outDir, { recursive: true });
 
+function normalizeSlug(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'open-points';
+}
+
 const titleMatch = md.match(/^#\s+(.+)$/m);
 const title = titleMatch ? titleMatch[1].replace(/^(Feature Plan|Specification|Proposal|Change):\s*/i, '').trim() : path.basename(inPath, path.extname(inPath));
-const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'open-points';
+const slug = normalizeSlug(title);
 const logo = slug.split('-').slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'CL';
 const verMatch = md.match(/\*\*Version:\*\*\s*([^\s,|]+)/i);
 const specVersion = verMatch ? verMatch[1] : '0.1.0';
@@ -84,10 +79,30 @@ function pushUniqueLinks(target, items) {
   }
 }
 
-// Extract open points using the strict 3-rule Markdown contract:
+function defaultRaciForContext(contextFile) {
+  if (!contextFile) return { PO: 'A', BIZ: 'C', ARCH: 'C' };
+  const ctxPath = path.resolve(root, contextFile);
+  if (!fs.existsSync(ctxPath)) {
+    console.error(`ERROR: context file not found: ${contextFile}`);
+    process.exit(1);
+  }
+  const ctxObj = JSON.parse(fs.readFileSync(ctxPath, 'utf8'));
+  const activeParties = (ctxObj.parties || []).filter((p) => p && !p.isPlatform && p.id);
+  if (activeParties.length === 0) {
+    console.error(`ERROR: ${contextFile} contains no non-platform party to assign A.`);
+    process.exit(1);
+  }
+  const raci = { [activeParties[0].id]: 'A' };
+  for (const p of activeParties.slice(1, 3)) {
+    raci[p.id] = 'C';
+  }
+  return raci;
+}
+
+// Extract open points using the 3-rule Markdown contract (ignoring fenced code blocks):
 // 1. [NEEDS CLARIFICATION: ...] anywhere
 // 2. Explicit OQ-<n>: / Q-<n>: bullets anywhere (never US-x / FR-x / REQ-x)
-// 3. Plain bullets or numbered items under ## Open Questions (including sub-headings)
+// 3. Unchecked bullets or numbered items under ## Open Questions / ## Offene Fragen
 const extracted = [];
 const topLinks = [];
 const seenIds = new Set();
@@ -104,10 +119,17 @@ function uniqueId(base) {
 let idx = 1;
 let openSectionLevel = 0;
 let linkSectionLevel = 0;
-const OPEN_HEADING_RE = /\bopen\s+questions?\b/i;
-const LINKS_HEADING_RE = /\b(links?|references?|sources?)\b/i;
+let inCodeFence = false;
+const OPEN_HEADING_RE = /\b(open\s+questions?|offene\s+(?:fragen|punkte))\b/i;
+const LINKS_HEADING_RE = /\b(links?|references?|sources?|quellen|verweise)\b/i;
 
 for (const line of md.split(/\r?\n/)) {
+  if (/^\s*(?:```|~~~)/.test(line)) {
+    inCodeFence = !inCodeFence;
+    continue;
+  }
+  if (inCodeFence) continue;
+
   const heading = line.match(/^(#{1,6})\s+(.+)$/);
   if (heading) {
     const level = heading[1].length;
@@ -125,7 +147,7 @@ for (const line of md.split(/\r?\n/)) {
   }
   const inOpenSection = openSectionLevel > 0;
 
-  const ncMatches = [...line.matchAll(/\[NEEDS CLARIFICATION:\s*([^\]]+)\]/gi)];
+  const ncMatches = [...line.matchAll(/\[NEEDS CLARIFICATION:\s*((?:[^[\]]|\[[^\]]*\]\([^)]+\))+)\]/gi)];
   if (ncMatches.length > 0) {
     for (const nc of ncMatches) {
       const parsed = extractMdLinks(nc[1]);
@@ -143,12 +165,15 @@ for (const line of md.split(/\r?\n/)) {
   }
 
   if (inOpenSection) {
+    if (/^\s*(?:[-*]|\d+[.)])\s+\[[xX]\]\s+/.test(line)) {
+      continue;
+    }
     const item = line.match(/^\s*(?:[-*]|\d+[.)])\s+(?:\[\s\]\s+)?(.+)$/);
     if (item) {
       let rawText = item[1].trim();
       let baseId = `Q-${idx++}`;
       let ref = baseId;
-      const prefix = rawText.match(/^(?:`|\*\*)?([A-Z]{1,4}-?\d+)(?:`|\*\*)?:\s*(.+)$/);
+      const prefix = rawText.match(/^(?:`|\*\*)?((?!US-|FR-|REQ-)[A-Z]{1,4}-?\d+)(?:`|\*\*)?:\s*(.+)$/);
       if (prefix) {
         baseId = prefix[1];
         ref = prefix[1];
@@ -171,12 +196,14 @@ if (extracted.length === 0) {
     `ERROR: No open points found in "${relInput}".`,
     'init-case.mjs expects one of the 3 standard Markdown conventions:',
     '  1. [NEEDS CLARIFICATION: ...]',
-    '  2. Bullets or numbered items under "## Open Questions"',
+    '  2. Unchecked bullets or numbered items under "## Open Questions" / "## Offene Fragen"',
     '  3. Explicit "- OQ-1: ..." or "- Q-1: ..." items',
     'For non-standard prose specs, use skills/open-points-overview/SKILL.md to generate spec.json directly.'
   ].join('\n'));
   process.exit(1);
 }
+
+const defaultRaci = defaultRaciForContext(ctxArg);
 
 const spec = {
   id: slug,
@@ -205,7 +232,7 @@ const spec = {
     options: ['Option A (replace with concrete choice)', 'Option B (replace with concrete choice)'],
     proposal: null,
     reason: 'Review with AI/team: add proposal + reason, or keep null if fact question.',
-    raci: { PO: 'A', BIZ: 'C', ARCH: 'C' },
+    raci: { ...defaultRaci },
     ref: item.ref,
     ...(item.links && item.links.length > 0 ? { links: item.links } : {}),
     dependsOn: []
@@ -252,9 +279,5 @@ if (!ctxArg) {
 
 const specRelForCmd = path.relative(root, specOut);
 const htmlRelForCmd = path.relative(root, path.join(outDir, 'open-points.html'));
-const hasAtlassianLinks = [...topLinks, ...extracted.flatMap((e) => e.links || [])].some((l) => /\.atlassian\.net/i.test(l.url || ''));
 console.log(`Scaffolded ${specRelForCmd} (${extracted.length} starter questions).`);
-if (checkAtlassian) {
-  console.log('Atlassian Cloud credentials detected in environment (not written to spec.json/context.json).');
-}
-console.log(`Next:\n  1. Refine options, proposals, and RACI in ${specRelForCmd} (see skills/open-points-overview/SKILL.md)\n  2. node scripts/build.mjs ${ctxRelForCmd} ${specRelForCmd} -o ${htmlRelForCmd}${checkAtlassian || hasAtlassianLinks ? `\n  3. After stakeholder replies, post short summaries via: node scripts/merge-answers.mjs ${htmlRelForCmd} replies.txt --publish-atlassian --dry-run` : ''}`);
+console.log(`Next:\n  1. Refine options, proposals, and RACI in ${specRelForCmd} (see skills/open-points-overview/SKILL.md)\n  2. node scripts/build.mjs ${ctxRelForCmd} ${specRelForCmd} -o ${htmlRelForCmd}`);

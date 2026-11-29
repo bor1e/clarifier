@@ -1,14 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
 import { extractJsonIsland } from './validate.mjs';
-import { buildPublishPlan, publishToAtlassian } from './atlassian.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const pkgVersionPath = path.resolve(__dirname, '..', 'VERSION');
-const pkgVersion = fs.existsSync(pkgVersionPath) ? fs.readFileSync(pkgVersionPath, 'utf8').trim() : '2.10.0';
 
 function fnv1a(str) {
   let h = 0x811c9dc5;
@@ -26,9 +19,6 @@ function optHash(options) {
 const args = process.argv.slice(2);
 let asJson = false;
 let asCopilot = false;
-let publishAtlassian = false;
-let dryRun = false;
-let autoYes = false;
 let cliClarifiedBy = '';
 const files = [];
 const directCodes = [];
@@ -37,9 +27,6 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--json') asJson = true;
   else if (a === '--copilot-prompt') asCopilot = true;
-  else if (a === '--publish-atlassian') publishAtlassian = true;
-  else if (a === '--dry-run') dryRun = true;
-  else if (a === '--yes' || a === '-y') autoYes = true;
   else if (a === '--clarified-by') {
     const val = args[++i];
     if (!val) {
@@ -50,22 +37,24 @@ for (let i = 0; i < args.length; i++) {
   } else if (a === '--code') {
     const val = args[++i];
     if (!val) {
-      console.error('ERROR: --code requires a CLR1:... (or legacy PKL1:...) token');
+      console.error('ERROR: --code requires a CLR1:... token');
       process.exit(1);
     }
     directCodes.push(val.trim());
-  } else files.push(a);
+  } else {
+    files.push(a);
+  }
 }
 
 if (files.length === 0) {
-  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--clarified-by "<name>"] [--publish-atlassian [--dry-run] [--yes]] <open-points.html> [more.html|.json|.txt ...] [--code "CLR1:..."]');
+  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--clarified-by "<name>"] <open-points.html> [more.html|.txt ...] [--code "CLR1:..."]');
   process.exit(1);
 }
 
 function tryParseCode(token) {
   const b64url = token
-    .replace(/^(?:CLR1|PKL1):/, '')
-    .replace(/:(?:CLR|PKL)$/, '')
+    .replace(/^CLR1:/, '')
+    .replace(/:CLR$/, '')
     .replace(/[\s>]+/g, '');
   if (!b64url || !/^[A-Za-z0-9_-]+$/.test(b64url)) {
     throw new Error('malformed base64url payload');
@@ -91,23 +80,23 @@ function decodeAnswerCode(token, sourceLabel) {
       state: { role: obj.role || '', name: obj.name || '', iv: Boolean(obj.iv), ivBy: obj.ivBy || '', a: obj.a || {} }
     };
   } catch (err) {
-    console.error(`ERROR: Invalid or truncated CLR1/PKL1 answer code in ${sourceLabel}: ${err.message}`);
+    console.error(`ERROR: Invalid or truncated CLR1 answer code in ${sourceLabel}: ${err.message}`);
     process.exit(1);
   }
 }
 
 function extractCodesFromText(raw, sourceFile) {
-  const delimited = [...raw.matchAll(/(?:CLR1|PKL1):([A-Za-z0-9_\-\s>]+?):(?:CLR|PKL)/g)];
+  const delimited = [...raw.matchAll(/CLR1:([A-Za-z0-9_\-\s>]+?):CLR/g)];
   if (delimited.length > 0) {
     return delimited.map((m, idx) => decodeAnswerCode(m[0], `${sourceFile}#${idx + 1}`));
   }
 
-  const legacy = [...raw.matchAll(/(?:CLR1|PKL1):([^\s]+(?:[ \t]*\r?\n[ \t>]*[A-Za-z0-9_-]+)*)/g)];
-  if (legacy.length === 0) {
-    console.error(`ERROR: ${sourceFile} contains no CLR1:/PKL1: answer code`);
+  const wrapped = [...raw.matchAll(/CLR1:([^\s]+(?:[ \t]*\r?\n[ \t>]*[A-Za-z0-9_-]+)*)/g)];
+  if (wrapped.length === 0) {
+    console.error(`ERROR: ${sourceFile} contains no CLR1: answer code`);
     process.exit(1);
   }
-  return legacy.map((m, idx) => {
+  return wrapped.map((m, idx) => {
     const label = `${sourceFile}#${idx + 1}`;
     const chunks = m[0].split(/\r?\n/);
     for (let len = chunks.length; len >= 1; len--) {
@@ -130,6 +119,7 @@ function extractCodesFromText(raw, sourceFile) {
 }
 
 const loaded = [];
+const inputLabels = [...files];
 let baseSpecData = null;
 
 for (const f of files) {
@@ -150,40 +140,15 @@ for (const f of files) {
       at: saved.at || '',
       state: saved.S || { role: '', name: '', iv: false, ivBy: '', a: {} }
     });
-  } else if (f.toLowerCase().endsWith('.json')) {
-    let obj;
-    try {
-      obj = JSON.parse(raw);
-    } catch (err) {
-      console.error(`ERROR: ${f} is not a valid Clarifier JSON export (${err.message})`);
-      process.exit(1);
-    }
-    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-      console.error(`ERROR: ${f} is not a valid Clarifier JSON export`);
-      process.exit(1);
-    }
-    const rawAnswers = obj.state?.a ?? obj.a;
-    if (!rawAnswers || typeof rawAnswers !== 'object' || Array.isArray(rawAnswers)) {
-      console.error(`ERROR: ${f} is not a valid Clarifier JSON export (missing state.a answers map)`);
-      process.exit(1);
-    }
-    const st = obj.state && typeof obj.state === 'object'
-      ? { role: obj.state.role || '', name: obj.state.name || '', iv: Boolean(obj.state.iv), ivBy: obj.state.ivBy || obj.interviewer || '', a: rawAnswers }
-      : { role: obj.role || '', name: obj.respondent || obj.name || '', iv: Boolean(obj.iv), ivBy: obj.interviewer || obj.ivBy || '', a: rawAnswers };
-    loaded.push({
-      file: f,
-      specId: obj.specId || obj.id || '',
-      specVersion: obj.specVersion || obj.version || obj.ver || '',
-      at: obj.answeredAt || obj.exportedAt || obj.at || '',
-      state: st
-    });
   } else {
     loaded.push(...extractCodesFromText(raw, f));
   }
 }
 
 directCodes.forEach((tok, idx) => {
-  loaded.push(decodeAnswerCode(tok, `code#${idx + 1}`));
+  const codeLabel = `code#${idx + 1}`;
+  inputLabels.push(codeLabel);
+  loaded.push(decodeAnswerCode(tok, codeLabel));
 });
 
 if (!baseSpecData) {
@@ -196,7 +161,6 @@ const baseSpecId = spec.id || '';
 const baseSpecVer = spec.spec?.version || '';
 const warnings = [];
 
-// Bug 3 fix: refuse replies from a different spec ID; warn on spec version drift
 for (const item of loaded) {
   if (item.htmlSpecId && item.htmlSpecId !== baseSpecId) {
     console.error(`ERROR: Spec mismatch: ${item.file} is for "${item.htmlSpecId}", expected "${baseSpecId}".`);
@@ -213,6 +177,7 @@ for (const item of loaded) {
 
 const partiesById = new Map((context.parties || []).map((p) => [p.id, p]));
 const questions = spec.questions || [];
+const questionsById = new Map(questions.map((q) => [q.id, q]));
 
 function deciderOf(q) {
   for (const p of context.parties || []) {
@@ -225,15 +190,23 @@ function formatOption(q, ans) {
   if (!ans || !ans.o) return '';
   if (ans.o === 'x') return `Other: ${ans.t || ''}`;
   const idx = Number(ans.o);
-  return `${'ABCDE'.charAt(idx)}: ${q.options?.[idx] ?? ans.o}`;
+  return `${'ABCD'.charAt(idx)}: ${q.options?.[idx] ?? ans.o}`;
 }
 
 function isReassign(ans) {
   return Boolean(ans && ans.o === 'r');
 }
 
+function isDefer(ans) {
+  return Boolean(ans && ans.o === 'd');
+}
+
+function isCommentOnly(ans) {
+  return Boolean(ans && ans.o === '' && String(ans.n || '').trim() !== '');
+}
+
 function isAnswered(ans) {
-  return Boolean(ans && ans.o !== '' && ans.o !== 'r' && (ans.o !== 'x' || (ans.t || '').trim() !== ''));
+  return Boolean(ans && ans.o !== '' && ans.o !== 'r' && ans.o !== 'd' && (ans.o !== 'x' || (ans.t || '').trim() !== ''));
 }
 
 function dedupeLatestPerRespondent(qId, entries) {
@@ -290,32 +263,7 @@ function evaluateQuestion(q) {
     const fac = (ans.fac || '').trim();
     const isFacilitator = Boolean(fac);
     const effRespondent = (fac || ans.by || (isIvSession ? '' : item.state.name) || '').trim() || '(anonymous)';
-    if (isReassign(ans)) {
-      const rVal = q.raci?.[effRole] || '';
-      const rk = ans.rk || (effRole && rVal.includes('R') && !rVal.includes('A') ? 'R' : 'A');
-      rawEntries.push({
-        file: item.file,
-        respondent: effRespondent,
-        role: effRole,
-        fac,
-        isFacilitator,
-        via: (ans.via || fac || '').trim(),
-        at: item.at || '',
-        isDecider: effRole === decider,
-        isReassign: true,
-        reassignmentKind: rk,
-        suggestedRole: ans.ra || '',
-        optionIndex: 'r',
-        answer: '',
-        note: ans.n || '',
-        stale: false
-      });
-      continue;
-    }
-    if (!isAnswered(ans)) continue;
-    const stale = Boolean(ans.oh && ans.oh !== expectedHash);
-    const text = stale ? `[STALE option #${ans.o}]` : formatOption(q, ans);
-    rawEntries.push({
+    const baseEntry = {
       file: item.file,
       respondent: effRespondent,
       role: effRole,
@@ -324,19 +272,66 @@ function evaluateQuestion(q) {
       via: (ans.via || fac || '').trim(),
       at: item.at || '',
       isDecider: effRole === decider,
-      isReassign: false,
-      reassignmentKind: '',
-      suggestedRole: '',
+      note: (ans.n || '').trim()
+    };
+
+    if (isReassign(ans)) {
+      const rVal = q.raci?.[effRole] || '';
+      const rk = ans.rk || (effRole && rVal.includes('R') && !rVal.includes('A') ? 'R' : 'A');
+      rawEntries.push({
+        ...baseEntry,
+        kind: 'reassign',
+        isReassign: true,
+        reassignmentKind: rk,
+        suggestedRole: ans.ra || '',
+        optionIndex: 'r',
+        answer: '',
+        stale: false
+      });
+      continue;
+    }
+
+    if (isDefer(ans)) {
+      rawEntries.push({
+        ...baseEntry,
+        kind: 'defer',
+        isDefer: true,
+        optionIndex: 'd',
+        answer: 'Needs discussion',
+        stale: false
+      });
+      continue;
+    }
+
+    if (isCommentOnly(ans)) {
+      rawEntries.push({
+        ...baseEntry,
+        kind: 'comment',
+        isComment: true,
+        optionIndex: '',
+        answer: '',
+        stale: false
+      });
+      continue;
+    }
+
+    if (!isAnswered(ans)) continue;
+    const stale = Boolean(ans.oh && ans.oh !== expectedHash);
+    const text = stale ? `[STALE option #${ans.o}]` : formatOption(q, ans);
+    rawEntries.push({
+      ...baseEntry,
+      kind: 'vote',
       optionIndex: ans.o,
       answer: text,
-      note: ans.n || '',
       stale
     });
   }
 
   const allEntries = dedupeLatestPerRespondent(q.id, rawEntries);
   const reassignments = allEntries.filter((e) => e.isReassign);
-  const entries = allEntries.filter((e) => !e.isReassign);
+  const deferred = allEntries.filter((e) => e.isDefer);
+  const commentEntries = allEntries.filter((e) => e.isComment);
+  const entries = allEntries.filter((e) => !e.isReassign && !e.isDefer && !e.isComment);
 
   for (const r of reassignments) {
     const curName = partiesById.get(decider)?.name || decider;
@@ -347,15 +342,22 @@ function evaluateQuestion(q) {
     warnings.push(warnText);
   }
 
-  if (entries.length === 0) return { status: 'open', decider, entries, reassignments };
+  for (const d of deferred) {
+    warnings.push(`Needs discussion flagged for ${q.id} by ${d.respondent} [${d.role || 'no role'}]${d.note ? ` (Note: ${d.note})` : ''}.`);
+  }
 
-  // Bug 2 fix: refuse stale answers whose options changed since reply was generated
+  if (entries.length === 0) {
+    return { status: 'open', decider, entries, reassignments, deferred, commentEntries };
+  }
+
   if (entries.some((e) => e.stale)) {
     return {
       status: 'conflict',
       decider,
       entries,
       reassignments,
+      deferred,
+      commentEntries,
       reason: 'Options changed since reply was recorded (stale answer refused).'
     };
   }
@@ -366,9 +368,17 @@ function evaluateQuestion(q) {
   if (authoritativeEntries.length === 0) {
     const uniqueKeys = new Set(entries.map((e) => `${e.optionIndex}::${e.answer}`));
     if (uniqueKeys.size > 1) {
-      return { status: 'conflict', decider, entries, reassignments, reason: 'Non-deciders disagreed before decider voted.' };
+      return {
+        status: 'conflict',
+        decider,
+        entries,
+        reassignments,
+        deferred,
+        commentEntries,
+        reason: 'Non-deciders disagreed before decider voted.'
+      };
     }
-    return { status: 'suggested', decider, entries, reassignments };
+    return { status: 'suggested', decider, entries, reassignments, deferred, commentEntries };
   }
 
   const authKeys = new Set(authoritativeEntries.map((e) => `${e.optionIndex}::${e.answer}`));
@@ -378,7 +388,7 @@ function evaluateQuestion(q) {
       const curName = partiesById.get(decider)?.name || decider;
       warnings.push(`${q.id} (assigned A=${curName}) closed in facilitator mode by ${chosen.fac}.`);
     }
-    return { status: 'resolved', decider, chosen, entries, reassignments, authoritativeEntries };
+    return { status: 'resolved', decider, chosen, entries, reassignments, deferred, commentEntries, authoritativeEntries };
   }
 
   return {
@@ -386,47 +396,52 @@ function evaluateQuestion(q) {
     decider,
     entries,
     reassignments,
+    deferred,
+    commentEntries,
     reason: 'Conflicting authoritative answers (decider and/or facilitator disagree).'
   };
 }
 
-// Pass 1: evaluate all branch-controlling questions (keystone + mootWhen targets)
-const ks = spec.keystone;
-const branchIds = new Set();
-if (ks?.id) branchIds.add(ks.id);
-for (const q of questions) {
-  if (!q.mootWhen) continue;
-  const rules = Array.isArray(q.mootWhen) ? q.mootWhen : [q.mootWhen];
-  for (const r of rules) {
-    if (r?.id) branchIds.add(r.id);
-  }
-}
+// Topological evaluation of mootWhen parents so mooted intermediate questions never moot downstream children
+const evalCache = new Map();
+const mootCache = new Map();
+const visiting = new Set();
 
-const resolvedMap = new Map();
-for (const q of questions) {
-  if (branchIds.has(q.id)) {
-    resolvedMap.set(q.id, evaluateQuestion(q));
-  }
-}
+function resolveMootReason(q) {
+  if (!q) return '';
+  if (mootCache.has(q.id)) return mootCache.get(q.id);
+  if (visiting.has(q.id)) return '';
+  visiting.add(q.id);
 
-function mootReasonFor(q) {
+  let reason = '';
   if (q.mootWhen) {
     const rules = Array.isArray(q.mootWhen) ? q.mootWhen : [q.mootWhen];
     for (const r of rules) {
-      const target = resolvedMap.get(r.id);
+      if (!r?.id) continue;
+      const parentQ = questionsById.get(r.id);
+      if (!parentQ) continue;
+      // If the parent question is itself mooted, its stored answer cannot trigger downstream rules
+      if (resolveMootReason(parentQ)) continue;
+      if (!evalCache.has(parentQ.id)) {
+        evalCache.set(parentQ.id, evaluateQuestion(parentQ));
+      }
+      const target = evalCache.get(parentQ.id);
       if (target?.status !== 'resolved') continue;
       const v = target.chosen.optionIndex;
-      if (r.eq !== undefined && v === String(r.eq)) return r.reason || ks?.mootStatus || 'moot';
-      if (r.neq !== undefined && v !== '' && v !== String(r.neq)) return r.reason || ks?.mootStatus || 'moot';
+      if (r.eq !== undefined && v === String(r.eq)) {
+        reason = r.reason || 'moot';
+        break;
+      }
+      if (r.neq !== undefined && v !== '' && v !== String(r.neq)) {
+        reason = r.reason || 'moot';
+        break;
+      }
     }
   }
-  if (ks?.id && q.keystoneDependent) {
-    const ksRes = resolvedMap.get(ks.id);
-    if (ksRes?.status === 'resolved' && ksRes.chosen.optionIndex === String(ks.mootOption)) {
-      return ks.mootStatus || 'moot';
-    }
-  }
-  return '';
+
+  visiting.delete(q.id);
+  mootCache.set(q.id, reason);
+  return reason;
 }
 
 const conflicts = [];
@@ -435,15 +450,18 @@ const suggested = [];
 const stillOpen = [];
 const moot = [];
 const reassignments = [];
+const deferred = [];
+const comments = [];
 
 for (const q of questions) {
-  const mr = mootReasonFor(q);
+  const mr = resolveMootReason(q);
   if (mr) {
     moot.push({ id: q.id, title: q.title, ref: q.ref, reason: mr });
     continue;
   }
-  const res = resolvedMap.get(q.id) || evaluateQuestion(q);
-  if (res.reassignments && res.reassignments.length > 0) {
+  const res = evalCache.get(q.id) || evaluateQuestion(q);
+
+  if (res.reassignments.length > 0) {
     reassignments.push({
       id: q.id,
       title: q.title,
@@ -459,17 +477,53 @@ for (const q of questions) {
       }))
     });
   }
+
+  if (res.deferred.length > 0) {
+    deferred.push({
+      id: q.id,
+      title: q.title,
+      ref: q.ref,
+      decider: res.decider,
+      requests: res.deferred.map((d) => ({
+        by: d.respondent,
+        role: d.role,
+        note: d.note,
+        file: d.file
+      }))
+    });
+  }
+
+  if (res.commentEntries.length > 0) {
+    comments.push({
+      id: q.id,
+      title: q.title,
+      ref: q.ref,
+      decider: res.decider,
+      status: res.status,
+      comments: res.commentEntries.map((c) => ({
+        by: c.respondent,
+        role: c.role,
+        note: c.note,
+        file: c.file
+      }))
+    });
+  }
+
   if (res.status === 'resolved') {
     const byFacilitator = Boolean(res.chosen.isFacilitator && !res.chosen.isDecider);
     const facEntry = (res.authoritativeEntries || []).find((e) => e.fac || e.via);
     const clarifiedBy = (res.chosen.fac || res.chosen.via || facEntry?.fac || facEntry?.via || cliClarifiedBy || '').trim();
+    const allNotes = [
+      ...res.entries.map((e) => e.note),
+      ...res.commentEntries.map((c) => (c.role || c.respondent !== '(anonymous)' ? `${c.respondent}${c.role ? ` [${c.role}]` : ''}: ${c.note}` : c.note))
+    ].filter(Boolean);
     resolved.push({
       id: q.id,
       title: q.title,
       ref: q.ref,
       decider: res.decider,
       answer: res.chosen.answer,
-      note: res.entries.map((e) => e.note).filter(Boolean).join(' | '),
+      note: allNotes.join(' | '),
       by: res.chosen.respondent,
       clarifiedBy,
       byFacilitator
@@ -497,7 +551,8 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
-      reassignments: res.reassignments || []
+      reassignments: res.reassignments || [],
+      deferred: res.deferred || []
     });
   }
 }
@@ -506,7 +561,7 @@ const output = {
   spec: spec.spec?.file || spec.id,
   specId: baseSpecId,
   version: baseSpecVer,
-  mergedFiles: files,
+  mergedFiles: inputLabels,
   warnings,
   summary: {
     resolved: resolved.length,
@@ -514,203 +569,125 @@ const output = {
     conflicts: conflicts.length,
     moot: moot.length,
     open: stillOpen.length,
-    reassignments: reassignments.length
+    reassignments: reassignments.length,
+    deferred: deferred.length,
+    comments: comments.length
   },
   resolved,
   suggested,
   conflicts,
   moot,
   reassignments,
+  deferred,
+  comments,
   open: stillOpen
 };
 
-async function maybePublishAtlassian() {
-  const atlassianPlan = buildPublishPlan(spec, resolved, pkgVersion);
-  const interactiveOffer =
-    !asJson &&
-    !asCopilot &&
-    process.stdin.isTTY &&
-    process.stdout.isTTY &&
-    atlassianPlan.length > 0 &&
-    Boolean((process.env.ATLASSIAN_EMAIL || '').trim() && (process.env.ATLASSIAN_API_TOKEN || '').trim());
+function formatAttribution(r, style = 'markdown') {
+  if (r.byFacilitator) return `clarified by ${r.clarifiedBy || r.by}`;
+  const prefix = style === 'copilot' ? 'decided by ' : 'by ';
+  return `${prefix}${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
+}
 
-  if (!publishAtlassian && !interactiveOffer) return;
-
-  if (atlassianPlan.length === 0) {
-    console.error('No Jira/Confluence targets with resolved decisions to publish.');
-    return;
-  }
-
-  console.error(`\n--- Atlassian Cloud Update Preview (${atlassianPlan.length} target(s)) ---`);
-  for (const item of atlassianPlan) {
-    const ref = item.target.kind === 'jira' ? `[Jira ${item.target.issueKey}]` : `[Confluence page ${item.target.pageId}]`;
-    console.error(`${ref} ${item.target.url}`);
-    for (const line of item.lines) console.error(`  ${line}`);
-  }
-
-  if (dryRun) {
-    console.error('Dry run only — no comments posted to Jira/Confluence.');
-    return;
-  }
-
-  const email = (process.env.ATLASSIAN_EMAIL || '').trim();
-  const apiToken = (process.env.ATLASSIAN_API_TOKEN || '').trim();
-  if (!email || !apiToken) {
-    console.error('ERROR: Missing ATLASSIAN_EMAIL or ATLASSIAN_API_TOKEN in environment (pass --dry-run to preview without credentials).');
-    process.exit(1);
-  }
-
-  if (!autoYes) {
-    if (!process.stdin.isTTY) {
-      console.error('ERROR: --publish-atlassian requires --yes or --dry-run in non-interactive mode.');
-      process.exit(1);
-    }
-    const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
-    let answer = '';
-    try {
-      answer = await rl.question(`Update Jira/Confluence with ${resolved.length} resolved decision(s) across ${atlassianPlan.length} target(s)? [y/N] `);
-    } finally {
-      rl.close();
-    }
-    if (!/^y(es)?$/i.test(answer.trim())) {
-      console.error('Skipped Jira/Confluence update.');
-      return;
+function appendSharedBuckets(lines) {
+  if (suggested.length > 0) {
+    lines.push('');
+    lines.push('## Suggested by Non-Deciders (Waiting for Decider — Do NOT Apply Yet)');
+    for (const s of suggested) {
+      const decName = partiesById.get(s.decider)?.name || s.decider;
+      lines.push(`- \`${s.id}\` (${s.ref || '-'}, waiting for **${decName}**): ${s.title}`);
+      for (const e of s.entries) {
+        lines.push(`  - Suggested: ${e.answer} _(by ${e.respondent} [${e.role || 'no role'}])_${e.note ? ` — Note: ${e.note}` : ''}`);
+      }
     }
   }
-
-  try {
-    const res = await publishToAtlassian(atlassianPlan, { email, apiToken });
-    console.error(`Posted ${res.posted.length} comment(s) to Atlassian Cloud.`);
-  } catch (err) {
-    console.error(`ERROR: ${err.message}`);
-    process.exit(1);
+  if (comments.length > 0) {
+    lines.push('');
+    lines.push('## Comments & Input (No Option Selected)');
+    for (const cm of comments) {
+      const decName = partiesById.get(cm.decider)?.name || cm.decider;
+      lines.push(`- \`${cm.id}\` (${cm.ref || '-'}, A=${decName}, status: ${cm.status}): ${cm.title}`);
+      for (const c of cm.comments) {
+        lines.push(`  - ${c.by} [${c.role || 'no role'}]: ${c.note}`);
+      }
+    }
+  }
+  if (moot.length > 0) {
+    lines.push('');
+    lines.push('## Moot (Remove / Mark Out of Scope)');
+    for (const m of moot) {
+      lines.push(`- ~~${m.id}~~ (${m.ref || '-'}): ${m.title} _(${m.reason})_`);
+    }
+  }
+  if (conflicts.length > 0) {
+    lines.push('');
+    lines.push('## Conflicts (Action Needed)');
+    for (const c of conflicts) {
+      lines.push(`- \`${c.id}\` (${c.ref || '-'}, A=${partiesById.get(c.decider)?.name || c.decider}): ${c.title}${c.reason ? ` — _${c.reason}_` : ''}`);
+      for (const e of c.entries) {
+        lines.push(`  - ${e.respondent} [${e.role || 'no role'}] (${e.file}): ${e.answer}${e.note ? ` — Note: ${e.note}` : ''}`);
+      }
+    }
+  }
+  lines.push('');
+  lines.push('## Still Open');
+  if (stillOpen.length === 0) {
+    lines.push('- None (spec ready for release!).');
+  } else {
+    for (const o of stillOpen) {
+      const tags = [];
+      if (o.reassignments?.length) {
+        tags.push(`reassignment suggested -> ${o.reassignments.map((r) => partiesById.get(r.suggestedRole)?.name || r.suggestedRole || 'unspecified').join(', ')}`);
+      }
+      if (o.deferred?.length) {
+        tags.push(`needs discussion (${o.deferred.map((d) => d.respondent).join(', ')})`);
+      }
+      const suffix = tags.length ? ` — _${tags.join('; ')}_` : '';
+      lines.push(`- \`${o.id}\` (${o.ref || '-'}, A=${partiesById.get(o.decider)?.name || o.decider}): ${o.title}${suffix}`);
+    }
   }
 }
 
 if (asJson) {
   console.log(JSON.stringify(output, null, 2));
-  await maybePublishAtlassian();
-  process.exit(conflicts.length > 0 ? 2 : 0);
-}
-
-if (asCopilot) {
-  const prompt = [];
-  prompt.push(`Apply the stakeholder decisions below to \`${output.spec}\` (source version: ${output.version}).`);
-  prompt.push('Update the specification scenarios/requirements for every resolved item, remove moot items, and do NOT apply suggested, conflicted, or open items until the decider (A) confirms.');
-  if (warnings.length > 0) {
-    prompt.push('');
-    prompt.push('## Warnings');
-    for (const w of warnings) prompt.push(`- ${w}`);
-  }
-  prompt.push('');
-  prompt.push('## Resolved Decisions to Apply');
-  if (resolved.length === 0) prompt.push('- None.');
-  for (const r of resolved) {
-    const attrTxt = r.byFacilitator
-      ? `clarified by ${r.clarifiedBy || r.by}`
-      : `decided by ${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
-    prompt.push(`- \`${r.id}\` (${r.ref || '-'}): **${r.title}** -> ${r.answer} _(${attrTxt})_${r.note ? ` | Note: ${r.note}` : ''}`);
-  }
-  if (suggested.length > 0) {
-    prompt.push('');
-    prompt.push('## Suggested by Non-Deciders (Waiting for Decider — Do NOT Apply Yet)');
-    for (const s of suggested) {
-      const decName = partiesById.get(s.decider)?.name || s.decider;
-      prompt.push(`- \`${s.id}\` (${s.ref || '-'}, waiting for **${decName}**): ${s.entries.map((e) => `${e.respondent} [${e.role || 'no role'}] suggested "${e.answer}"`).join('; ')}`);
-    }
-  }
-  if (moot.length > 0) {
-    prompt.push('');
-    prompt.push('## Moot (Remove / Mark Out of Scope)');
-    for (const m of moot) prompt.push(`- \`${m.id}\` (${m.ref || '-'}): ${m.title} — ${m.reason}`);
-  }
-  if (conflicts.length > 0) {
-    prompt.push('');
-    prompt.push('## Conflicts (Ask Human Before Implementing)');
-    for (const c of conflicts) {
-      prompt.push(`- \`${c.id}\`${c.reason ? ` (${c.reason})` : ''}: ${c.entries.map((e) => `${e.respondent} [${e.role || 'no role'}]=${e.answer}`).join(' vs. ')}`);
-    }
-  }
-  if (stillOpen.length > 0) {
-    prompt.push('');
-    prompt.push('## Still Open (Keep Marked as Unresolved)');
-    for (const o of stillOpen) {
-      const raTag = o.reassignments?.length
-        ? ` — reassignment suggested -> ${o.reassignments.map((r) => partiesById.get(r.suggestedRole)?.name || r.suggestedRole || 'unspecified').join(', ')}`
-        : '';
-      prompt.push(`- \`${o.id}\` (Owner: ${partiesById.get(o.decider)?.name || o.decider}): ${o.title}${raTag}`);
-    }
-  }
-  console.log(prompt.join('\n'));
-  await maybePublishAtlassian();
   process.exit(conflicts.length > 0 ? 2 : 0);
 }
 
 const lines = [];
-lines.push(`# Merged Clarification Patch: ${spec.title || spec.id}`);
-lines.push(`- **Source:** \`${output.spec}\` (id: \`${baseSpecId}\`, v${output.version})`);
-lines.push(`- **Inputs:** ${files.join(', ')}`);
-lines.push(`- **Counts:** ${resolved.length} resolved, ${suggested.length} suggested (waiting for decider), ${conflicts.length} conflicts, ${moot.length} moot, ${stillOpen.length} open`);
-lines.push('');
-
-if (warnings.length > 0) {
-  lines.push('## Warnings');
-  for (const w of warnings) lines.push(`- ${w}`);
-  lines.push('');
-}
-
-lines.push('## Resolved Decisions');
-if (resolved.length === 0) lines.push('- None yet.');
-for (const r of resolved) {
-  const attrTxt = r.byFacilitator
-    ? `clarified by ${r.clarifiedBy || r.by}`
-    : `by ${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
-  lines.push(`- **${r.id}** (${r.ref || '-'}, A=${partiesById.get(r.decider)?.name || r.decider}): ${r.title}`);
-  lines.push(`  - Answer: ${r.answer} _(${attrTxt})_`);
-  if (r.note) lines.push(`  - Note: ${r.note}`);
-}
-lines.push('');
-
-if (suggested.length > 0) {
-  lines.push('## Suggested by Non-Deciders (Waiting for Decider)');
-  for (const s of suggested) {
-    const decName = partiesById.get(s.decider)?.name || s.decider;
-    lines.push(`- **${s.id}** (${s.ref || '-'}, waiting for **${decName}**): ${s.title}`);
-    for (const e of s.entries) {
-      lines.push(`  - Suggested: ${e.answer} _(by ${e.respondent} [${e.role || 'no role'}])_${e.note ? ` — Note: ${e.note}` : ''}`);
-    }
+if (asCopilot) {
+  lines.push(`Apply the stakeholder decisions below to \`${output.spec}\` (source version: ${output.version}).`);
+  lines.push('Update the specification scenarios/requirements for every resolved item, remove moot items, consider any consulted comments, and do NOT apply suggested, deferred, conflicted, or open items until the decider (A) confirms.');
+  if (warnings.length > 0) {
+    lines.push('');
+    lines.push('## Warnings');
+    for (const w of warnings) lines.push(`- ${w}`);
   }
   lines.push('');
-}
-
-if (conflicts.length > 0) {
-  lines.push('## Conflicts (Action Needed)');
-  for (const c of conflicts) {
-    lines.push(`- **${c.id}** (${c.ref || '-'}, A=${partiesById.get(c.decider)?.name || c.decider}): ${c.title}${c.reason ? ` — _${c.reason}_` : ''}`);
-    for (const e of c.entries) {
-      lines.push(`  - ${e.respondent} [${e.role || 'no role'}] (${e.file}): ${e.answer}${e.note ? ` — Note: ${e.note}` : ''}`);
-    }
+  lines.push('## Resolved Decisions to Apply');
+  if (resolved.length === 0) lines.push('- None.');
+  for (const r of resolved) {
+    lines.push(`- \`${r.id}\` (${r.ref || '-'}): **${r.title}** -> ${r.answer} _(${formatAttribution(r, 'copilot')})_${r.note ? ` | Note: ${r.note}` : ''}`);
+  }
+} else {
+  lines.push(`# Merged Clarification Patch: ${spec.title || spec.id}`);
+  lines.push(`- **Source:** \`${output.spec}\` (id: \`${baseSpecId}\`, v${output.version})`);
+  lines.push(`- **Inputs:** ${inputLabels.join(', ')}`);
+  lines.push(`- **Counts:** ${resolved.length} resolved, ${suggested.length} suggested (waiting for decider), ${conflicts.length} conflicts, ${moot.length} moot, ${stillOpen.length} open`);
+  if (warnings.length > 0) {
+    lines.push('');
+    lines.push('## Warnings');
+    for (const w of warnings) lines.push(`- ${w}`);
   }
   lines.push('');
-}
-
-if (moot.length > 0) {
-  lines.push('## Removed by Branch / Keystone');
-  for (const m of moot) {
-    lines.push(`- ~~${m.id}~~ (${m.ref || '-'}): ${m.title} _(${m.reason})_`);
+  lines.push('## Resolved Decisions');
+  if (resolved.length === 0) lines.push('- None yet.');
+  for (const r of resolved) {
+    lines.push(`- **${r.id}** (${r.ref || '-'}, A=${partiesById.get(r.decider)?.name || r.decider}): ${r.title}`);
+    lines.push(`  - Answer: ${r.answer} _(${formatAttribution(r, 'markdown')})_`);
+    if (r.note) lines.push(`  - Note: ${r.note}`);
   }
-  lines.push('');
 }
 
-lines.push('## Still Open');
-if (stillOpen.length === 0) lines.push('- None (spec ready for release!).');
-for (const o of stillOpen) {
-  const raTag = o.reassignments?.length
-    ? ` — _reassignment requested -> ${o.reassignments.map((r) => partiesById.get(r.suggestedRole)?.name || r.suggestedRole || 'unspecified').join(', ')}_`
-    : '';
-  lines.push(`- **${o.id}** (${o.ref || '-'}, A=${partiesById.get(o.decider)?.name || o.decider}): ${o.title}${raTag}`);
-}
-
+appendSharedBuckets(lines);
 console.log(lines.join('\n'));
-await maybePublishAtlassian();
 process.exit(conflicts.length > 0 ? 2 : 0);

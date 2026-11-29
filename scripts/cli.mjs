@@ -18,10 +18,10 @@ if (!cmd || cmd === '-h' || cmd === '--help' || !COMMANDS[cmd]) {
     'clarifier — Multiplayer /clarify for non-Git stakeholders',
     '',
     'Usage:',
-    '  clarifier init <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--atlassian]',
-    '  clarifier build <context.json> <spec.json> -o <open-points.html>',
-    '  clarifier merge [--json|--copilot-prompt] [--clarified-by "<name>"] [--publish-atlassian [--dry-run] [--yes]] <file.html|.json|.txt ...> [--code "CLR1:..."]',
-    '  clarifier validate [file.html ...]'
+    '  clarifier init <plan.md|spec.md|proposal.md> [--lang en|de] [--context <context.json>] [--out-dir <dir>] [--force]',
+    '  clarifier build <context.json> <spec.json> -o <open-points.html> [--draft]',
+    '  clarifier merge [--json|--copilot-prompt] [--clarified-by "<name>"] <file.html|.txt ...> [--code "CLR1:..."]',
+    '  clarifier validate <file.html ...>'
   ].join('\n'));
   process.exit(cmd && !COMMANDS[cmd] && cmd !== '-h' && cmd !== '--help' ? 1 : 0);
 }

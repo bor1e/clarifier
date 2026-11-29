@@ -13,13 +13,15 @@
     "openCount": 3,
     "unprovableCount": 0
   },
-  "sourcesBadges": [
-    { "label": "Workflow", "value": "OpenSpec Delta" },
-    { "label": "Team Context", "value": "Reused (generic-plan)" }
-  ],
   "groups": [
-    { "id": "security", "title": "Signing & Secret Rotation" },
-    { "id": "delivery", "title": "Retry & Dead-Letter Policy" }
+    {
+      "id": "security",
+      "title": "Signing & Secret Rotation"
+    },
+    {
+      "id": "delivery",
+      "title": "Retry & Dead-Letter Policy"
+    }
   ],
   "topics": {},
   "questions": [
@@ -36,7 +38,11 @@
       ],
       "proposal": null,
       "reason": "No proposal: fact question — Business/Partner Integrations knows what existing consumers already verify.",
-      "raci": { "BIZ": "AR", "ARCH": "C", "PO": "I" },
+      "raci": {
+        "BIZ": "AR",
+        "ARCH": "C",
+        "PO": "I"
+      },
       "ref": "WH-1",
       "dependsOn": []
     },
@@ -54,7 +60,11 @@
       ],
       "proposal": 0,
       "reason": "24 hours survives typical partner maintenance windows without bloating dead-letter/retry queue retention.",
-      "raci": { "ARCH": "A", "PO": "C", "PLAT": "C" },
+      "raci": {
+        "ARCH": "A",
+        "PO": "C",
+        "PLAT": "C"
+      },
       "ref": "WH-2",
       "dependsOn": []
     },
@@ -71,7 +81,11 @@
       ],
       "proposal": 0,
       "reason": "Keeps the OpenSpec delta strictly scoped to delivery reliability; UI can be a follow-up change.",
-      "raci": { "PO": "A", "BIZ": "C", "ARCH": "I" },
+      "raci": {
+        "PO": "A",
+        "BIZ": "C",
+        "ARCH": "I"
+      },
       "ref": "WH-3",
       "dependsOn": []
     }

@@ -13,7 +13,6 @@ Follow `AGENTS.md` and `skills/open-points-overview/SKILL.md` to turn the open p
    - Set `"proposal": null` for fact questions; add `"reason"` wherever a proposal is set.
    - Assign exactly one `"A"` decider per question (never `"A"` or `"R"` to `"isPlatform": true` teams).
    - Add `"mootWhen"` rules for questions made irrelevant by a parent decision.
-3. Compile and validate:
+3. Compile:
    `node scripts/build.mjs <context.json> <spec.json> -o <output.html>`
-   `node scripts/validate.mjs <output.html>`
 4. Summarize the generated file and remind the user how to merge returned `.html` copies or `CLR1:` codes with `node scripts/merge-answers.mjs --copilot-prompt`.
