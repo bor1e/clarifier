@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 3.1.0 (2026-11-29)
+
+Interviewer name attribution, full form reset, and `.json` export/merge round-trip:
+
+- **Interviewer name attribution (`template/overview.html`, `scripts/merge-answers.mjs`, `scripts/atlassian.mjs`):** Added `#interviewerName` inside Interviewer mode (`S.ivBy`, persisted across role switches), stamping `via` per answer in `localStorage`, `#saved`, `CLR1:` codes, and `.json` exports; surfaced `(clarified by XY)` in merge output and Jira/Confluence comments (`clarifier v3.1.0: decided by ... (clarified by ...) that: ...`), with `--clarified-by "<name>"` CLI fallback.
+- **Full form reset (`template/overview.html`):** Added **Clear form** / **Formular leeren** (`#btnReset` and `#antworten` reset) clearing all answers, interviewee/interviewer names, role filter, dirty state, and `localStorage` draft keys.
+- **Downloadable `.json` answer export & merge (`template/overview.html`, `scripts/merge-answers.mjs`):** Added **Export JSON** / **Als JSON exportieren** (`clarifier-answers-v1`) alongside `.html` and `CLR1:` return paths, and taught `merge-answers.mjs` to ingest `.json` exports directly (with full `specId` and option-hash validation).
+
 ## 3.0.0 (2026-11-28)
 
 Renamed from **Punktlandung** to **Clarifier** (`bor1e/clarifier`):

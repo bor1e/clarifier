@@ -25,6 +25,7 @@ a{color:#1c4fa0;text-decoration:none}a:hover{text-decoration:underline}
 .cnt{margin-left:auto;font-size:11.5px;min-width:22px;text-align:center;border-radius:20px;padding:1px 6px;background:var(--soft);color:var(--fg-2);font-weight:400;flex:none}
 .cnt.warn{background:var(--warn-bg);color:var(--warn)}.cnt.ok{background:var(--ok-bg);color:var(--ok)}
 .savebox{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--fg-3)}
+.savebox .full-link{display:block;margin:8px auto 0;font-size:12px}
 main{padding:28px 36px 80px;max-width:1240px;width:100%}
 .crumb{font-size:12.5px;color:var(--fg-3);margin-bottom:6px}
 h1{font-size:26px;line-height:1.25;margin:0 0 6px;font-weight:650}h2{font-size:18px;margin:32px 0 10px;font-weight:650}
@@ -130,6 +131,7 @@ ul.plain,ol.plain{margin:6px 0;padding-left:20px}ul.plain li,ol.plain li{margin:
 <label class="role"><span id="roleLabel"></span><select id="role"></select></label>
 <label class="mode"><input type="checkbox" id="interviewMode"> <span id="interviewLabel"></span></label>
 <div class="interview-box" id="interviewBox" hidden>
+<input class="name side-name" type="text" id="interviewerName" placeholder="">
 <input class="name side-name" type="text" id="sideName" placeholder="">
 <div class="small" id="interviewHint"></div>
 </div>
@@ -137,7 +139,9 @@ ul.plain,ol.plain{margin:6px 0;padding-left:20px}ul.plain li,ol.plain li{margin:
 <div class="savebox">
 <button class="btn full" id="btnSave" type="button"></button>
 <button class="btn sec2 full" id="btnCopyCode" type="button"></button>
+<button class="btn sec2 full" id="btnExportJson" type="button"></button>
 <div id="saveState"></div>
+<button class="link full-link" id="btnReset" type="button"></button>
 </div>
 </aside>
 <main id="main"><noscript>JavaScript is required to view this interactive overview.</noscript></main>
@@ -155,14 +159,17 @@ var T={
  de:{
   roleLabel:'Ansicht', allRoles:'Gesamt (alle Rollen)', allRolesLower:'alle Rollen',
   interviewLabel:'Interview-Modus (für andere ausfüllen)', interviewRoleLabel:'Im Gespräch mit',
+  interviewerNamePh:'Ihr Name (Interviewer)',
   interviewNamePh:'Name der befragten Person', interviewHint:'Antworten werden pro Frage mit Rolle & Name gespeichert.',
-  saveBtn:'Mit Antworten speichern', copyCodeBtn:'Antwort-Code kopieren', emailBtn:'Per E-Mail senden',
+  saveBtn:'Mit Antworten speichern', copyCodeBtn:'Antwort-Code kopieren', exportJsonBtn:'Als JSON exportieren', resetFormBtn:'Formular leeren', emailBtn:'Per E-Mail senden',
   codeHint:'Antwort-Code kopiert: einfach in E-Mail, Teams oder Slack einfügen (kein Anhang nötig).',
   roleHint:'Hinweis: Bitte links Ihre Rolle wählen, damit Ihre Entscheidungen eindeutig zugeordnet werden.',
   staleCleared:function(n){return n+' Entwurfsantwort(en) wurden verworfen, weil sich die Optionen dieser Frage seit dem letzten Öffnen geändert haben.'},
   savedDraft:function(hh){return 'Zwischenstand in diesem Browser gesichert, '+hh+' Uhr. Zum Weitergeben: „Mit Antworten speichern“.'},
   noStorage:'Dieser Browser sichert keinen Zwischenstand. Bitte „Mit Antworten speichern“ nutzen.',
   savedFile:function(fn){return 'Datei „'+fn+'“ erzeugt und gespeichert.'},
+  exportedJson:function(fn){return 'JSON-Datei „'+fn+'“ exportiert.'},
+  formCleared:'Formular wurde geleert.',
   loadedSaved:function(n){return 'Diese Datei enthält gespeicherte Antworten'+(n?' von '+n:'')+'.'},
   navOverview:'Überblick', navUseCases:'Use Cases', navClarify:'Klärung',
   navQuestions:'Offene Fragen', navRaci:'Zuständigkeiten', navAnswers:'Antworten', navSources:'Abgrenzung und Quellen',
@@ -214,8 +221,8 @@ var T={
   defaultRuleLabel:'Standardregel bei Unsicherheit',
   missingTitle:'Fehlende Unterlagen', colDoc:'Unterlage', colCanSupply:'Kann liefern', colWhy:'Wozu',
   ansTitle:'Antworten', ansLead:'Alle bisher gegebenen Antworten. Der Zwischenstand liegt nur in diesem Browser. Zum Weitergeben die Datei mit Antworten speichern oder den Text kopieren.',
-  namePh:'Ihr Name und Bereich', copyText:'Text kopieren', copyJson:'JSON für AI-Bot kopieren', copied:'Kopiert', resetAll:'Alle Antworten löschen',
-  resetConfirm:'Alle Antworten in diesem Browser löschen?',
+  namePh:'Ihr Name und Bereich', copyText:'Text kopieren', copyJson:'JSON für AI-Bot kopieren', copied:'Kopiert', resetAll:'Formular leeren',
+  resetConfirm:'Alle Antworten und Eingaben in diesem Formular zurücksetzen?',
   noAnswers:'Noch keine Antwort.', asText:'Als Text',
   sumHeader:'Antworten auf offene Fragen', sumBasis:'Grundlage', sumBy:'Beantwortet von', sumNoName:'(kein Name)', sumAnswer:'Antwort', sumNote:'Anmerkung', sumStillOpen:'Noch offen',
   codeLabel:'Antwort-Code (für merge-answers.mjs)',
@@ -228,14 +235,17 @@ var T={
  en:{
   roleLabel:'View', allRoles:'All (all roles)', allRolesLower:'all roles',
   interviewLabel:'Interviewer mode (record for others)', interviewRoleLabel:'Interviewing',
+  interviewerNamePh:'Your name (interviewer)',
   interviewNamePh:'Interviewee name', interviewHint:'Answers are stamped per question with role & name.',
-  saveBtn:'Save with answers', copyCodeBtn:'Copy answer code', emailBtn:'Send via email',
+  saveBtn:'Save with answers', copyCodeBtn:'Copy answer code', exportJsonBtn:'Export JSON', resetFormBtn:'Clear form', emailBtn:'Send via email',
   codeHint:'Answer code copied: paste it into an email, Teams, or Slack reply (no file attachment needed).',
   roleHint:'Tip: Select your role on the left so your decisions are attributed accurately.',
   staleCleared:function(n){return n+' draft answer(s) were cleared because the question options changed since your last visit.'},
   savedDraft:function(hh){return 'Draft saved in this browser at '+hh+'. To send back: click "Save with answers".'},
   noStorage:'This browser blocks local storage. Please use "Save with answers".',
   savedFile:function(fn){return 'File "'+fn+'" saved with all embedded answers.'},
+  exportedJson:function(fn){return 'Exported JSON file "'+fn+'".'},
+  formCleared:'Form cleared.',
   loadedSaved:function(n){return 'This file contains saved answers'+(n?' from '+n:'')+'.'},
   navOverview:'Overview', navUseCases:'Use Cases', navClarify:'Clarification',
   navQuestions:'Open Questions', navRaci:'Responsibilities', navAnswers:'Answers', navSources:'Scope & Sources',
@@ -287,8 +297,8 @@ var T={
   defaultRuleLabel:'Default / Burden-of-Proof Rule',
   missingTitle:'Missing Documents', colDoc:'Document', colCanSupply:'Owner', colWhy:'Needed for',
   ansTitle:'Answers', ansLead:'All answers given so far (stored as a draft in this browser). Save a copy of this file or copy the text/JSON summary to send back.',
-  namePh:'Your name and role', copyText:'Copy text', copyJson:'Copy JSON for AI', copied:'Copied', resetAll:'Clear all answers',
-  resetConfirm:'Delete all answers stored in this browser?',
+  namePh:'Your name and role', copyText:'Copy text', copyJson:'Copy JSON for AI', copied:'Copied', resetAll:'Clear form',
+  resetConfirm:'Clear all answers and form inputs in this browser?',
   noAnswers:'No answers yet.', asText:'Plain-text summary',
   sumHeader:'Answers to Open Questions', sumBasis:'Source', sumBy:'Answered by', sumNoName:'(no name)', sumAnswer:'Answer', sumNote:'Note', sumStillOpen:'Still open',
   codeLabel:'Answer code (for merge-answers.mjs)',
@@ -344,6 +354,8 @@ document.getElementById('brandSub').textContent=SPEC.subtitle||CTX.org||'';
 document.getElementById('roleLabel').textContent=T.roleLabel;
 document.getElementById('btnSave').textContent=T.saveBtn;
 document.getElementById('btnCopyCode').textContent=T.copyCodeBtn;
+var btnExp=document.getElementById('btnExportJson');if(btnExp){btnExp.textContent=T.exportJsonBtn}
+var btnRst=document.getElementById('btnReset');if(btnRst){btnRst.textContent=T.resetFormBtn}
 
 /* ---------- State & TiddlyWiki Saver UX ---------- */
 function fnv1a(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
@@ -363,7 +375,7 @@ if(S.a&&typeof S.a==='object'){
   if(!ok){delete S.a[id];droppedStale++}
  });
 }else{S.a={}}
-if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',iv:!!S.iv,a:S.a,specHash:SPEC_HASH}))}catch(e){}}
+if(droppedStale>0){try{localStorage.setItem(KEY,JSON.stringify({role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:S.a,specHash:SPEC_HASH}))}catch(e){}}
 var F={p:S.role,open:false,norec:false,incC:false};
 var main=document.getElementById('main'),nav=document.getElementById('nav'),roleSel=document.getElementById('role');
 var dirty=false, fileHandle=null;
@@ -376,7 +388,7 @@ function markDirty(v){dirty=!!v;syncDirtyButtons()}
 window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
 
 function persist(){
- var payload={role:S.role||'',name:S.name||'',iv:!!S.iv,a:S.a||{},specHash:SPEC_HASH};
+ var payload={role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:S.a||{},specHash:SPEC_HASH};
  var ok=true;try{localStorage.setItem(KEY,JSON.stringify(payload))}catch(e){ok=false}
  var t=new Date(),hh=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
  var msg=ok?T.savedDraft(hh):T.noStorage;
@@ -384,7 +396,7 @@ function persist(){
  document.getElementById('saveState').textContent=msg;
 }
 function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:'',rk:'',role:'',by:''}}
+function ans(id){return S.a[id]||{o:'',t:'',n:'',ra:'',rk:'',role:'',by:'',via:''}}
 function isReassign(q){return ans(q.id).o==='r'}
 function isDone(q){var a=ans(q.id);return a.o!==''&&a.o!=='r'&&(a.o!=='x'||a.t.trim()!=='')}
 function hasActivity(q){return isDone(q)||isReassign(q)}
@@ -472,8 +484,8 @@ function qCard(q){
  if(q.why){s+='<p class="why">'+(q.rec!=null?'<b>'+T.proposalPrefix+k.charAt(q.rec)+':</b> ':'')+h(q.why)+'</p>'}
  s+='<div class="qfoot">'+(q.fs?'<span>'+T.refLabel+': '+h(q.fs)+'</span>':'');
  if(q.dep){s+='<span>'+T.depLabel+': '+q.dep.map(function(d){return '<a href="#fragen:'+h(d)+'">'+h(d)+'</a>'}).join(', ')+'</span>'}
- if(hasActivity(q)&&(a.role||a.by)&&(S.iv||(a.role&&a.role!==S.role))){
-  var byLbl=(a.role&&P[a.role]?P[a.role].k:a.role)+(a.by?' ('+a.by+')':'');
+ if(hasActivity(q)&&(a.role||a.by||a.via)&&(S.iv||a.via||(a.role&&a.role!==S.role))){
+  var byLbl=(a.role&&P[a.role]?P[a.role].k:a.role)+(a.by?' ('+a.by+')':'')+(a.via?' · via '+a.via:'');
   s+='<span class="bytag">'+h(T.recordedFor)+': '+h(byLbl)+'</span>';
  }
  var ql=linksHtml(q.links);if(ql){s+='<span class="extlinks">'+ql+'</span>'}
@@ -661,6 +673,7 @@ function stampedAnswers(){
   else{rec={o:a.o,t:a.t||'',n:a.n||'',oh:a.oh||optHash(q)}}
   if(a.role&&(S.iv||a.role!==(S.role||''))){rec.role=a.role}
   if(a.by&&(S.iv||a.by!==(S.name||''))){rec.by=a.by}
+  if(a.via){rec.via=a.via}
   out[id]=rec;
  });
  return out;
@@ -669,6 +682,7 @@ function ansMetaTag(a){
  var parts=[];
  if(a.role&&(S.iv||a.role!==(S.role||''))){parts.push(P[a.role]?P[a.role].s:a.role)}
  if(a.by&&(S.iv||a.by!==(S.name||''))){parts.push(a.by)}
+ if(a.via){parts.push('via '+a.via)}
  return parts.length?' ['+parts.join(' · ')+']':'';
 }
 function summaryText(){
@@ -685,20 +699,24 @@ function summaryText(){
 }
 function answerCode(){
  var payload={v:1,id:SPEC.id||'spec',ver:SPEC_VER,role:S.role||'',name:S.name||'',at:new Date().toISOString(),a:stampedAnswers()};
+ if((S.ivBy||'').trim()){payload.ivBy=S.ivBy.trim()}
  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  return 'CLR1:'+b64+':CLR';
 }
 function summaryJson(){
  return JSON.stringify({
-  spec:SPEC_FILE,version:SPEC_VER,respondent:S.name||'',role:S.role||'',answeredAt:new Date().toISOString(),
-  answers:Q.filter(hasActivity).map(function(q){var a=ans(q.id);var rec={id:q.id,topic:q.tp||q.id,ref:q.fs,decider:decider(q),optionIndex:a.o,answer:answerText(q),note:a.n||'',moot:isMoot(q),byRole:a.role||S.role||'',by:a.by||S.name||''};if(a.o==='r'){rec.reassignTo=a.ra||'';rec.reassignKind=a.rk||'A'}return rec}),
+  format:'clarifier-answers-v1',
+  spec:SPEC_FILE,specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,version:SPEC_VER,
+  respondent:S.name||'',role:S.role||'',interviewer:(S.ivBy||'').trim(),answeredAt:new Date().toISOString(),
+  state:{role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:(S.ivBy||'').trim(),a:stampedAnswers()},
+  answers:Q.filter(hasActivity).map(function(q){var a=ans(q.id);var rec={id:q.id,topic:q.tp||q.id,ref:q.fs,decider:decider(q),optionIndex:a.o,answer:answerText(q),note:a.n||'',moot:isMoot(q),byRole:a.role||S.role||'',by:a.by||S.name||'',clarifiedBy:a.via||''};if(a.o==='r'){rec.reassignTo=a.ra||'';rec.reassignKind=a.rk||'A'}return rec}),
   openIds:Q.filter(isOpen).map(function(q){return q.id})
  },null,2);
 }
 
 V.antworten=function(){
  var done=Q.filter(hasActivity),s='<h1>'+T.ansTitle+'</h1><p class="lead-in">'+T.ansLead+'</p>';
- s+='<div class="tools"><input class="name" type="text" id="name" placeholder="'+h(T.namePh)+'" value="'+h(S.name)+'"><button class="btn" type="button" data-save>'+T.saveBtn+'</button><button class="btn sec2" type="button" data-copy-code>'+T.copyCodeBtn+'</button><button class="btn sec2" type="button" data-copy>'+T.copyText+'</button><button class="btn sec2" type="button" data-copy-json>'+T.copyJson+'</button><button class="btn sec2" type="button" data-mailto>'+T.emailBtn+'</button><button class="link" type="button" data-reset>'+T.resetAll+'</button></div>';
+ s+='<div class="tools"><input class="name" type="text" id="name" placeholder="'+h(T.namePh)+'" value="'+h(S.name)+'"><button class="btn" type="button" data-save>'+T.saveBtn+'</button><button class="btn sec2" type="button" data-copy-code>'+T.copyCodeBtn+'</button><button class="btn sec2" type="button" data-export-json>'+T.exportJsonBtn+'</button><button class="btn sec2" type="button" data-copy>'+T.copyText+'</button><button class="btn sec2" type="button" data-copy-json>'+T.copyJson+'</button><button class="btn sec2" type="button" data-mailto>'+T.emailBtn+'</button><button class="link" type="button" data-reset>'+T.resetAll+'</button></div>';
  if(!S.role&&done.length){s+='<div class="banner">⚠ <span>'+h(T.roleHint)+'</span></div>'}
  if(!done.length){s+='<p class="small">'+T.noAnswers+'</p>'}
  else{
@@ -760,7 +778,7 @@ function setAns(id,patch){
  var a=ans(id);
  for(var k in patch){a[k]=patch[k]}
  if(QI[id]){a.oh=optHash(QI[id])}
- if(patch.o!==undefined||patch.t!==undefined||patch.ra!==undefined){a.role=S.role||'';a.by=(S.name||'').trim()}
+ if(patch.o!==undefined||patch.t!==undefined||patch.ra!==undefined){a.role=S.role||'';a.by=(S.name||'').trim();a.via=S.iv?(S.ivBy||'').trim():''}
  S.a[id]=a;markDirty(true);persist();
 }
 function keepScroll(){var y=window.scrollY;render();window.scrollTo(0,y)}
@@ -817,6 +835,7 @@ main.addEventListener('click',function(ev){
  }
  if(t.hasAttribute('data-save')){saveHtml();return}
  if(t.hasAttribute('data-copy-code')){copyStr(answerCode(),t);document.getElementById('saveState').textContent=T.codeHint;return}
+ if(t.hasAttribute('data-export-json')){exportJson();return}
  if(t.hasAttribute('data-copy')){var ta=document.getElementById('sum');ta.value=summaryText();copyStr(ta.value,t);return}
  if(t.hasAttribute('data-copy-json')){copyStr(summaryJson(),t);return}
  if(t.hasAttribute('data-mailto')){
@@ -828,14 +847,14 @@ main.addEventListener('click',function(ev){
   window.location.href='mailto:?subject='+subj+'&body='+encodeURIComponent(head+footer);
   return;
  }
- if(t.hasAttribute('data-reset')){if(confirm(T.resetConfirm)){S.a={};markDirty(true);persist();render()}return}
+ if(t.hasAttribute('data-reset')){resetForm();return}
 });
 async function saveHtml(){
  var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
  var clone=document.documentElement.cloneNode(true);
  ['#main','#nav','#role','#saveState'].forEach(function(sel){clone.querySelector(sel).innerHTML=''});
  clone.querySelectorAll('.dirty').forEach(function(el){el.classList.remove('dirty')});
- clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',iv:!!S.iv,a:stampedAnswers()}}).replace(/</g,'\\u003c');
+ clone.querySelector('#saved').textContent=JSON.stringify({id:'f'+d.getTime().toString(36),at:d.toISOString(),specId:SPEC.id||'spec',specVersion:SPEC_VER,specHash:SPEC_HASH,S:{role:S.role||'',name:S.name||'',iv:!!S.iv,ivBy:S.ivBy||'',a:stampedAnswers()}}).replace(/</g,'\\u003c');
  var htmlOut='<!doctype html>\n'+clone.outerHTML;
  var who=(S.name||(S.role?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
  var prefix=(SPEC.id||'open-points').toLowerCase().replace(/[^a-z0-9-]+/g,'-');
@@ -861,17 +880,46 @@ async function saveHtml(){
  markDirty(false);
  document.getElementById('saveState').textContent=T.savedFile(filename);
 }
+function exportJson(){
+ var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+ var who=(S.name||(S.role?P[S.role].k:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'answers';
+ var prefix=(SPEC.id||'open-points').toLowerCase().replace(/[^a-z0-9-]+/g,'-');
+ var filename=prefix+'-'+who+'-'+ds+'.json';
+ var blob=new Blob([summaryJson()],{type:'application/json;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ document.getElementById('saveState').textContent=T.exportedJson(filename);
+}
+function resetForm(){
+ if(!confirm(T.resetConfirm)){return}
+ S={role:'',name:'',iv:false,ivBy:'',a:{}};
+ F={p:'',open:false,norec:false,incC:false};
+ droppedStale=0;
+ roleSel.value='';
+ try{
+  if(localStorage.removeItem){localStorage.removeItem(KEY);localStorage.removeItem(LEGACY_KEY)}
+  else{localStorage.setItem(KEY,'')}
+ }catch(e){}
+ markDirty(false);
+ syncInterviewUi();
+ document.getElementById('saveState').textContent=T.formCleared;
+ render();
+}
 document.getElementById('btnSave').addEventListener('click',saveHtml);
 document.getElementById('btnCopyCode').addEventListener('click',function(){copyStr(answerCode(),this);document.getElementById('saveState').textContent=T.codeHint});
+if(btnExp){btnExp.addEventListener('click',exportJson)}
+if(btnRst){btnRst.addEventListener('click',resetForm)}
 roleSel.innerHTML='<option value="">'+h(T.allRoles)+'</option>'+ORDER.map(function(p){return '<option value="'+h(p)+'"'+(S.role===p?' selected':'')+'>'+h(P[p].k)+'</option>'}).join('');
-var ivChk=document.getElementById('interviewMode'),ivBox=document.getElementById('interviewBox'),sideNameEl=document.getElementById('sideName'),ivHintEl=document.getElementById('interviewHint'),ivLblEl=document.getElementById('interviewLabel');
+var ivChk=document.getElementById('interviewMode'),ivBox=document.getElementById('interviewBox'),ivByEl=document.getElementById('interviewerName'),sideNameEl=document.getElementById('sideName'),ivHintEl=document.getElementById('interviewHint'),ivLblEl=document.getElementById('interviewLabel');
 if(ivLblEl){ivLblEl.textContent=T.interviewLabel}
+if(ivByEl){ivByEl.placeholder=T.interviewerNamePh}
 if(sideNameEl){sideNameEl.placeholder=T.interviewNamePh}
 if(ivHintEl){ivHintEl.textContent=T.interviewHint}
 function syncInterviewUi(){
  var lbl=document.getElementById('roleLabel');if(lbl){lbl.textContent=S.iv?T.interviewRoleLabel:T.roleLabel}
  if(ivChk){ivChk.checked=!!S.iv}
  if(ivBox){ivBox.hidden=!S.iv}
+ if(ivByEl){ivByEl.value=S.ivBy||''}
  if(sideNameEl){sideNameEl.value=S.name||''}
 }
 if(ivChk){
@@ -879,6 +927,12 @@ if(ivChk){
   S.iv=!!ivChk.checked;
   if(S.iv){F.incC=true}
   syncInterviewUi();persist();render();
+ });
+}
+if(ivByEl){
+ ivByEl.addEventListener('input',function(){
+  S.ivBy=ivByEl.value;
+  markDirty(true);persist();
  });
 }
 if(sideNameEl){

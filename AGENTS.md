@@ -11,8 +11,8 @@
   `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--atlassian]`
 - Compile & validate offline HTML:
   `node scripts/build.mjs <context.json> <spec.json> -o <open-points.html> [--draft]`
-- Merge returned `.html` files and/or `CLR1:` codes into an AI-ready patch:
-  `node scripts/merge-answers.mjs [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <file-or-reply.html|.txt> [--code "CLR1:..."]`
+- Merge returned `.html`, `.json`, and/or `CLR1:` codes into an AI-ready patch:
+  `node scripts/merge-answers.mjs [--json|--copilot-prompt] [--clarified-by "<name>"] [--publish-atlassian [--dry-run] [--yes]] <file-or-reply.html|.json|.txt> [--code "CLR1:..."]`
 - Validate & run tests:
   `node scripts/validate.mjs && node --test`
 

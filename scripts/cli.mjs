@@ -20,7 +20,7 @@ if (!cmd || cmd === '-h' || cmd === '--help' || !COMMANDS[cmd]) {
     'Usage:',
     '  clarifier init <plan.md|spec.md|proposal.md> [--context <context.json>] [--out-dir <dir>] [--atlassian]',
     '  clarifier build <context.json> <spec.json> -o <open-points.html>',
-    '  clarifier merge [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <file.html|reply.txt> [--code "CLR1:..."]',
+    '  clarifier merge [--json|--copilot-prompt] [--clarified-by "<name>"] [--publish-atlassian [--dry-run] [--yes]] <file.html|.json|.txt ...> [--code "CLR1:..."]',
     '  clarifier validate [file.html ...]'
   ].join('\n'));
   process.exit(cmd && !COMMANDS[cmd] && cmd !== '-h' && cmd !== '--help' ? 1 : 0);

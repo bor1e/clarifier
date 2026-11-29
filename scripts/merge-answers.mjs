@@ -29,6 +29,7 @@ let asCopilot = false;
 let publishAtlassian = false;
 let dryRun = false;
 let autoYes = false;
+let cliClarifiedBy = '';
 const files = [];
 const directCodes = [];
 
@@ -39,7 +40,14 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--publish-atlassian') publishAtlassian = true;
   else if (a === '--dry-run') dryRun = true;
   else if (a === '--yes' || a === '-y') autoYes = true;
-  else if (a === '--code') {
+  else if (a === '--clarified-by') {
+    const val = args[++i];
+    if (!val) {
+      console.error('ERROR: --clarified-by requires a name');
+      process.exit(1);
+    }
+    cliClarifiedBy = val.trim();
+  } else if (a === '--code') {
     const val = args[++i];
     if (!val) {
       console.error('ERROR: --code requires a CLR1:... (or legacy PKL1:...) token');
@@ -50,7 +58,7 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (files.length === 0) {
-  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--publish-atlassian [--dry-run] [--yes]] <open-points.html> [more.html|reply.txt ...] [--code "CLR1:..."]');
+  console.error('Usage: node scripts/merge-answers.mjs [--json|--copilot-prompt] [--clarified-by "<name>"] [--publish-atlassian [--dry-run] [--yes]] <open-points.html> [more.html|.json|.txt ...] [--code "CLR1:..."]');
   process.exit(1);
 }
 
@@ -80,7 +88,7 @@ function decodeAnswerCode(token, sourceLabel) {
       specId: obj.id || '',
       specVersion: obj.ver || '',
       at: obj.at || '',
-      state: { role: obj.role || '', name: obj.name || '', a: obj.a || {} }
+      state: { role: obj.role || '', name: obj.name || '', ivBy: obj.ivBy || '', a: obj.a || {} }
     };
   } catch (err) {
     console.error(`ERROR: Invalid or truncated CLR1/PKL1 answer code in ${sourceLabel}: ${err.message}`);
@@ -111,7 +119,7 @@ function extractCodesFromText(raw, sourceFile) {
           specId: obj.id || '',
           specVersion: obj.ver || '',
           at: obj.at || '',
-          state: { role: obj.role || '', name: obj.name || '', a: obj.a || {} }
+          state: { role: obj.role || '', name: obj.name || '', ivBy: obj.ivBy || '', a: obj.a || {} }
         };
       } catch {
         // try shorter slice if trailing prose line matched
@@ -140,7 +148,34 @@ for (const f of files) {
       htmlSpecId: specData.spec?.id || '',
       specVersion: saved.specVersion || specData.spec?.spec?.version || '',
       at: saved.at || '',
-      state: saved.S || { role: '', name: '', a: {} }
+      state: saved.S || { role: '', name: '', ivBy: '', a: {} }
+    });
+  } else if (f.toLowerCase().endsWith('.json')) {
+    let obj;
+    try {
+      obj = JSON.parse(raw);
+    } catch (err) {
+      console.error(`ERROR: ${f} is not a valid Clarifier JSON export (${err.message})`);
+      process.exit(1);
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      console.error(`ERROR: ${f} is not a valid Clarifier JSON export`);
+      process.exit(1);
+    }
+    const rawAnswers = obj.state?.a ?? obj.a;
+    if (!rawAnswers || typeof rawAnswers !== 'object' || Array.isArray(rawAnswers)) {
+      console.error(`ERROR: ${f} is not a valid Clarifier JSON export (missing state.a answers map)`);
+      process.exit(1);
+    }
+    const st = obj.state && typeof obj.state === 'object'
+      ? { role: obj.state.role || '', name: obj.state.name || '', ivBy: obj.state.ivBy || obj.interviewer || '', a: rawAnswers }
+      : { role: obj.role || '', name: obj.respondent || obj.name || '', ivBy: obj.interviewer || obj.ivBy || '', a: rawAnswers };
+    loaded.push({
+      file: f,
+      specId: obj.specId || obj.id || '',
+      specVersion: obj.specVersion || obj.version || obj.ver || '',
+      at: obj.answeredAt || obj.exportedAt || obj.at || '',
+      state: st
     });
   } else {
     loaded.push(...extractCodesFromText(raw, f));
@@ -258,6 +293,7 @@ function evaluateQuestion(q) {
         file: item.file,
         respondent: effRespondent,
         role: effRole,
+        via: (ans.via || '').trim(),
         at: item.at || '',
         isDecider: effRole === decider,
         isReassign: true,
@@ -277,6 +313,7 @@ function evaluateQuestion(q) {
       file: item.file,
       respondent: effRespondent,
       role: effRole,
+      via: (ans.via || '').trim(),
       at: item.at || '',
       isDecider: effRole === decider,
       isReassign: false,
@@ -411,7 +448,8 @@ for (const q of questions) {
       decider: res.decider,
       answer: res.chosen.answer,
       note: res.entries.map((e) => e.note).filter(Boolean).join(' | '),
-      by: res.chosen.respondent
+      by: res.chosen.respondent,
+      clarifiedBy: (res.chosen.via || cliClarifiedBy || '').trim()
     });
   } else if (res.status === 'suggested') {
     suggested.push({
@@ -545,7 +583,8 @@ if (asCopilot) {
   prompt.push('## Resolved Decisions to Apply');
   if (resolved.length === 0) prompt.push('- None.');
   for (const r of resolved) {
-    prompt.push(`- \`${r.id}\` (${r.ref || '-'}): **${r.title}** -> ${r.answer} _(decided by ${r.by})_${r.note ? ` | Note: ${r.note}` : ''}`);
+    const byTxt = `${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
+    prompt.push(`- \`${r.id}\` (${r.ref || '-'}): **${r.title}** -> ${r.answer} _(decided by ${byTxt})_${r.note ? ` | Note: ${r.note}` : ''}`);
   }
   if (suggested.length > 0) {
     prompt.push('');
@@ -598,8 +637,9 @@ if (warnings.length > 0) {
 lines.push('## Resolved Decisions');
 if (resolved.length === 0) lines.push('- None yet.');
 for (const r of resolved) {
+  const byTxt = `${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
   lines.push(`- **${r.id}** (${r.ref || '-'}, A=${partiesById.get(r.decider)?.name || r.decider}): ${r.title}`);
-  lines.push(`  - Answer: ${r.answer} _(by ${r.by})_`);
+  lines.push(`  - Answer: ${r.answer} _(by ${byTxt})_`);
   if (r.note) lines.push(`  - Note: ${r.note}`);
 }
 lines.push('');

@@ -93,7 +93,8 @@ export function collectAtlassianTargets(spec) {
  */
 export function formatDecisionLine(version, item) {
   const ver = version || readPackageVersion();
-  return `clarifier v${ver}: decided by ${item.by} that: ${item.id} -> ${item.answer}`;
+  const byLine = `${item.by}${item.clarifiedBy ? ` (clarified by ${item.clarifiedBy})` : ''}`;
+  return `clarifier v${ver}: decided by ${byLine} that: ${item.id} -> ${item.answer}`;
 }
 
 /**

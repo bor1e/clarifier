@@ -1346,6 +1346,162 @@ describe('merge-answers.mjs', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('stamps interviewer name (clarified by XY), exports downloadable .json merged by merge-answers, and resets cleanly via Clear form', async () => {
+    const { formatDecisionLine } = await import('../scripts/atlassian.mjs');
+    const html = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
+    const specData = structuredClone(extractJsonIsland(html, 'spec-data'));
+    const savedData = extractJsonIsland(html, 'saved');
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    const appScript = scripts[scripts.length - 1][1];
+
+    const listeners = {};
+    const makeEl = (id) => ({
+      id,
+      innerHTML: '',
+      textContent: id === 'spec-data' ? JSON.stringify(specData) : id === 'saved' ? JSON.stringify(savedData) : '',
+      value: '',
+      checked: false,
+      hidden: false,
+      placeholder: '',
+      classList: { toggle: () => {}, contains: () => false },
+      addEventListener: (ev, fn) => { (listeners[`${id}:${ev}`] ||= []).push(fn); },
+      querySelector: () => null,
+      querySelectorAll: () => []
+    });
+    const els = {
+      logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
+      btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), btnExportJson: makeEl('btnExportJson'), btnReset: makeEl('btnReset'),
+      saveState: makeEl('saveState'), role: makeEl('role'), interviewMode: makeEl('interviewMode'), interviewLabel: makeEl('interviewLabel'),
+      interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), sideName: makeEl('sideName'), interviewHint: makeEl('interviewHint'),
+      nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
+    };
+    let copied = '';
+    const blobs = [];
+    let lastDownload = '';
+    const storage = new Map();
+    const vmCtx = {
+      JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
+      encodeURIComponent, decodeURIComponent, unescape, escape,
+      btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
+      setTimeout, clearTimeout,
+      Blob: class { constructor(parts) { this.text = parts.join(''); blobs.push(this.text); } },
+      URL: { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} },
+      alert: () => {},
+      confirm: () => true,
+      location: { hash: '#fragen' },
+      history: { pushState: () => {} },
+      localStorage: {
+        getItem: (k) => storage.get(k) ?? null,
+        setItem: (k, v) => storage.set(k, String(v)),
+        removeItem: (k) => storage.delete(k)
+      },
+      navigator: { clipboard: { writeText: (s) => { copied = s; return Promise.resolve(); } } },
+      window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
+      document: {
+        getElementById: (id) => els[id] || makeEl(id),
+        addEventListener: () => {},
+        createElement: () => {
+          const el = { style: {}, select: () => {}, remove: () => {}, setAttribute: () => {}, click: () => { lastDownload = el.download || ''; } };
+          return el;
+        },
+        body: { appendChild: () => {} },
+        documentElement: { cloneNode: () => ({ querySelector: () => ({ innerHTML: '', textContent: '' }), querySelectorAll: () => [], outerHTML: '' }) }
+      }
+    };
+
+    vm.runInNewContext(appScript, vmCtx);
+    els.interviewMode.checked = true;
+    listeners['interviewMode:change'].forEach((fn) => fn());
+    els.interviewerName.value = 'User XY';
+    listeners['interviewerName:input'].forEach((fn) => fn());
+
+    const makeCard = (qid) => ({
+      getAttribute: (a) => (a === 'data-q' ? qid : null),
+      querySelector: () => ({ checked: false, value: '', getAttribute: () => '' }),
+      querySelectorAll: () => [],
+      classList: { toggle: () => {} },
+      closest: () => null
+    });
+
+    els.role.value = 'ARCH';
+    listeners['role:change'].forEach((fn) => fn());
+    els.sideName.value = 'Eva Architect';
+    listeners['sideName:input'].forEach((fn) => fn());
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
+
+    // Switching role preserves interviewerName while clearing sideName
+    els.role.value = 'BIZ';
+    listeners['role:change'].forEach((fn) => fn());
+    assert.equal(els.interviewerName.value, 'User XY');
+    assert.equal(els.sideName.value, '');
+    els.sideName.value = 'Bea Business';
+    listeners['sideName:input'].forEach((fn) => fn());
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-3') : null) } }));
+
+    // Export JSON + merge .json export back via merge-answers.mjs
+    listeners['btnExportJson:click'].forEach((fn) => fn());
+    assert.equal(blobs.length, 1);
+    assert.ok(lastDownload.endsWith('.json'));
+    const exportedObj = JSON.parse(blobs[0]);
+    assert.equal(exportedObj.format, 'clarifier-answers-v1');
+    assert.equal(exportedObj.interviewer, 'User XY');
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cl-json-export-'));
+    try {
+      const jsonPath = path.join(tmpDir, 'answers.json');
+      fs.writeFileSync(jsonPath, blobs[0]);
+      const mergedFromJson = JSON.parse(execFileSync('node', [
+        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+        '--json',
+        path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+        jsonPath
+      ], { encoding: 'utf8' }));
+      assert.equal(mergedFromJson.summary.resolved, 2);
+      assert.equal(mergedFromJson.resolved[0].clarifiedBy, 'User XY');
+      assert.equal(
+        formatDecisionLine('3.1.0', mergedFromJson.resolved[0]),
+        'clarifier v3.1.0: decided by Eva Architect (clarified by User XY) that: OQ-1 -> A: Synchronous HTTP download directly from the Order History page'
+      );
+
+      // Mismatched specId in .json is refused cleanly
+      const badJsonPath = path.join(tmpDir, 'wrong.json');
+      fs.writeFileSync(badJsonPath, JSON.stringify({ ...exportedObj, specId: 'other-spec' }));
+      let badExit = 0;
+      try {
+        execFileSync('node', [path.join(ROOT, 'scripts', 'merge-answers.mjs'), path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), badJsonPath], { stdio: 'pipe' });
+      } catch (e) {
+        badExit = e.status;
+      }
+      assert.equal(badExit, 1);
+
+      // CLI --clarified-by fallback stamps replies that had no embedded via
+      const plainCode = 'CLR1:' + Buffer.from(JSON.stringify({
+        v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Bea', at: '2026-11-29T10:00:00.000Z',
+        a: { 'OQ-4': { o: '0', t: '', n: '' } }
+      }), 'utf8').toString('base64url') + ':CLR';
+      const cliFallback = JSON.parse(execFileSync('node', [
+        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+        '--json',
+        '--clarified-by', 'Moderator Z',
+        path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+        '--code', plainCode
+      ], { encoding: 'utf8' }));
+      assert.equal(cliFallback.resolved[0].clarifiedBy, 'Moderator Z');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+
+    // Clear form resets state, inputs, and localStorage
+    listeners['btnReset:click'].forEach((fn) => fn());
+    assert.equal(els.role.value, '');
+    assert.equal(els.interviewerName.value, '');
+    assert.equal(els.sideName.value, '');
+    assert.equal(storage.size, 0);
+    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
+    const clearedPayload = JSON.parse(Buffer.from(copied.replace(/^CLR1:|:CLR$/g, ''), 'base64url').toString('utf8'));
+    assert.deepEqual(clearedPayload.a, {});
+  });
 });
 
 describe('Spec Kit extension manifest', () => {
