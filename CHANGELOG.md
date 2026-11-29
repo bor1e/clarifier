@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 3.2.0 (2026-11-29)
+
+Single-name Facilitator / Interviewer model across UI, merge engine, and Atlassian comments:
+
+- **Simplified Interviewer sidebar (`template/overview.html`):** Removed the second interviewee name field (`#sideName`); Interviewer mode now asks only for the facilitator's name (`#interviewerName`), turns the role dropdown into a pure question filter (`Filter questions by` / `Fragen filtern nach`), persists facilitator identity across filter switches, requires a non-empty facilitator name before granting facilitator authority, and stamps answers with `fac` (while allowing bulk proposal accept across shown filtered open questions).
+- **Facilitator-authority merge + conflict protection (`scripts/merge-answers.mjs`):** Named facilitator answers (`ans.fac`) resolve questions across any assigned `A` role (including `mootWhen` / keystone branching) with an explicit audit warning (`closed in facilitator mode by <Name>`), while Normal async mode stays strictly `A`-decider-enforced. Disagreements between an assigned `A` decider vote and a facilitator vote (or two facilitators) still raise a conflict (`exit 2`), and anonymous facilitator sessions never grant override authority.
+- **Clean attribution (`scripts/merge-answers.mjs`, `scripts/atlassian.mjs`):** Facilitator-closed items report `byFacilitator: true` and format without duplicating the name (`_(clarified by XY)_` in Markdown / `--copilot-prompt`, and `clarifier v3.2.0: clarified by XY that: <ID> -> <answer>` in Jira/Confluence comments), while direct stakeholder decisions still format as `decided by <Name> [(clarified by <XY>)] that: ...`.
+
 ## 3.1.0 (2026-11-29)
 
 Interviewer name attribution, full form reset, and `.json` export/merge round-trip:

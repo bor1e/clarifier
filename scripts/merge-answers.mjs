@@ -88,7 +88,7 @@ function decodeAnswerCode(token, sourceLabel) {
       specId: obj.id || '',
       specVersion: obj.ver || '',
       at: obj.at || '',
-      state: { role: obj.role || '', name: obj.name || '', ivBy: obj.ivBy || '', a: obj.a || {} }
+      state: { role: obj.role || '', name: obj.name || '', iv: Boolean(obj.iv), ivBy: obj.ivBy || '', a: obj.a || {} }
     };
   } catch (err) {
     console.error(`ERROR: Invalid or truncated CLR1/PKL1 answer code in ${sourceLabel}: ${err.message}`);
@@ -119,7 +119,7 @@ function extractCodesFromText(raw, sourceFile) {
           specId: obj.id || '',
           specVersion: obj.ver || '',
           at: obj.at || '',
-          state: { role: obj.role || '', name: obj.name || '', ivBy: obj.ivBy || '', a: obj.a || {} }
+          state: { role: obj.role || '', name: obj.name || '', iv: Boolean(obj.iv), ivBy: obj.ivBy || '', a: obj.a || {} }
         };
       } catch {
         // try shorter slice if trailing prose line matched
@@ -148,7 +148,7 @@ for (const f of files) {
       htmlSpecId: specData.spec?.id || '',
       specVersion: saved.specVersion || specData.spec?.spec?.version || '',
       at: saved.at || '',
-      state: saved.S || { role: '', name: '', ivBy: '', a: {} }
+      state: saved.S || { role: '', name: '', iv: false, ivBy: '', a: {} }
     });
   } else if (f.toLowerCase().endsWith('.json')) {
     let obj;
@@ -168,8 +168,8 @@ for (const f of files) {
       process.exit(1);
     }
     const st = obj.state && typeof obj.state === 'object'
-      ? { role: obj.state.role || '', name: obj.state.name || '', ivBy: obj.state.ivBy || obj.interviewer || '', a: rawAnswers }
-      : { role: obj.role || '', name: obj.respondent || obj.name || '', ivBy: obj.interviewer || obj.ivBy || '', a: rawAnswers };
+      ? { role: obj.state.role || '', name: obj.state.name || '', iv: Boolean(obj.state.iv), ivBy: obj.state.ivBy || obj.interviewer || '', a: rawAnswers }
+      : { role: obj.role || '', name: obj.respondent || obj.name || '', iv: Boolean(obj.iv), ivBy: obj.interviewer || obj.ivBy || '', a: rawAnswers };
     loaded.push({
       file: f,
       specId: obj.specId || obj.id || '',
@@ -242,11 +242,12 @@ function dedupeLatestPerRespondent(qId, entries) {
 
   for (const entry of entries) {
     const cleanName = (entry.respondent || '').trim();
-    if (!entry.role || !cleanName || cleanName === '(anonymous)') {
+    const idRole = entry.isFacilitator ? 'FAC' : entry.role;
+    if (!idRole || !cleanName || cleanName === '(anonymous)') {
       passthrough.push(entry);
       continue;
     }
-    const key = `${entry.role}\0${cleanName.toLowerCase()}`;
+    const key = `${idRole}\0${cleanName.toLowerCase()}`;
     if (!byIdentity.has(key)) byIdentity.set(key, []);
     byIdentity.get(key).push(entry);
   }
@@ -267,7 +268,7 @@ function dedupeLatestPerRespondent(qId, entries) {
     if (latest.length === 1) {
       kept.push(latest[0]);
       warnings.push(
-        `${qId}: superseded ${group.length - 1} earlier reply from ${latest[0].respondent} (${latest[0].role}) with newer ${latest[0].at}.`
+        `${qId}: superseded ${group.length - 1} earlier reply from ${latest[0].respondent} (${latest[0].isFacilitator ? 'facilitator' : latest[0].role}) with newer ${latest[0].at}.`
       );
     } else {
       kept.push(...latest);
@@ -284,8 +285,11 @@ function evaluateQuestion(q) {
   for (const item of loaded) {
     const ans = item.state.a?.[q.id];
     if (!ans) continue;
-    const effRole = ans.role || item.state.role || '';
-    const effRespondent = (ans.by || item.state.name || '').trim() || '(anonymous)';
+    const isIvSession = Boolean(item.state.iv);
+    const effRole = ans.role || (isIvSession ? '' : (item.state.role || ''));
+    const fac = (ans.fac || '').trim();
+    const isFacilitator = Boolean(fac);
+    const effRespondent = (fac || ans.by || (isIvSession ? '' : item.state.name) || '').trim() || '(anonymous)';
     if (isReassign(ans)) {
       const rVal = q.raci?.[effRole] || '';
       const rk = ans.rk || (effRole && rVal.includes('R') && !rVal.includes('A') ? 'R' : 'A');
@@ -293,7 +297,9 @@ function evaluateQuestion(q) {
         file: item.file,
         respondent: effRespondent,
         role: effRole,
-        via: (ans.via || '').trim(),
+        fac,
+        isFacilitator,
+        via: (ans.via || fac || '').trim(),
         at: item.at || '',
         isDecider: effRole === decider,
         isReassign: true,
@@ -313,7 +319,9 @@ function evaluateQuestion(q) {
       file: item.file,
       respondent: effRespondent,
       role: effRole,
-      via: (ans.via || '').trim(),
+      fac,
+      isFacilitator,
+      via: (ans.via || fac || '').trim(),
       at: item.at || '',
       isDecider: effRole === decider,
       isReassign: false,
@@ -352,10 +360,10 @@ function evaluateQuestion(q) {
     };
   }
 
-  const deciderEntries = entries.filter((e) => e.isDecider);
+  const authoritativeEntries = entries.filter((e) => e.isDecider || e.isFacilitator);
 
-  // Bug 1 fix: ONLY the deciding party (A) can resolve a question or trigger mootWhen
-  if (deciderEntries.length === 0) {
+  // ONLY the deciding party (A) or a named Facilitator can resolve a question or trigger mootWhen
+  if (authoritativeEntries.length === 0) {
     const uniqueKeys = new Set(entries.map((e) => `${e.optionIndex}::${e.answer}`));
     if (uniqueKeys.size > 1) {
       return { status: 'conflict', decider, entries, reassignments, reason: 'Non-deciders disagreed before decider voted.' };
@@ -363,12 +371,23 @@ function evaluateQuestion(q) {
     return { status: 'suggested', decider, entries, reassignments };
   }
 
-  const deciderKeys = new Set(deciderEntries.map((e) => `${e.optionIndex}::${e.answer}`));
-  if (deciderKeys.size === 1) {
-    return { status: 'resolved', decider, chosen: deciderEntries[0], entries, reassignments };
+  const authKeys = new Set(authoritativeEntries.map((e) => `${e.optionIndex}::${e.answer}`));
+  if (authKeys.size === 1) {
+    const chosen = authoritativeEntries.find((e) => e.isDecider) || authoritativeEntries[0];
+    if (!chosen.isDecider && chosen.isFacilitator) {
+      const curName = partiesById.get(decider)?.name || decider;
+      warnings.push(`${q.id} (assigned A=${curName}) closed in facilitator mode by ${chosen.fac}.`);
+    }
+    return { status: 'resolved', decider, chosen, entries, reassignments, authoritativeEntries };
   }
 
-  return { status: 'conflict', decider, entries, reassignments, reason: 'Multiple decider answers conflict.' };
+  return {
+    status: 'conflict',
+    decider,
+    entries,
+    reassignments,
+    reason: 'Conflicting authoritative answers (decider and/or facilitator disagree).'
+  };
 }
 
 // Pass 1: evaluate all branch-controlling questions (keystone + mootWhen targets)
@@ -441,6 +460,9 @@ for (const q of questions) {
     });
   }
   if (res.status === 'resolved') {
+    const byFacilitator = Boolean(res.chosen.isFacilitator && !res.chosen.isDecider);
+    const facEntry = (res.authoritativeEntries || []).find((e) => e.fac || e.via);
+    const clarifiedBy = (res.chosen.fac || res.chosen.via || facEntry?.fac || facEntry?.via || cliClarifiedBy || '').trim();
     resolved.push({
       id: q.id,
       title: q.title,
@@ -449,7 +471,8 @@ for (const q of questions) {
       answer: res.chosen.answer,
       note: res.entries.map((e) => e.note).filter(Boolean).join(' | '),
       by: res.chosen.respondent,
-      clarifiedBy: (res.chosen.via || cliClarifiedBy || '').trim()
+      clarifiedBy,
+      byFacilitator
     });
   } else if (res.status === 'suggested') {
     suggested.push({
@@ -583,8 +606,10 @@ if (asCopilot) {
   prompt.push('## Resolved Decisions to Apply');
   if (resolved.length === 0) prompt.push('- None.');
   for (const r of resolved) {
-    const byTxt = `${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
-    prompt.push(`- \`${r.id}\` (${r.ref || '-'}): **${r.title}** -> ${r.answer} _(decided by ${byTxt})_${r.note ? ` | Note: ${r.note}` : ''}`);
+    const attrTxt = r.byFacilitator
+      ? `clarified by ${r.clarifiedBy || r.by}`
+      : `decided by ${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
+    prompt.push(`- \`${r.id}\` (${r.ref || '-'}): **${r.title}** -> ${r.answer} _(${attrTxt})_${r.note ? ` | Note: ${r.note}` : ''}`);
   }
   if (suggested.length > 0) {
     prompt.push('');
@@ -637,9 +662,11 @@ if (warnings.length > 0) {
 lines.push('## Resolved Decisions');
 if (resolved.length === 0) lines.push('- None yet.');
 for (const r of resolved) {
-  const byTxt = `${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
+  const attrTxt = r.byFacilitator
+    ? `clarified by ${r.clarifiedBy || r.by}`
+    : `by ${r.by}${r.clarifiedBy ? `, clarified by ${r.clarifiedBy}` : ''}`;
   lines.push(`- **${r.id}** (${r.ref || '-'}, A=${partiesById.get(r.decider)?.name || r.decider}): ${r.title}`);
-  lines.push(`  - Answer: ${r.answer} _(by ${byTxt})_`);
+  lines.push(`  - Answer: ${r.answer} _(${attrTxt})_`);
   if (r.note) lines.push(`  - Note: ${r.note}`);
 }
 lines.push('');

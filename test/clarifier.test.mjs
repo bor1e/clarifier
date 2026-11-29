@@ -1141,7 +1141,7 @@ describe('merge-answers.mjs', () => {
     assert.ok(mergedLatest.warnings.some((w) => w.includes('superseded')));
   });
 
-  it('supports Interviewer mode (+ Consulted C, per-answer attribution) across multiple roles in one session', () => {
+  it('supports single-name Facilitator mode (+ Consulted C, pure filter, cross-role resolution, no anonymous bypass, conflict protection)', async () => {
     const html = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
     const specData = structuredClone(extractJsonIsland(html, 'spec-data'));
     const savedData = extractJsonIsland(html, 'saved');
@@ -1166,7 +1166,7 @@ describe('merge-answers.mjs', () => {
       logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
       btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), saveState: makeEl('saveState'),
       role: makeEl('role'), interviewMode: makeEl('interviewMode'), interviewLabel: makeEl('interviewLabel'),
-      interviewBox: makeEl('interviewBox'), sideName: makeEl('sideName'), interviewHint: makeEl('interviewHint'),
+      interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), interviewHint: makeEl('interviewHint'),
       nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
     };
     let copied = '';
@@ -1194,18 +1194,6 @@ describe('merge-answers.mjs', () => {
 
     vm.runInNewContext(appScript, vmCtx);
 
-    // Enable Interviewer mode -> turns on + Consulted (C) filter too
-    els.interviewMode.checked = true;
-    listeners['interviewMode:change'].forEach((fn) => fn());
-    assert.equal(els.interviewBox.hidden, false);
-    assert.ok(els.main.innerHTML.includes('+ Consulted (C)'));
-
-    // Interview Architect (Eva): answers OQ-1 (A=ARCH) and is R-only on OQ-2 (flag "Cannot supply answer -> PO")
-    els.role.value = 'ARCH';
-    listeners['role:change'].forEach((fn) => fn());
-    els.sideName.value = 'Eva Architect';
-    listeners['sideName:input'].forEach((fn) => fn());
-
     const makeCard = (qid) => ({
       getAttribute: (a) => (a === 'data-q' ? qid : null),
       querySelector: () => ({ checked: false, value: '', getAttribute: () => '' }),
@@ -1213,9 +1201,37 @@ describe('merge-answers.mjs', () => {
       classList: { toggle: () => {} },
       closest: () => null
     });
-    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
 
-    // For OQ-2 where ARCH is R (not A), template renders "Cannot supply answer ->" and data-rk="R"
+    // Enable Interviewer mode -> turns on + Consulted (C) filter and prompts for facilitator name
+    els.interviewMode.checked = true;
+    listeners['interviewMode:change'].forEach((fn) => fn());
+    assert.equal(els.interviewBox.hidden, false);
+    assert.ok(els.main.innerHTML.includes('+ Consulted (C)'));
+    assert.ok(els.main.innerHTML.includes('Enter your name on the left'));
+
+    // Anonymous facilitator (empty name) even while filtered to ARCH does NOT grant decider/facilitator authority
+    els.role.value = 'ARCH';
+    listeners['role:change'].forEach((fn) => fn());
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
+    listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
+    const anonMerged = JSON.parse(execFileSync('node', [
+      path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+      '--json',
+      path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+      '--code',
+      copied
+    ], { encoding: 'utf8' }));
+    assert.equal(anonMerged.summary.resolved, 0);
+    assert.equal(anonMerged.summary.suggested, 1);
+
+    // Enter Facilitator name -> banner clears on change; answers now carry fac authority across any assigned A role
+    els.interviewerName.value = 'User XY';
+    listeners['interviewerName:input'].forEach((fn) => fn());
+    listeners['interviewerName:change'].forEach((fn) => fn());
+    assert.ok(!els.main.innerHTML.includes('Enter your name on the left'));
+
+    // Filter stays pure: answer OQ-1 (A=ARCH), flag OQ-2 (R-only -> BIZ), AND answer OQ-3 (A=BIZ) without switching filter
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
     assert.ok(els.main.innerHTML.includes('Cannot supply answer'));
     listeners['main:change'].forEach((fn) => fn({
       target: {
@@ -1225,31 +1241,77 @@ describe('merge-answers.mjs', () => {
         closest: (s) => (s === '.q' ? makeCard('OQ-2') : null)
       }
     }));
-
-    // Switch role to Business (Bea): name resets cleanly in Interviewer mode, OQ-1 keeps Eva/ARCH!
-    els.role.value = 'BIZ';
-    listeners['role:change'].forEach((fn) => fn());
-    assert.equal(els.sideName.value, '');
-    els.sideName.value = 'Bea Business';
-    listeners['sideName:input'].forEach((fn) => fn());
     listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-3') : null) } }));
 
+    // Switch filter to PO -> facilitator name persists across filter changes; answer OQ-4 (A=BIZ)
+    els.role.value = 'PO';
+    listeners['role:change'].forEach((fn) => fn());
+    assert.equal(els.interviewerName.value, 'User XY');
+    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '1', closest: (s) => (s === '.q' ? makeCard('OQ-4') : null) } }));
+
     listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
+    const facCode = copied;
     const merged = JSON.parse(execFileSync('node', [
       path.join(ROOT, 'scripts', 'merge-answers.mjs'),
       '--json',
       path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
       '--code',
-      copied
+      facCode
     ], { encoding: 'utf8' }));
 
-    // Both OQ-1 (ARCH) and OQ-3 (BIZ) resolve with per-answer attribution; OQ-2 reports Supplier (R) reassignment!
-    assert.equal(merged.summary.resolved, 2);
-    assert.equal(merged.resolved.find((r) => r.id === 'OQ-1').by, 'Eva Architect');
-    assert.equal(merged.resolved.find((r) => r.id === 'OQ-3').by, 'Bea Business');
+    // OQ-1 (A=ARCH), OQ-3 (A=BIZ), OQ-4 (A=BIZ) all resolve with facilitator audit warnings; OQ-2 reports Supplier (R) reassignment!
+    assert.equal(merged.summary.resolved, 3);
+    for (const qid of ['OQ-1', 'OQ-3', 'OQ-4']) {
+      const r = merged.resolved.find((x) => x.id === qid);
+      assert.equal(r.byFacilitator, true);
+      assert.equal(r.clarifiedBy, 'User XY');
+      assert.ok(merged.warnings.some((w) => w.includes(`${qid} `) && w.includes('closed in facilitator mode by User XY')));
+    }
     assert.equal(merged.summary.reassignments, 1);
     assert.equal(merged.reassignments[0].requests[0].kind, 'R');
     assert.ok(merged.warnings.some((w) => w.includes('Supplier (R) reassignment requested for OQ-2') && w.includes('Cannot supply answer')));
+
+    const copilotOut = execFileSync('node', [
+      path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+      '--copilot-prompt',
+      path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+      '--code',
+      facCode
+    ], { encoding: 'utf8' });
+    assert.ok(copilotOut.includes('_(clarified by User XY)_'));
+    assert.ok(!copilotOut.includes('decided by User XY, clarified by User XY'));
+
+    // Conflict protection: explicit A decider (ARCH -> option 1) vs facilitator (option 0) raises exit 2 conflict
+    const { spawnSync } = await import('node:child_process');
+    const deciderDisagreeCode = 'CLR1:' + Buffer.from(JSON.stringify({
+      v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'ARCH', name: 'Eva Architect', at: '2026-11-29T11:00:00.000Z',
+      a: { 'OQ-1': { o: '1', t: '', n: '' } }
+    }), 'utf8').toString('base64url') + ':CLR';
+    const conflictRun = spawnSync('node', [
+      path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+      '--json',
+      path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+      '--code', facCode,
+      '--code', deciderDisagreeCode
+    ], { encoding: 'utf8' });
+    assert.equal(conflictRun.status, 2);
+    const conflictJson = JSON.parse(conflictRun.stdout);
+    assert.ok(conflictJson.conflicts.some((c) => c.id === 'OQ-1'));
+
+    // Facilitator closing keystone option 1 triggers mootWhen on OQ-2
+    const facKeystoneCode = 'CLR1:' + Buffer.from(JSON.stringify({
+      v: 1, id: 'order-csv-export', ver: '0.1.0', iv: true, ivBy: 'User XY', at: '2026-11-29T11:05:00.000Z',
+      a: { 'OQ-1': { o: '1', t: '', n: '', fac: 'User XY', by: 'User XY', via: 'User XY' } }
+    }), 'utf8').toString('base64url') + ':CLR';
+    const mootMerged = JSON.parse(execFileSync('node', [
+      path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+      '--json',
+      path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
+      '--code', facKeystoneCode
+    ], { encoding: 'utf8' }));
+    assert.equal(mootMerged.summary.resolved, 1);
+    assert.equal(mootMerged.summary.moot, 1);
+    assert.equal(mootMerged.moot[0].id, 'OQ-2');
   });
 
   it('builds and publishes ultra-short Atlassian Cloud comments via env vars (dry-run & mock fetch)', async () => {
@@ -1373,7 +1435,7 @@ describe('merge-answers.mjs', () => {
       logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'),
       btnSave: makeEl('btnSave'), btnCopyCode: makeEl('btnCopyCode'), btnExportJson: makeEl('btnExportJson'), btnReset: makeEl('btnReset'),
       saveState: makeEl('saveState'), role: makeEl('role'), interviewMode: makeEl('interviewMode'), interviewLabel: makeEl('interviewLabel'),
-      interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), sideName: makeEl('sideName'), interviewHint: makeEl('interviewHint'),
+      interviewBox: makeEl('interviewBox'), interviewerName: makeEl('interviewerName'), interviewHint: makeEl('interviewHint'),
       nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved')
     };
     let copied = '';
@@ -1424,19 +1486,18 @@ describe('merge-answers.mjs', () => {
       closest: () => null
     });
 
+    // Bulk-accept proposals in Facilitator mode while filtered to ARCH (answers OQ-1 & OQ-2 proposals), then switch to BIZ & answer OQ-3
     els.role.value = 'ARCH';
     listeners['role:change'].forEach((fn) => fn());
-    els.sideName.value = 'Eva Architect';
-    listeners['sideName:input'].forEach((fn) => fn());
-    listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-1') : null) } }));
+    listeners['main:click'].forEach((fn) => fn({
+      target: {
+        closest: () => ({ hasAttribute: (a) => a === 'data-recs' })
+      }
+    }));
 
-    // Switching role preserves interviewerName while clearing sideName
     els.role.value = 'BIZ';
     listeners['role:change'].forEach((fn) => fn());
     assert.equal(els.interviewerName.value, 'User XY');
-    assert.equal(els.sideName.value, '');
-    els.sideName.value = 'Bea Business';
-    listeners['sideName:input'].forEach((fn) => fn());
     listeners['main:change'].forEach((fn) => fn({ target: { type: 'radio', value: '0', closest: (s) => (s === '.q' ? makeCard('OQ-3') : null) } }));
 
     // Export JSON + merge .json export back via merge-answers.mjs
@@ -1446,6 +1507,8 @@ describe('merge-answers.mjs', () => {
     const exportedObj = JSON.parse(blobs[0]);
     assert.equal(exportedObj.format, 'clarifier-answers-v1');
     assert.equal(exportedObj.interviewer, 'User XY');
+    assert.equal(exportedObj.state.iv, true);
+    assert.equal(exportedObj.answers[0].byFacilitator, true);
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cl-json-export-'));
     try {
@@ -1457,11 +1520,12 @@ describe('merge-answers.mjs', () => {
         path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
         jsonPath
       ], { encoding: 'utf8' }));
-      assert.equal(mergedFromJson.summary.resolved, 2);
+      assert.equal(mergedFromJson.summary.resolved, 3);
+      assert.equal(mergedFromJson.resolved[0].byFacilitator, true);
       assert.equal(mergedFromJson.resolved[0].clarifiedBy, 'User XY');
       assert.equal(
-        formatDecisionLine('3.1.0', mergedFromJson.resolved[0]),
-        'clarifier v3.1.0: decided by Eva Architect (clarified by User XY) that: OQ-1 -> A: Synchronous HTTP download directly from the Order History page'
+        formatDecisionLine('3.2.0', mergedFromJson.resolved[0]),
+        'clarifier v3.2.0: clarified by User XY that: OQ-1 -> A: Synchronous HTTP download directly from the Order History page'
       );
 
       // Mismatched specId in .json is refused cleanly
@@ -1475,7 +1539,7 @@ describe('merge-answers.mjs', () => {
       }
       assert.equal(badExit, 1);
 
-      // CLI --clarified-by fallback stamps replies that had no embedded via
+      // CLI --clarified-by fallback stamps direct stakeholder replies as decided by <Name> (clarified by <XY>)
       const plainCode = 'CLR1:' + Buffer.from(JSON.stringify({
         v: 1, id: 'order-csv-export', ver: '0.1.0', role: 'BIZ', name: 'Bea', at: '2026-11-29T10:00:00.000Z',
         a: { 'OQ-4': { o: '0', t: '', n: '' } }
@@ -1487,7 +1551,12 @@ describe('merge-answers.mjs', () => {
         path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'),
         '--code', plainCode
       ], { encoding: 'utf8' }));
+      assert.equal(cliFallback.resolved[0].byFacilitator, false);
       assert.equal(cliFallback.resolved[0].clarifiedBy, 'Moderator Z');
+      assert.equal(
+        formatDecisionLine('3.2.0', cliFallback.resolved[0]),
+        'clarifier v3.2.0: decided by Bea (clarified by Moderator Z) that: OQ-4 -> A: UTF-8 with BOM and semicolon (;) — standard for German/EU Excel'
+      );
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -1496,7 +1565,6 @@ describe('merge-answers.mjs', () => {
     listeners['btnReset:click'].forEach((fn) => fn());
     assert.equal(els.role.value, '');
     assert.equal(els.interviewerName.value, '');
-    assert.equal(els.sideName.value, '');
     assert.equal(storage.size, 0);
     listeners['btnCopyCode:click'].forEach((fn) => fn.call(els.btnCopyCode, {}));
     const clearedPayload = JSON.parse(Buffer.from(copied.replace(/^CLR1:|:CLR$/g, ''), 'base64url').toString('utf8'));

@@ -1,7 +1,7 @@
 ---
 name: open-points-overview
 description: "Turns the open points of any plan.md, Spec Kit spec, or OpenSpec proposal into one self-contained HTML page on which each party selects answers and sends them back. Uses a reusable team context.json plus a per-plan spec.json. Triggers on: 'overview for the business department', 'open questions page', 'who decides what', 'RACI for the open points', 'make the spec ready for implementation'."
-version: 3.1.0
+version: "3.2.0"
 ---
 
 # Open Points Overview (Two-Layer Model)
@@ -92,7 +92,7 @@ Trigger this protocol when:
 - **A reader says two parties are the same**: merge them in `context.json` and take the highest RACI letter per question (`A > R > C > I`).
 - **No source says who decides**: propose an assignment, explain it in `context.assignmentNote`, and ask the user to confirm.
 - **Wrong decider / supplier assigned**: stakeholders can pick **"Not my decision → suggest role"** (or **"Cannot supply answer → suggest role"** when viewing as `R`) on any question card (`CLR1:` / legacy `PKL1:` / `#saved` records `o: "r"`, `ra`, `rk`). `merge-answers.mjs` keeps the item `open` and raises an `A` or `R` reassignment warning so you can update `raci` in `spec.json` and rebuild.
-- **Interviewing multiple stakeholders on a call**: toggle **Interviewer mode** in the sidebar to stamp each question with the active interviewee's `role` and name (`by`) and enable **`+ Consulted (C)`** without clobbering earlier answers from other roles.
+- **Facilitator / Interviewing on a call or recording answers for others**: toggle **Interviewer mode** in the sidebar and enter your name (**no second interviewee field required**). The role dropdown becomes a pure question filter (`+ Consulted (C)` enabled), and every recorded answer stamps `fac` (facilitator authority) under your name. In `merge-answers.mjs`, a named facilitator can resolve any question across assigned `A` roles (and trigger `mootWhen` branching), while emitting an explicit audit warning (`closed in facilitator mode by <Name>`). Normal async mode still strictly requires the assigned `A` decider, and any disagreement between an explicit `A` decider vote and a facilitator vote still surfaces as a conflict (`exit 2`).
 - **Updating Jira/Confluence Cloud after merge**: export `ATLASSIAN_EMAIL` and `ATLASSIAN_API_TOKEN` in your shell (never inside `context.json`/`spec.json`/HTML) and pass `--atlassian` to `init-case.mjs` or `--publish-atlassian [--dry-run] [--yes]` to `merge-answers.mjs` to post short resolved-decision comments (`clarifier v<ver>: decided by ... that: ...`).
 - **The keystone question has no answer**: do not delete dependent questions; mark them with `keystoneDependent: true` / `mootWhen`.
 - **Corporate email blocks `.html` attachments**: share via SharePoint/Intranet link or have readers click **Copy reply text** / **Send via email**.
