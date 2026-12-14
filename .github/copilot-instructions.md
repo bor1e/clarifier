@@ -3,7 +3,7 @@
 Use this repository to turn open points in any `plan.md`, GitHub Spec Kit `spec.md`, or OpenSpec `proposal.md` into one self-contained HTML overview (`open-points.html`) and merge returned answers back into the source Markdown.
 
 ## Two-Layer Model
-1. **Team Context (`context.json`)** — defined once per team (roles, colors, `isPlatform` guards, constraints) conforming to `schema/context.schema.json`. Reuse an existing `context.json` instead of creating a new one per feature.
+1. **Team Context (`context.json`)** — defined once per team (roles, colors, optional `contact`/`emails`, `isPlatform` guards, constraints) conforming to `schema/context.schema.json`. Reuse an existing `context.json` instead of creating a new one per feature.
 2. **Feature Spec (`spec.json`)** — open points for one feature/plan conforming to `schema/spec.schema.json`.
 
 ## Standard Commands
@@ -11,6 +11,8 @@ Use this repository to turn open points in any `plan.md`, GitHub Spec Kit `spec.
   `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--context <context.json>]`
 - Compile & validate offline HTML:
   `node scripts/build.mjs <context.json> <spec.json> -o <open-points.html>`
+- Extract relevant RACI recipients & emails:
+  `node scripts/recipients.mjs [--json] [--roles A,R,C,I] <open-points.html | context.json spec.json>`
 - Validate repo sync & all examples:
   `node scripts/validate.mjs`
 - Merge returned stakeholder copies or `CLR1:` reply codes into a Copilot prompt:

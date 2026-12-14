@@ -58,7 +58,7 @@ node scripts/build.mjs <context.json> <feature-dir>/clarifications/spec.json -o 
 
 ### 6. Hand Off to Stakeholders
 
-Report the generated `open-points.html` path and remind the user:
-- Host on your Intranet/Teams (or send a clean copy per respondent; note that SharePoint Online often forces downloads and corporate mail gateways may block `.html` attachments).
+Report the generated `open-points.html` path, run `node scripts/recipients.mjs <feature-dir>/clarifications/open-points.html --json` to resolve the relevant RACI stakeholders and their `emails` (asking the user if `missingEmails` is non-empty rather than guessing addresses), and remind the user:
+- Send/email a clean copy (or hosted `?role=<ID>` Solo link) to each relevant player, or host on your Intranet/Teams (note that SharePoint Online often forces downloads and corporate mail gateways may block `.html` attachments).
 - Stakeholders can click **Copy reply** (readable summary + `CLR1:...:CLR` code for email/Teams/Slack) or **Save HTML copy** (`.html`).
 - Once replies return, run `/speckit.clarifier.merge <replies...>` before `/speckit.plan`.

@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry says what changed and why.
 
+## 4.3.0 (2026-12-14)
+
+Structured RACI party emails and deterministic recipient resolution for agent-driven form distribution:
+
+- **Optional `parties[].emails` (`schema/context.schema.json`, `scripts/validate.mjs`, `template/overview.html`):** Added validated email arrays per RACI role in `context.json` (`minItems: 1`, email pattern, per-party duplicate check, omitted in anonymised copies like `examples/steuerbox/context.json`), rendered as safe `mailto:` links on `#raci`.
+- **New `recipients` CLI (`scripts/recipients.mjs`, `scripts/cli.mjs`):** Extracts only the RACI parties assigned to a spec alongside their `emails`, question IDs per role (`A`/`R`/`C`/`I`), `factQuestions`, `?role=<ID>` solo links, and `missingEmails` warnings (`--json`, `--roles`, `--all`).
+- **Merge enrichment & docs (`scripts/merge-answers.mjs`, `examples/generic-plan/`, `AGENTS.md`, `skills/open-points-overview/SKILL.md`):** Surfaces `deciderEmails` and `suggestedEmails` in `merge-answers` JSON/Markdown/`--copilot-prompt` output for open, suggested, conflicting, and reassigned items, updates example `context.json` + rebuilt HTMLs, and documents the workflow for Claude Code and other agents.
+
 ## 4.2.0 (2026-11-29)
 
 Workshop-first default for live refinement calls, Decider-first (`A`) simplification, and compact screen-share question cards:

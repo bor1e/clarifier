@@ -179,6 +179,15 @@ for (const item of loaded) {
 }
 
 const partiesById = new Map((context.parties || []).map((p) => [p.id, p]));
+function partyEmailsOf(pid) {
+  const p = partiesById.get(pid);
+  return Array.isArray(p?.emails) ? p.emails : [];
+}
+function formatPartyWithEmails(pid) {
+  const name = partiesById.get(pid)?.name || pid;
+  const emails = partyEmailsOf(pid);
+  return emails.length ? `${name} <${emails.join(', ')}>` : name;
+}
 const questions = spec.questions || [];
 const questionsById = new Map(questions.map((q) => [q.id, q]));
 
@@ -466,11 +475,13 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       currentDecider: res.decider,
+      currentDeciderEmails: partyEmailsOf(res.decider),
       requests: res.reassignments.map((r) => ({
         by: r.respondent,
         role: r.role,
         kind: r.reassignmentKind || 'A',
         suggestedRole: r.suggestedRole,
+        suggestedEmails: partyEmailsOf(r.suggestedRole),
         note: r.note,
         file: r.file
       }))
@@ -483,6 +494,7 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
+      deciderEmails: partyEmailsOf(res.decider),
       requests: res.deferred.map((d) => ({
         by: d.respondent,
         role: d.role,
@@ -498,6 +510,7 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
+      deciderEmails: partyEmailsOf(res.decider),
       status: res.status,
       comments: res.commentEntries.map((c) => ({
         by: c.respondent,
@@ -521,6 +534,7 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
+      deciderEmails: partyEmailsOf(res.decider),
       answer: res.chosen.answer,
       note: allNotes.join(' | '),
       by: res.chosen.respondent,
@@ -533,6 +547,7 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
+      deciderEmails: partyEmailsOf(res.decider),
       entries: res.entries
     });
   } else if (res.status === 'conflict') {
@@ -541,6 +556,7 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
+      deciderEmails: partyEmailsOf(res.decider),
       reason: res.reason || '',
       entries: res.entries
     });
@@ -550,6 +566,7 @@ for (const q of questions) {
       title: q.title,
       ref: q.ref,
       decider: res.decider,
+      deciderEmails: partyEmailsOf(res.decider),
       reassignments: res.reassignments || [],
       deferred: res.deferred || []
     });
@@ -593,7 +610,7 @@ function appendSharedBuckets(lines) {
     lines.push('');
     lines.push('## Suggested by Non-Deciders (Waiting for Decider — Do NOT Apply Yet)');
     for (const s of suggested) {
-      const decName = partiesById.get(s.decider)?.name || s.decider;
+      const decName = formatPartyWithEmails(s.decider);
       lines.push(`- \`${s.id}\` (${s.ref || '-'}, waiting for **${decName}**): ${s.title}`);
       for (const e of s.entries) {
         lines.push(`  - Suggested: ${e.answer} _(by ${e.respondent} [${e.role || 'no role'}])_${e.note ? ` — Note: ${e.note}` : ''}`);
@@ -622,7 +639,7 @@ function appendSharedBuckets(lines) {
     lines.push('');
     lines.push('## Conflicts (Action Needed)');
     for (const c of conflicts) {
-      lines.push(`- \`${c.id}\` (${c.ref || '-'}, A=${partiesById.get(c.decider)?.name || c.decider}): ${c.title}${c.reason ? ` — _${c.reason}_` : ''}`);
+      lines.push(`- \`${c.id}\` (${c.ref || '-'}, A=${formatPartyWithEmails(c.decider)}): ${c.title}${c.reason ? ` — _${c.reason}_` : ''}`);
       for (const e of c.entries) {
         lines.push(`  - ${e.respondent} [${e.role || 'no role'}] (${e.file}): ${e.answer}${e.note ? ` — Note: ${e.note}` : ''}`);
       }
@@ -642,7 +659,7 @@ function appendSharedBuckets(lines) {
         tags.push(`needs discussion (${o.deferred.map((d) => d.respondent).join(', ')})`);
       }
       const suffix = tags.length ? ` — _${tags.join('; ')}_` : '';
-      lines.push(`- \`${o.id}\` (${o.ref || '-'}, A=${partiesById.get(o.decider)?.name || o.decider}): ${o.title}${suffix}`);
+      lines.push(`- \`${o.id}\` (${o.ref || '-'}, A=${formatPartyWithEmails(o.decider)}): ${o.title}${suffix}`);
     }
   }
 }

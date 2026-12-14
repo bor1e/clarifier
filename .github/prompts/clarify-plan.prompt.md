@@ -15,4 +15,4 @@ Follow `AGENTS.md` and `skills/open-points-overview/SKILL.md` to turn the open p
    - Add `"mootWhen"` rules for questions made irrelevant by a parent decision.
 3. Compile:
    `node scripts/build.mjs <context.json> <spec.json> -o <output.html>`
-4. Summarize the generated file and remind the user how to merge returned `.html` copies or `CLR1:` codes with `node scripts/merge-answers.mjs --copilot-prompt`.
+4. Resolve relevant stakeholder emails (if `parties[].emails` is configured) with `node scripts/recipients.mjs <output.html> --json`, summarize the generated file, and remind the user how to merge returned `.html` copies or `CLR1:` codes with `node scripts/merge-answers.mjs --copilot-prompt`.

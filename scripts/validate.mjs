@@ -233,6 +233,17 @@ export function validatePayload(payload, label = 'spec-data', opts = {}) {
     for (const field of ['name', 'role', 'job', 'consultWhen', 'contact']) {
       checkBlankString(p[field], `${label}: party "${p.id}" ${field} must not be blank`, errs);
     }
+    if (Array.isArray(p.emails)) {
+      const seenEmails = new Set();
+      for (const rawEmail of p.emails) {
+        if (typeof rawEmail !== 'string') continue;
+        const norm = rawEmail.trim().toLowerCase();
+        if (seenEmails.has(norm)) {
+          errs.push(`${label}: party "${p.id}" has duplicate email "${rawEmail}"`);
+        }
+        seenEmails.add(norm);
+      }
+    }
   }
 
   const groupIds = new Set();

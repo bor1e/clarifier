@@ -6,6 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { validatePayload, extractJsonIsland } from '../scripts/validate.mjs';
+import { extractRecipients } from '../scripts/recipients.mjs';
 
 const ROOT = process.cwd();
 
@@ -1759,5 +1760,234 @@ describe('Spec Kit extension manifest', () => {
     execFileSync('bash', ['-n', scriptPath], { encoding: 'utf8' });
     const dryRun = execFileSync('bash', [scriptPath, '--dry-run'], { encoding: 'utf8' }).trim();
     assert.match(dryRun, /^\d+\.\d+\.\d+\s*->\s*\d+\.\d+\.\d+$/);
+  });
+});
+
+describe('RACI party emails & recipients.mjs', () => {
+  const baseCtx = {
+    lang: 'en',
+    parties: [
+      { id: 'PO', name: 'Product Owner', short: 'PO', color: '#1c6dd0', role: 'PO', job: 'Decides scope', emails: ['po@example.com'], isPlatform: false },
+      { id: 'BIZ', name: 'Business', short: 'Biz', color: '#7b3fb5', role: 'Biz', job: 'Domain', emails: ['biz1@example.com', 'biz2@example.com'], isPlatform: false },
+      { id: 'ARCH', name: 'Architect', short: 'Arch', color: '#0e7c86', role: 'Arch', job: 'Tech', isPlatform: false },
+      { id: 'PLAT', name: 'Platform', short: 'Plat', color: '#5c7a1f', role: 'Plat', job: 'Infra', emails: ['po@example.com'], isPlatform: true }
+    ]
+  };
+  const baseSpec = {
+    id: 'email-test',
+    title: 'Email Test',
+    spec: { file: 'plan.md', version: '0.1.0', openCount: 2, unprovableCount: 0 },
+    groups: [{ id: 'g', title: 'General' }],
+    questions: [
+      {
+        id: 'Q-1',
+        group: 'g',
+        title: 'Scope',
+        question: 'Which scope?',
+        options: ['Minimal', 'Full'],
+        proposal: 0,
+        reason: 'Simpler.',
+        raci: { PO: 'A', BIZ: 'C' }
+      },
+      {
+        id: 'Q-2',
+        group: 'g',
+        title: 'Compliance fact',
+        question: 'Which rule?',
+        options: ['Rule A', 'Rule B'],
+        proposal: null,
+        raci: { BIZ: 'A', PO: 'I' }
+      }
+    ]
+  };
+
+  it('validates parties[].emails: accepts valid/shared emails and rejects empty, malformed, unsafe, and per-party duplicates', () => {
+    assert.deepEqual(validatePayload({ context: baseCtx, spec: baseSpec }, 'emails-ok').errs, []);
+
+    const emptyArr = structuredClone(baseCtx);
+    emptyArr.parties[0].emails = [];
+    assert.ok(validatePayload({ context: emptyArr, spec: baseSpec }, 'empty').errs.some((e) => e.includes('at least 1 items')));
+
+    const badType = structuredClone(baseCtx);
+    badType.parties[0].emails = 'po@example.com';
+    assert.ok(validatePayload({ context: badType, spec: baseSpec }, 'type').errs.some((e) => e.includes('expected type array')));
+
+    for (const badVal of [
+      'not-an-email',
+      'Alice <alice@example.com>',
+      'mailto:alice@example.com',
+      'alice@example.com\nBcc:evil@example.com',
+      'alice@localhost'
+    ]) {
+      const badFmt = structuredClone(baseCtx);
+      badFmt.parties[0].emails = [badVal];
+      const { errs } = validatePayload({ context: badFmt, spec: baseSpec }, 'fmt');
+      assert.ok(errs.some((e) => e.includes('pattern')), `Expected pattern rejection for ${JSON.stringify(badVal)}`);
+    }
+
+    const dupSameParty = structuredClone(baseCtx);
+    dupSameParty.parties[0].emails = ['PO@example.com', 'po@example.com'];
+    assert.ok(validatePayload({ context: dupSameParty, spec: baseSpec }, 'dup').errs.some((e) => e.includes('duplicate email')));
+  });
+
+  it('renders safe mailto: links on #raci, ignores unsafe emails, and omits wrapper when unset', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
+    const specData = structuredClone(extractJsonIsland(html, 'spec-data'));
+    specData.context.parties[0].emails = ['biz@example.com', 'evil" onclick="alert(1)@example.com', 'mailto:nope@example.com'];
+    specData.context.parties[1].emails = ['po@example.com'];
+    delete specData.context.parties[2].emails;
+    delete specData.context.parties[3].emails;
+
+    const savedData = extractJsonIsland(html, 'saved');
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    const appScript = scripts[scripts.length - 1][1];
+    const makeEl = (id) => ({
+      id,
+      innerHTML: '',
+      textContent: id === 'spec-data' ? JSON.stringify(specData) : id === 'saved' ? JSON.stringify(savedData) : '',
+      value: '',
+      classList: { toggle: () => {}, contains: () => false },
+      addEventListener: () => {},
+      querySelector: () => null,
+      querySelectorAll: () => []
+    });
+    const els = { logo: makeEl('logo'), brandName: makeEl('brandName'), brandSub: makeEl('brandSub'), roleLabel: makeEl('roleLabel'), nameLabel: makeEl('nameLabel'), sideName: makeEl('sideName'), btnSave: makeEl('btnSave'), btnCopyReply: makeEl('btnCopyReply'), btnReset: makeEl('btnReset'), btnModeToggle: makeEl('btnModeToggle'), saveState: makeEl('saveState'), role: makeEl('role'), nav: makeEl('nav'), main: makeEl('main'), 'spec-data': makeEl('spec-data'), saved: makeEl('saved') };
+    const vmCtx = {
+      JSON, String, Number, Boolean, Array, Object, Math, Date, RegExp, Error,
+      encodeURIComponent, decodeURIComponent, escape,
+      btoa: (s) => Buffer.from(s, 'latin1').toString('base64'),
+      setTimeout, clearTimeout,
+      alert: () => {},
+      confirm: () => true,
+      location: { hash: '#raci', search: '' },
+      localStorage: { getItem: () => null, setItem: () => {} },
+      navigator: { clipboard: { writeText: () => Promise.resolve() } },
+      window: { scrollY: 0, scrollTo: () => {}, addEventListener: () => {} },
+      document: {
+        getElementById: (id) => els[id] || makeEl(id),
+        addEventListener: () => {},
+        createElement: () => ({ style: {}, select: () => {}, remove: () => {}, setAttribute: () => {} }),
+        body: { appendChild: () => {} },
+        documentElement: { cloneNode: () => ({ querySelector: () => ({ innerHTML: '', textContent: '' }), querySelectorAll: () => [], outerHTML: '' }) }
+      }
+    };
+
+    vm.runInNewContext(appScript, vmCtx);
+    assert.ok(els.main.innerHTML.includes('<a href="mailto:biz@example.com">biz@example.com</a>'));
+    assert.ok(els.main.innerHTML.includes('<a href="mailto:po@example.com">po@example.com</a>'));
+    assert.ok(!els.main.innerHTML.includes('onclick="alert(1)'));
+    assert.ok(!els.main.innerHTML.includes('mailto:mailto:'));
+    assert.ok(!els.main.innerHTML.includes('<div class="small"></div>'));
+  });
+
+  it('extracts relevant RACI recipients, supports --roles/--all, and works via HTML, JSON pair, and cli.mjs', () => {
+    const allAssigned = extractRecipients({ context: baseCtx, spec: baseSpec });
+    assert.deepEqual(allAssigned.recipients.map((r) => r.id), ['PO', 'BIZ']);
+    assert.deepEqual(allAssigned.missingEmails, []);
+    assert.deepEqual(allAssigned.recipients[0].counts, { A: 1, R: 0, C: 0, I: 1 });
+    assert.deepEqual(allAssigned.recipients[1].factQuestions, ['Q-2']);
+    assert.equal(allAssigned.recipients[1].soloQuery, '?role=BIZ');
+
+    const withMissing = structuredClone({ context: baseCtx, spec: baseSpec });
+    withMissing.spec.questions[0].raci.ARCH = 'R';
+    const resArch = extractRecipients(withMissing, { roles: ['A', 'R'] });
+    assert.deepEqual(resArch.recipients.map((r) => r.id), ['PO', 'BIZ', 'ARCH']);
+    assert.deepEqual(resArch.missingEmails, ['ARCH']);
+
+    const includeAll = extractRecipients({ context: baseCtx, spec: baseSpec }, { includeAll: true });
+    assert.deepEqual(includeAll.recipients.map((r) => r.id), ['PO', 'BIZ', 'ARCH', 'PLAT']);
+
+    // CLI via cli.mjs on built HTML and JSON pair
+    const ssoJsonOut = JSON.parse(execFileSync('node', [
+      path.join(ROOT, 'scripts', 'cli.mjs'),
+      'recipients',
+      '--json',
+      '--roles', 'A',
+      path.join(ROOT, 'examples', 'speckit-sso', 'open-points.html')
+    ], { encoding: 'utf8' }));
+    assert.deepEqual(ssoJsonOut.recipients.map((r) => r.id), ['BIZ', 'PO', 'ARCH']);
+    assert.deepEqual(ssoJsonOut.recipients.find((r) => r.id === 'BIZ').emails, ['business@example.com']);
+
+    const pairJsonOut = JSON.parse(execFileSync('node', [
+      path.join(ROOT, 'scripts', 'recipients.mjs'),
+      '--json',
+      path.join(ROOT, 'examples', 'generic-plan', 'context.json'),
+      path.join(ROOT, 'examples', 'generic-plan', 'spec.json')
+    ], { encoding: 'utf8' }));
+    assert.deepEqual(pairJsonOut.recipients.map((r) => r.id), ['BIZ', 'PO', 'ARCH', 'PLAT']);
+
+    // Markdown output warns on missing emails
+    const steuerMd = execFileSync('node', [
+      path.join(ROOT, 'scripts', 'recipients.mjs'),
+      path.join(ROOT, 'example.html')
+    ], { encoding: 'utf8' });
+    assert.ok(steuerMd.includes('## Missing Emails'));
+    assert.ok(steuerMd.includes('_(missing)_'));
+
+    // Invalid role letter exits 1
+    let badRoleExit = 0;
+    try {
+      execFileSync('node', [
+        path.join(ROOT, 'scripts', 'recipients.mjs'),
+        '--roles', 'Z',
+        path.join(ROOT, 'examples', 'generic-plan', 'open-points.html')
+      ], { stdio: 'pipe' });
+    } catch (err) {
+      badRoleExit = err.status;
+    }
+    assert.equal(badRoleExit, 1);
+  });
+
+  it('surfaces deciderEmails and suggestedEmails in merge-answers JSON and Markdown when present', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-merge-email-'));
+    try {
+      const genericHtml = fs.readFileSync(path.join(ROOT, 'examples', 'generic-plan', 'open-points.html'), 'utf8');
+      const f1 = path.join(tmpDir, 'po.html');
+      const savedObj = {
+        id: 'p1',
+        specId: 'order-csv-export',
+        S: {
+          role: 'PO',
+          name: 'Paul PO',
+          a: {
+            'OQ-1': { o: '0', t: '', n: '' },
+            'OQ-3': { o: 'r', ra: 'ARCH', rk: 'A', n: 'Ask architect' }
+          }
+        }
+      };
+      fs.writeFileSync(f1, genericHtml.replace(
+        '<script type="application/json" id="saved">{}</script>',
+        `<script type="application/json" id="saved">${JSON.stringify(savedObj)}</script>`
+      ));
+
+      const jsonRes = JSON.parse(execFileSync('node', [
+        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+        '--json',
+        f1
+      ], { encoding: 'utf8' }));
+
+      assert.deepEqual(jsonRes.suggested[0].deciderEmails, ['architect@example.com']);
+      assert.deepEqual(jsonRes.open.find((o) => o.id === 'OQ-2').deciderEmails, ['po@example.com']);
+      assert.deepEqual(jsonRes.reassignments[0].currentDeciderEmails, ['business@example.com']);
+      assert.deepEqual(jsonRes.reassignments[0].requests[0].suggestedEmails, ['architect@example.com']);
+
+      const mdRes = execFileSync('node', [
+        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+        '--copilot-prompt',
+        f1
+      ], { encoding: 'utf8' });
+      assert.ok(mdRes.includes('waiting for **Architect <architect@example.com>**'));
+      assert.ok(mdRes.includes('A=Product Owner <po@example.com>'));
+
+      // Unset emails (steuerbox example.html) omit <...> cleanly
+      const steuerMd = execFileSync('node', [
+        path.join(ROOT, 'scripts', 'merge-answers.mjs'),
+        path.join(ROOT, 'example.html')
+      ], { encoding: 'utf8' });
+      assert.ok(!steuerMd.includes('<>'));
+      assert.ok(!steuerMd.includes('@example.com'));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

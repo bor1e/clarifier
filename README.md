@@ -70,11 +70,14 @@ npx github:bor1e/clarifier init path/to/plan.md --out-dir my-case
 #    then compile & validate one offline HTML file:
 npx github:bor1e/clarifier build my-case/context.json my-case/spec.json -o my-case/open-points.html
 
+# 2b. Optional: list relevant RACI players and their context.json emails so your agent can send the form:
+npx github:bor1e/clarifier recipients --json my-case/open-points.html
+
 # 3. Merge returned .html copies, .txt email replies, or pasted CLR1: codes into an AI-ready patch:
 npx github:bor1e/clarifier merge --copilot-prompt my-case/open-points.html returned-biz.html replies.txt
 ```
 
-*(Always pulls the latest version; pin a release tag like `#v4.2.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions` / `## Offene Fragen`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,merge-answers,validate}.mjs` runs identically.)*
+*(Always pulls the latest version; pin a release tag like `#v4.3.0` for reproducible runs. `init` supports `[NEEDS CLARIFICATION: ...]`, `## Open Questions` / `## Offene Fragen`, and `- OQ-1:` / `- Q-1:` — failing loudly on non-standard prose so your AI agent generates `spec.json` directly via [`SKILL.md`](skills/open-points-overview/SKILL.md). Inside a cloned repo, `node scripts/cli.mjs` or `node scripts/{init-case,build,recipients,merge-answers,validate}.mjs` runs identically.)*
 
 ---
 
@@ -83,7 +86,7 @@ npx github:bor1e/clarifier merge --copilot-prompt my-case/open-points.html retur
 If you already use **[GitHub Spec Kit](https://github.com/github/spec-kit)**, install Clarifier as an extension so every `/speckit.clarify` run prompts to generate a stakeholder HTML page when non-Git decisions remain:
 
 ```bash
-# Install latest version from main (or pin a release tag: .../refs/tags/v4.2.0.zip)
+# Install latest version from main (or pin a release tag: .../refs/tags/v4.3.0.zip)
 specify extension add clarifier \
   --from https://github.com/bor1e/clarifier/archive/refs/heads/main.zip
 
@@ -148,7 +151,7 @@ Three English examples **reuse the exact same `context.json`** (`examples/generi
 |---|---|
 | [template/overview.html](template/overview.html) | Generic, zero-dependency DE/EN HTML engine (`#spec-data` + `#saved`, `mootWhen`, `Copy reply` `CLR1:` + TiddlyWiki saver UX). |
 | [schema/context.schema.json](schema/context.schema.json), [schema/spec.schema.json](schema/spec.schema.json) | Draft 2020-12 JSON Schemas for reusable team context and per-`plan.md` specs. |
-| [scripts/cli.mjs](scripts/cli.mjs), [scripts/init-case.mjs](scripts/init-case.mjs), [scripts/build.mjs](scripts/build.mjs), [scripts/merge-answers.mjs](scripts/merge-answers.mjs), [scripts/validate.mjs](scripts/validate.mjs) | Zero-dependency `npx` CLI, Markdown scaffolder, HTML compiler, multi-file/`CLR1:` merger, and invariant validator. |
+| [scripts/cli.mjs](scripts/cli.mjs), [scripts/init-case.mjs](scripts/init-case.mjs), [scripts/build.mjs](scripts/build.mjs), [scripts/recipients.mjs](scripts/recipients.mjs), [scripts/merge-answers.mjs](scripts/merge-answers.mjs), [scripts/validate.mjs](scripts/validate.mjs) | Zero-dependency `npx` CLI, Markdown scaffolder, HTML compiler, RACI recipient/email resolver, multi-file/`CLR1:` merger, and invariant validator. |
 | [test/clarifier.test.mjs](test/clarifier.test.mjs) | Automated `node --test` suite covering extraction, validation, building, scaffolding, template JS, and answer merging. |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [.github/copilot-instructions.md](.github/copilot-instructions.md), [skills/open-points-overview/SKILL.md](skills/open-points-overview/SKILL.md) | Cross-agent instructions, skill definition, and Copilot slash prompt. |
 | [extension.yml](extension.yml), [config-template.yml](config-template.yml), [commands/](commands/) | Official GitHub Spec Kit extension (`hooks.after_clarify`, `/speckit.clarifier.page`, `/speckit.clarifier.merge`). |

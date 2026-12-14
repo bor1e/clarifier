@@ -21,6 +21,7 @@
       "color": "#7b3fb5",
       "role": "Business & Compliance Stakeholders",
       "job": "Decides customer-visible behavior, compliance/PII rules, and supplies domain facts.",
+      "emails": ["business@example.com"],
       "consultWhen": "Customer-visible behavior, personal data (PII), or regulatory/contractual rules are affected.",
       "isPlatform": false
     },
@@ -31,6 +32,7 @@
       "color": "#1c6dd0",
       "role": "Product Management",
       "job": "Decides UX trade-offs, defaults, and acceptance criteria where proposals exist.",
+      "emails": ["po@example.com"],
       "isPlatform": false
     },
     {
@@ -40,6 +42,7 @@
       "color": "#0e7c86",
       "role": "Software Architect",
       "job": "Decides execution architecture, API contracts, and performance bounds.",
+      "emails": ["architect@example.com"],
       "isPlatform": false
     },
     {
@@ -49,6 +52,7 @@
       "color": "#5c7a1f",
       "role": "Central Platform & Infrastructure",
       "job": "Answers no product questions; consulted only if background workers, queues, or deployment config change.",
+      "emails": ["platform@example.com"],
       "consultWhen": "Background workers, queues, CI/CD pipelines, or deployment config change.",
       "isPlatform": true
     }

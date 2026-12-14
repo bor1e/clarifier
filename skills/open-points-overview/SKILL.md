@@ -1,7 +1,7 @@
 ---
 name: open-points-overview
 description: "Clarifier: turns open points of any plan.md, Spec Kit spec, or OpenSpec proposal into one self-contained HTML page on which each party selects answers and sends them back. Uses a reusable team context.json plus a per-plan spec.json. Triggers on: 'overview for the business department', 'open questions page', 'who decides what', 'RACI for the open points', 'make the spec ready for implementation'."
-version: 4.2.0
+version: 4.3.0
 ---
 
 # Clarifier — Open Points Overview (Two-Layer Model)
@@ -12,11 +12,12 @@ The page is a reading version of the spec. It adds no requirement and decides no
 
 ## Two-Layer Architecture
 
-1. **`context.json` (`schema/context.schema.json`, defined once per team/project):** Roles, colors, platform flags (`isPlatform`), optional `role`/`job`/`consultWhen` triggers, ordered `principles` (priority hierarchy), optional `defaultRule` (burden of proof), language (`de`/`en`), and environment constraints. Reused unchanged across every `plan.md`.
+1. **`context.json` (`schema/context.schema.json`, defined once per team/project):** Roles, colors, platform flags (`isPlatform`), optional `role`/`job`/`contact`/`emails`/`consultWhen` triggers, ordered `principles` (priority hierarchy), optional `defaultRule` (burden of proof), language (`de`/`en`), and environment constraints. Reused unchanged across every `plan.md`.
 2. **`spec.json` (`schema/spec.schema.json`, generated per `plan.md` / feature set):** Only the open points, options, reasoned proposals, RACI assignments, declarative `mootWhen` branching, optional `groups[].scenarios` (for multi-Use-Case business specs), and optional `comparison` cards.
-3. **Scaffold, Compile & Merge:**
+3. **Scaffold, Compile, Distribute & Merge:**
    - Scaffold starter files: `node scripts/init-case.mjs <plan.md|spec.md|proposal.md> [--lang en|de] [--context <context.json>]`
    - Build (auto-validates): `node scripts/build.mjs context.json spec.json -o open-points.html`
+   - Resolve relevant recipients & emails: `node scripts/recipients.mjs [--json] [--roles A,R,C] open-points.html`
    - Merge returned replies: `node scripts/merge-answers.mjs [--json|--copilot-prompt] open-points.html [reply.html|reply.txt ...] [--code "CLR1:..."]`
 
 ## Lifecycle Boundary (Start to End)
@@ -38,7 +39,7 @@ Trigger this protocol when:
    - Look for an existing `context.json` in the project first; do not reinvent roles or colors per feature.
    - Merge parties that the reader sees as one party. Ask the user when unsure who is who. Do not guess a team's role from its name.
    - Mark any central platform/ops team with `"isPlatform": true` and give it no product requirement questions (only `C` where build/deployment changes).
-   - Optionally capture standing **`principles`** in strict priority order (index `0` wins), **`defaultRule`** (burden of proof), and **`consultWhen`** triggers on governance/compliance/platform parties.
+   - Optionally capture standing **`principles`** in strict priority order (index `0` wins), **`defaultRule`** (burden of proof), **`consultWhen`** triggers on governance/compliance/platform parties, and **`emails`** (`string[]`) / **`contact`** on parties so agents can email the form to the relevant players (never guess missing email addresses).
    - Ask who implements. If an AI implements after release, assign no question to a development team: the code answers questions about built behaviour.
    - Include environment constraints in `context.constraints` and state `context.assignmentNote` when RACI is a proposal.
 
@@ -57,7 +58,7 @@ Trigger this protocol when:
    - Give two to four complete, selectable `options`. ("Other", "Needs discussion", "Not my decision", and a multi-line note field are added automatically by the template.)
    - Add `context` naming what the sources say, with the source. Do not add what no source says.
    - Optionally attach `"links": [{ "label": "...", "url": "https://..." }]` on top-level `spec`, `groups[]`, `questions[]`, or `comparison.cards[]` to point to Figma, Jira, Confluence, GitHub, GitLab, or Azure DevOps (`http://`/`https://` only; platform badges auto-detect by URL with optional `kind` override). Keep links as backup evidence only — never use `<iframe>` embeds, and keep every question answerable for stakeholders who lack tool access.
-   - Optional `"contact"` strings on `context.parties[]` render beneath the role in `#raci` (strip them in anonymised copies).
+   - Optional `"contact"` strings and `"emails"` arrays on `context.parties[]` render beneath the role in `#raci` (with `mailto:` links for valid emails; strip both in anonymised copies).
    - Optional `comparison.cards[]` compare design options cleanly using `title`, `summary`, `bullets[]`, `links[]`, and `image: { "src": "./path.png", "alt?": "...", "caption?": "..." }` (`build.mjs` inlines local `.png`/`.jpg`/`.webp`/`.gif`/`.svg` images inside the project directory into `data:image/...;base64,...` at compile time).
    - If one open point contains more than one question, divide it into sub-questions sharing the same `"topic"` ID and register the topic title in `spec.topics`.
 
@@ -74,14 +75,15 @@ Trigger this protocol when:
    - Run `node scripts/build.mjs <context.json> <spec.json> -o <output.html>`.
    - `build.mjs` injects `{ context, spec }` into `template/overview.html` and runs `validatePayload` automatically (no external scripts/fonts, one color per party, topic limit respected, exactly one `A` per question, no `A`/`R` on platform teams, valid acyclic `mootWhen` references).
 
-8. **Verify & handle the return trip.**
+8. **Verify, distribute & handle the return trip.**
+   - Run `node scripts/recipients.mjs <output.html> [--roles A,R,C] [--json]` to list only the RACI parties assigned to this spec, their `emails`, their question IDs, and `?role=<ID>` solo hints. If `missingEmails` is non-empty, ask the user for the missing addresses — never guess or invent emails.
    - Question cards open in **Workshop mode** by default (facilitator enters their name once and closes decisions across `A` roles); async stakeholders switch to **Solo mode** (or open `?solo=1` / `?role=<ID>`), pick their role + name, and click **Copy reply** (`CLR1:...:CLR`) or **Save HTML** (`#saved` embed via File System Access API or download fallback).
    - When replies return, run `node scripts/merge-answers.mjs [--json|--copilot-prompt] open-points.html [reply.html|reply.txt ...] [--code "CLR1:..."]` to resolve each decider's (`A`) or named facilitator's answer, respect `mootWhen` muting, preserve note-only comments, flag `Needs discussion` / `Forward` items, surface conflicts, and patch `plan.md`. Then rebuild until zero open points remain.
 
 9. **Keep the page to its purpose.** Process rules (release flow, git versioning) belong in `README.md`, not in the generated HTML.
 
 10. **Anonymise with a script, if the page is to be shared publicly.**
-    - Replace identifying terms via a deterministic mapping table, strip links/images/contacts, fail on missing replacements, and check against a forbidden-terms list.
+    - Replace identifying terms via a deterministic mapping table, strip links/images/contacts/emails, fail on missing replacements, and check against a forbidden-terms list.
 
 ---
 

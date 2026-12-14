@@ -414,7 +414,7 @@ var T={
 /* ---------- Normalize Context & Spec ---------- */
 var P={}, ORDER=[];
 (CTX.parties||[]).forEach(function(p){
- P[p.id]={k:p.name,s:p.short||p.name,c:p.color,role:p.role||'',job:p.job||'',contact:p.contact||'',consultWhen:p.consultWhen||'',isPlatform:!!p.isPlatform};
+ P[p.id]={k:p.name,s:p.short||p.name,c:p.color,role:p.role||'',job:p.job||'',contact:p.contact||'',emails:Array.isArray(p.emails)?p.emails:[],consultWhen:p.consultWhen||'',isPlatform:!!p.isPlatform};
  ORDER.push(p.id);
 });
 var GROUPS=(SPEC.groups||[]).slice();
@@ -565,6 +565,11 @@ function filterRoleLabel(){return F.p&&P[F.p]?P[F.p].k:T.allRolesLower}
 /* ---------- Components ---------- */
 var KIND_LABEL={figma:'Figma',jira:'Jira',confluence:'Confluence',github:'GitHub',gitlab:'GitLab',ado:'Azure DevOps',doc:'Link'};
 function safeUrl(u){var s=String(u||'').trim();return /^https?:\/\/\S+$/i.test(s)?s:''}
+function safeEmail(e){var s=String(e||'').trim();return /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]$/.test(s)?s:''}
+function emailsHtml(arr){
+ var out=(arr||[]).map(function(e){var ok=safeEmail(e);return ok?'<a href="mailto:'+h(ok)+'">'+h(ok)+'</a>':''}).filter(Boolean);
+ return out.length?'<div class="small">'+out.join(', ')+'</div>':'';
+}
 function linkKind(l){
  if(l&&l.kind&&KIND_LABEL[l.kind]){return l.kind}
  var u=String((l&&l.url)||'').toLowerCase();
@@ -801,7 +806,7 @@ V.raci=function(){
  s+='<h2>'+T.rolesTitle+'</h2><div class="panel wide"><table><tr><th>'+T.colRole+'</th><th>'+T.colWho+'</th><th>'+T.colJob+'</th><th style="width:120px">'+T.colDecisions+'</th></tr>';
  ORDER.forEach(function(p){
   var a=count(function(q){return decider(q)===p});
-  s+='<tr><td>'+pchip(p)+'</td><td>'+h(P[p].role)+(P[p].contact?'<div class="small">'+h(P[p].contact)+'</div>':'')+'</td><td>'+h(P[p].job)+(P[p].consultWhen?'<div class="small" style="margin-top:4px"><b>'+T.consultWhenLabel+':</b> '+h(P[p].consultWhen)+'</div>':'')+'</td><td>'+(a?'<a href="#fragen" data-p="'+h(p)+'">'+a+'</a>':'0')+'</td></tr>';
+  s+='<tr><td>'+pchip(p)+'</td><td>'+h(P[p].role)+(P[p].contact?'<div class="small">'+h(P[p].contact)+'</div>':'')+emailsHtml(P[p].emails)+'</td><td>'+h(P[p].job)+(P[p].consultWhen?'<div class="small" style="margin-top:4px"><b>'+T.consultWhenLabel+':</b> '+h(P[p].consultWhen)+'</div>':'')+'</td><td>'+(a?'<a href="#fragen" data-p="'+h(p)+'">'+a+'</a>':'0')+'</td></tr>';
  });
  s+='</table></div>';
  if(CTX.principles&&CTX.principles.length){
